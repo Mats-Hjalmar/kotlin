@@ -28,20 +28,19 @@ import org.jetbrains.kotlin.ir.util.*
 import org.jetbrains.kotlin.types.Variance
 import org.jetbrains.kotlin.utils.addToStdlib.shouldNotBeCalled
 
-internal fun IrBuilder.toNativeConstantReflectionBuilder(symbols: BackendNativeSymbols, onRecursiveUpperBound: IrBuilder.(String) -> Unit = {}) = NativeConstantReflectionIrBuilder(
-        context, startOffset, endOffset, symbols, onRecursiveUpperBound
+internal fun IrBuilder.toNativeConstantReflectionBuilder(symbols: BackendNativeSymbols) = NativeConstantReflectionIrBuilder(
+        context, startOffset, endOffset, symbols
 )
 
-internal fun IrBuilder.toNativeRuntimeReflectionBuilder(symbols: BackendNativeSymbols, onRecursiveUpperBound: IrBuilder.(String) -> Unit = {}) = NativeRuntimeReflectionIrBuilder(
-        context, startOffset, endOffset, symbols, onRecursiveUpperBound
+internal fun IrBuilder.toNativeRuntimeReflectionBuilder(symbols: BackendNativeSymbols) = NativeRuntimeReflectionIrBuilder(
+        context, startOffset, endOffset, symbols
 )
 
 internal class NativeRuntimeReflectionIrBuilder(
         context: IrGeneratorContext,
         startOffset: Int,
         endOffset: Int, symbols: BackendNativeSymbols,
-        onRecursiveUpperBound: IrBuilder.(String) -> Unit,
-) : NativeReflectionIrBuilderBase<IrExpression>(context, startOffset, endOffset, symbols, onRecursiveUpperBound, isReifiedTypeOfSupported = true) {
+) : NativeReflectionIrBuilderBase<IrExpression>(context, startOffset, endOffset, symbols, isReifiedTypeOfSupported = true) {
     override fun irKClass(symbol: IrClassSymbol): IrExpression {
         val kClassType = symbols.kClassImpl.typeWith(symbol.defaultType)
         return IrClassReferenceImpl(startOffset, endOffset, kClassType, symbol, kClassType)
@@ -97,8 +96,7 @@ internal class NativeConstantReflectionIrBuilder(
         context: IrGeneratorContext,
         startOffset: Int,
         endOffset: Int, symbols: BackendNativeSymbols,
-        onRecursiveUpperBound: IrBuilder.(String) -> Unit,
-) : NativeReflectionIrBuilderBase<IrConstantValue>(context, startOffset, endOffset, symbols, onRecursiveUpperBound, isReifiedTypeOfSupported = false) {
+) : NativeReflectionIrBuilderBase<IrConstantValue>(context, startOffset, endOffset, symbols, isReifiedTypeOfSupported = false) {
 
     override fun irKTypeOfReified(type: IrType): IrConstantValue = shouldNotBeCalled()
 
@@ -148,7 +146,6 @@ internal abstract class NativeReflectionIrBuilderBase<E : IrExpression>(
         context: IrGeneratorContext,
         startOffset: Int,
         endOffset: Int, val symbols: BackendNativeSymbols,
-        val onRecursiveUpperBound: IrBuilder.(String) -> Unit,
         val isReifiedTypeOfSupported: Boolean,
 ) : IrBuilder(context, startOffset, endOffset) {
     fun irKType(type: IrType): E =
@@ -194,8 +191,7 @@ internal abstract class NativeReflectionIrBuilderBase<E : IrExpression>(
                     },
                     isMarkedNullable = type.isMarkedNullable(),
             )
-        } catch (t: RecursiveBoundsException) {
-            onRecursiveUpperBound(t.message!!)
+        } catch (_: RecursiveBoundsException) {
             return irKTypeForTypeParametersWithRecursiveBounds()
         }
     }
