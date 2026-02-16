@@ -127,10 +127,35 @@ sealed class KtFakeSourceElementKind(final override val shouldSkipErrorTypeRepor
     }
 
     /**
-     * for delegated properties, getter & setter calls to the delegate
-     * they have a fake source which refers to the call that creates the delegate
+     * For delegated properties, FIR generates getters and setters with calls to the delegate, which are covered by the various fake
+     * source element kinds defined in this class.
+     *
+     * The fake element kinds must be kept in sync with [ALL_DELEGATED_PROPERTY_ACCESSORS].
      */
-    object DelegatedPropertyAccessor : KtFakeSourceElementKind()
+    sealed class DelegatedPropertyAccessor : KtFakeSourceElementKind() {
+        /**
+         * The delegate expression of a delegated property. Its real source is the call that creates the delegate.
+         */
+        object DelegatedPropertyDelegateExpression : DelegatedPropertyAccessor()
+
+        /**
+         * A delegated property getter. Its real source is the explicit getter declaration if present, or otherwise the call that creates
+         * the delegate.
+         */
+        object DelegatedPropertyGetter : DelegatedPropertyAccessor()
+
+        /**
+         * A delegated property setter. Its real source is the explicit setter declaration if present, or otherwise the call that creates
+         * the delegate.
+         */
+        object DelegatedPropertySetter : DelegatedPropertyAccessor()
+
+        /**
+         * The value parameter of a delegated property setter. Its real source is the explicit setter declaration if present, or otherwise
+         * the call that creates the delegate.
+         */
+        object DelegatedPropertySetterValueParameter : DelegatedPropertyAccessor()
+    }
 
     /**
      * for kt classes without implicit primary constructor one is generated
@@ -752,6 +777,13 @@ sealed class KtFakeSourceElementKind(final override val shouldSkipErrorTypeRepor
             DefaultAccessor.DefaultGetter,
             DefaultAccessor.DefaultSetter,
             DefaultAccessor.DefaultSetterValueParameter,
+        )
+
+        val ALL_DELEGATED_PROPERTY_ACCESSORS: Set<DelegatedPropertyAccessor> = setOf(
+            DelegatedPropertyAccessor.DelegatedPropertyDelegateExpression,
+            DelegatedPropertyAccessor.DelegatedPropertyGetter,
+            DelegatedPropertyAccessor.DelegatedPropertySetter,
+            DelegatedPropertyAccessor.DelegatedPropertySetterValueParameter,
         )
 
         val ALL_ENUM_GENERATED_DECLARATIONS: Set<EnumGeneratedDeclaration> = setOf(
