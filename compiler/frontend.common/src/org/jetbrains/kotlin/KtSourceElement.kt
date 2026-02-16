@@ -199,10 +199,71 @@ sealed class KtFakeSourceElementKind(final override val shouldSkipErrorTypeRepor
     object ReferenceInAtomicQualifiedAccess : KtFakeSourceElementKind()
 
     /**
-     * for enum classes we have valueOf & values functions generated
-     * with a fake sources which refers to this the enum class
+     * For enum classes, FIR generates the `valueOf()` and `values()` functions, which are covered by the various fake source element kinds
+     * defined in this class.
+     *
+     * The fake element kinds must be kept in sync with [ALL_ENUM_GENERATED_DECLARATIONS].
      */
-    object EnumGeneratedDeclaration : KtFakeSourceElementKind()
+    sealed class EnumGeneratedDeclaration : KtFakeSourceElementKind() {
+        /**
+         * The source kind of an enum class's `values()` function. Its real source is the corresponding enum class.
+         */
+        object EnumValuesFunction : EnumGeneratedDeclaration()
+
+        /**
+         * The source kind of a return type reference of the generated [EnumValuesFunction]. Its real source is the corresponding enum
+         * class.
+         */
+        object EnumValuesFunctionReturnType : EnumGeneratedDeclaration()
+
+        /**
+         * The source kind of an enum class's `valueOf()` function. Its real source is the corresponding enum class.
+         */
+        object EnumValueOfFunction : EnumGeneratedDeclaration()
+
+        /**
+         * The source kind of the return type reference of the generated [EnumValueOfFunction]. Its real source is the corresponding enum
+         * class.
+         */
+        object EnumValueOfFunctionReturnType : EnumGeneratedDeclaration()
+
+        /**
+         * The source kind of the parameter of the generated [EnumValueOfFunction]. Its real source is the corresponding enum class.
+         */
+        object EnumValueOfFunctionParameter : EnumGeneratedDeclaration()
+
+        /**
+         * The source kind of the parameter type reference of the generated [EnumValueOfFunction]. Its real source is the corresponding enum
+         * class.
+         */
+        object EnumValueOfFunctionParameterType : EnumGeneratedDeclaration()
+
+        /**
+         * The source kind of an enum class's `entries` property. Its real source is the corresponding enum class.
+         */
+        object EnumEntriesProperty : EnumGeneratedDeclaration()
+
+        /**
+         * The source kind of the return type of the [EnumEntriesProperty]. Its real source is the corresponding enum class.
+         */
+        object EnumEntriesPropertyReturnType : EnumGeneratedDeclaration()
+
+        /**
+         * The source kind of the getter of the [EnumEntriesProperty]. Its real source is the corresponding enum class.
+         */
+        object EnumEntriesPropertyGetter : EnumGeneratedDeclaration()
+
+        /**
+         * The source kind of the return type of the [EnumEntriesPropertyGetter]. Its real source is the corresponding enum class.
+         */
+        object EnumEntriesPropertyGetterReturnType : EnumGeneratedDeclaration()
+
+        /**
+         * The source kind of the enum class's `clone()` function, which may be injected on non-JVM platforms. Its real source is the
+         * corresponding enum class.
+         */
+        object EnumCloneFunction : EnumGeneratedDeclaration()
+    }
 
     /**
      * for enum classes we can have an implicit supertype ref to `Enum` with a fake source.
@@ -620,6 +681,24 @@ sealed class KtFakeSourceElementKind(final override val shouldSkipErrorTypeRepor
      */
     object ContextSensitiveAlternative : KtFakeSourceElementKind()
     object ReferenceForContextSensitiveAlternative : KtFakeSourceElementKind()
+
+    // Moving these properties to the companion objects of their respective classes such as `EnumGeneratedDeclaration` is not an option
+    // because then the sealed class can be used as an object (e.g. as a `when` subject), which can lead to programming errors.
+    companion object {
+        val ALL_ENUM_GENERATED_DECLARATIONS: Set<EnumGeneratedDeclaration> = setOf(
+            EnumGeneratedDeclaration.EnumValuesFunction,
+            EnumGeneratedDeclaration.EnumValuesFunctionReturnType,
+            EnumGeneratedDeclaration.EnumValueOfFunction,
+            EnumGeneratedDeclaration.EnumValueOfFunctionReturnType,
+            EnumGeneratedDeclaration.EnumValueOfFunctionParameter,
+            EnumGeneratedDeclaration.EnumValueOfFunctionParameterType,
+            EnumGeneratedDeclaration.EnumEntriesProperty,
+            EnumGeneratedDeclaration.EnumEntriesPropertyReturnType,
+            EnumGeneratedDeclaration.EnumEntriesPropertyGetter,
+            EnumGeneratedDeclaration.EnumEntriesPropertyGetterReturnType,
+            EnumGeneratedDeclaration.EnumCloneFunction,
+        )
+    }
 }
 
 sealed class AbstractKtSourceElement {
