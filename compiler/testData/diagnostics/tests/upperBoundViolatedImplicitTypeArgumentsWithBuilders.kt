@@ -50,7 +50,7 @@ fun test4(shape: OperationShape) {
 @Suppress("UNCHECKED_CAST", "CAST_NEVER_SUCCEEDS")
 fun <B : AbstractShapeBuilder<B, S>, S : Shape> shapeToBuilder(shape: S): B =
     // In the actual code, there's a call to a Java function returning the raw type AbstractShapeBuilder
-    null as B
+    null <!CAST_NEVER_SUCCEEDS_ERROR!>as<!> B
 
 abstract class SimpleShape : Shape()
 

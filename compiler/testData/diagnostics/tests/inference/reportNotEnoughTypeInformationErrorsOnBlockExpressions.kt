@@ -1,7 +1,7 @@
 // RUN_PIPELINE_TILL: FRONTEND
 // WITH_STDLIB
 // SKIP_TXT
-// DIAGNOSTICS: -CAST_NEVER_SUCCEEDS
+// DIAGNOSTICS: -CAST_NEVER_SUCCEEDS_ERROR
 
 import kotlin.experimental.ExperimentalTypeInference
 
