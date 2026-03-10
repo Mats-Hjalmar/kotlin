@@ -401,7 +401,7 @@ object Ordering : TemplateGroupBase() {
             Returns a list of all elements sorted according to the specified [comparator].
             """
         }
-        specialFor(ArraysOfObjects, ArraysOfPrimitives) {
+        specialFor(ArraysOfObjects) {
             doc {
                 """
                 Returns a list of all elements sorted according to the specified [comparator].
@@ -461,7 +461,7 @@ object Ordering : TemplateGroupBase() {
     } builder {
         doc {
             """
-            Returns an array with all elements of this array sorted according the specified [comparator].
+            Returns an array with all elements of this array sorted according to the specified [comparator].
             
             Use [sortedWith] if you need to get the result in a list.
             """.trimIndent()
