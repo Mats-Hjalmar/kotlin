@@ -1,18 +1,11 @@
 import org.gradle.api.internal.tasks.testing.junit.JUnitTestFramework
 import org.gradle.api.internal.tasks.testing.junitplatform.JUnitPlatformTestFramework
-import org.jetbrains.kotlin.systemTest.*
 import org.jetbrains.kotlin.systemTest.gradle.SystemTestExtension
-import org.jetbrains.kotlin.systemTest.gradle.affectedTestSystemsService
-import org.jetbrains.kotlin.systemTest.gradle.testSystem
+import org.jetbrains.kotlin.testFederation.*
 
 val extension = extensions.create<SystemTestExtension>("systemTests")
 
 if (project.isSystemTestFederationEnabled.orNull == true) {
-    val systemTestRuntime = configurations.detachedConfiguration(dependencies.project(":repo:system-tests")).apply {
-        attributes {
-            attribute(Usage.USAGE_ATTRIBUTE, objects.named(Usage.JAVA_RUNTIME))
-        }
-    }
 
     tasks.withType<Test>().configureEach {
         val currentTestSystem = project.provider { TestSystem.Unknown } // project.testSystem
@@ -29,7 +22,6 @@ if (project.isSystemTestFederationEnabled.orNull == true) {
             logger.quiet("Affected Test Systems: '$formattedAffectedTestSystems'")
             systemProperty(SYSTEM_TEST_AFFECTED_KEY, formattedAffectedTestSystems)
             environment(SYSTEM_TEST_AFFECTED_ENV_KEY, formattedAffectedTestSystems)
-            systemProperty("junit.jupiter.extensions.autodetection.enabled", "true")
 
             if (systemTestMode.get() == SystemTestMode.Smoke) {
                 val testFramework = testFramework
@@ -54,15 +46,10 @@ if (project.isSystemTestFederationEnabled.orNull == true) {
 
     afterEvaluate {
         tasks.withType<Test>().configureEach {
-            classpath += systemTestRuntime.incoming.files
-
             /*
             When running in smoke test mode, a given test task might actually not provide any smoke test
             */
-
-            //doFirst {
-            //   failOnNoDiscoveredTests.value(systemTestMode.map { it != SystemTestMode.Smoke })
-            // }
+            failOnNoDiscoveredTests.value(systemTestMode.map { it != SystemTestMode.Smoke })
         }
     }
 }

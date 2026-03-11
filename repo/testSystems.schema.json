@@ -9,40 +9,36 @@
   },
   "patternProperties": {
     "^[A-Za-z0-9_]+$": {
+      "$ref": "#/$defs/system"
+    }
+  },
+  "additionalProperties": false,
+  "$defs": {
+    "system": {
       "type": "object",
       "properties": {
-        "includeProjects": {
+        "include": {
           "type": "array",
           "items": {
             "type": "string"
           }
         },
-        "excludeProjects": {
+        "exclude": {
           "type": "array",
           "items": {
             "type": "string"
           }
         },
-        "includeFiles": {
-          "type": "array",
-          "items": {
-            "type": "string"
-          }
-        },
-        "excludeFiles": {
-          "type": "array",
-          "items": {
-            "type": "string"
-          }
-        },
-        "dependencies": {
-          "type": "array",
-          "items": {
-            "type": "string"
-          }
+        "subsystems": {
+          "type": "object",
+          "patternProperties": {
+            "^[A-Za-z0-9_]+$": {
+              "$ref": "#/$defs/system"
+            }
+          },
+          "additionalProperties": false
         }
       }
     }
-  },
-  "additionalProperties": false
+  }
 }

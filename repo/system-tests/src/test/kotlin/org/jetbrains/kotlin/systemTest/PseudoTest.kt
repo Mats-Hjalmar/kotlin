@@ -3,8 +3,9 @@
  * Use of this source code is governed by the Apache 2.0 license that can be found in the license/LICENSE.txt file.
  */
 
-package org.jetbrains.kotlin.systemTest
+package org.jetbrains.kotlin.testFederation
 
+import org.jetbrains.kotlin.systemTest.SmokeTest
 import org.junit.jupiter.api.Test
 
 class PseudoTest {
@@ -19,10 +20,15 @@ class PseudoTest {
 
     }
 
-    @CompilerContractTest
+    @CompilerContract
     @Test
     fun `compiler contract test`() {
 
     }
 
+    @WasmContract
+    @Test
+    fun `wasm contract test`() {
+
+    }
 }

@@ -28,8 +28,8 @@ import org.jetbrains.kotlin.gradle.util.assertNotNull
 import org.jetbrains.kotlin.gradle.util.buildProjectWithJvm
 import org.jetbrains.kotlin.gradle.util.buildProjectWithMPP
 import org.jetbrains.kotlin.gradle.util.main
-import org.jetbrains.kotlin.systemTest.CompilerContractTest
 import org.jetbrains.kotlin.systemTest.SmokeTest
+import org.jetbrains.kotlin.testFederation.CompilerContract
 import kotlin.reflect.jvm.javaField
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -44,7 +44,7 @@ class KotlinCompileArgumentsTest {
 
     }
 
-    @CompilerContractTest
+    @CompilerContract
     @Test
     fun `test - compiler contract`() {
 

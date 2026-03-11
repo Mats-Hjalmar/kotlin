@@ -1,21 +1,22 @@
 $schema: testSystems.schema.json
 
 Compiler:
-  includeProjects:
-    - "compiler:.*"
-    - "core:.*"
-  includeFiles:
-    - ".*compiler.*"
-    - ".*core.*"
+  include:
+    - "compiler/**"
+    - "core/**"
+
+  subsystems:
+    Wasm:
+      include:
+        - "wasm/**"
+    Js:
+      include:
+        - "js/**"
+    Native:
+      include:
+        - "native/**"
+        - "kotlin-native/**"
 
 Gradle:
-  includeProjects:
-    - "gradle:.*"
-  includeFiles:
-    - ".*gradle.*"
-
-Unknown:
-  includeProjects:
-    - ".*"
-  dependencies:
-    - "Compiler"
+  include:
+    - "libraries/tools/kotlin-gradle-**"

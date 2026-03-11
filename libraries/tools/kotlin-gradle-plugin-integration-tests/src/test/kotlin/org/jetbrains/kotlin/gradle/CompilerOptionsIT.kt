@@ -50,7 +50,7 @@ internal class CompilerOptionsIT : KGPBaseTest() {
                     //language=kts
                     """
                     $it
-
+                    
                     afterEvaluate {
                         tasks.withType<org.jetbrains.kotlin.gradle.tasks.KotlinCompile> {
                             // aligned with embedded Kotlin compiler: https://docs.gradle.org/current/userguide/compatibility.html#kotlin;

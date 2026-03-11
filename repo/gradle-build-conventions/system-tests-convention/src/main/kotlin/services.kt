@@ -7,7 +7,7 @@ import org.gradle.api.provider.Provider
 import org.gradle.api.services.BuildService
 import org.gradle.api.services.BuildServiceParameters
 import org.gradle.process.ExecOperations
-import org.jetbrains.kotlin.systemTest.TestSystem
+import org.jetbrains.kotlin.testFederation.TestSystem
 import java.io.ByteArrayOutputStream
 import javax.inject.Inject
 

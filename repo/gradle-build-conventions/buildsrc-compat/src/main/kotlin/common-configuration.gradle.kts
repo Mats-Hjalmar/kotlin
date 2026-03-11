@@ -1,6 +1,7 @@
 import org.gradle.api.internal.file.collections.DefaultConfigurableFileCollection
 import org.jetbrains.kotlin.buildtools.api.ExperimentalBuildToolsApi
 import org.jetbrains.kotlin.gradle.ExperimentalKotlinGradlePluginApi
+import org.jetbrains.kotlin.gradle.InternalKotlinGradlePluginApi
 import org.jetbrains.kotlin.gradle.dsl.*
 import org.jetbrains.kotlin.gradle.internal.config.MavenComparableVersion
 import org.jetbrains.kotlin.gradle.plugin.KotlinBasePluginWrapper
@@ -104,6 +105,7 @@ val kotlinApiVersionForProjectsUsedInIntelliJKotlinPlugin: String by rootProject
 @Suppress("UNCHECKED_CAST")
 val modulesWithRequiredExplicitTypes = rootProject.extra["firAllCompilerModules"] as Array<String>
 
+@OptIn(InternalKotlinGradlePluginApi::class)
 fun Project.configureKotlinCompilationOptions() {
     plugins.withType<KotlinBasePluginWrapper> {
         val commonCompilerArgs = listOfNotNull(

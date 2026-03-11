@@ -1,7 +1,11 @@
 package org.jetbrains.kotlin.systemTest.gradle
 
 import org.gradle.api.Project
-import org.jetbrains.kotlin.systemTest.TestSystem
+import org.jetbrains.kotlin.testFederation.TestSystem
+import org.jetbrains.kotlin.testFederation.TestSystemInfo
+import org.jetbrains.kotlin.testFederation.all
+import java.nio.file.Path
+import kotlin.io.path.Path
 
 /*
  * Copyright 2010-2026 JetBrains s.r.o. and Kotlin Programming Language contributors.
@@ -11,33 +15,27 @@ import org.jetbrains.kotlin.systemTest.TestSystem
 
 internal val Project.testSystem: TestSystem
     get() {
-        return when {
-            this.path.contains("gradle") -> TestSystem.Gradle
-            this.path.contains("compiler") -> TestSystem.Compiler
-            this.path.contains("wasm") -> TestSystem.Compiler
-            this.path.contains("js") -> TestSystem.Compiler
-            this.path.contains("native") -> TestSystem.Compiler
-            else -> TestSystem.Unknown
-        }
+        val projectDir = this.projectDir.toPath()
+        return TestSystemInfo.all.lastOrNull { info -> projectDir in info }?.system ?: return TestSystem.Unknown
     }
 
 
 internal fun affectedTestSystems(changedFilePaths: List<String>): Set<TestSystem> {
-    val affected = changedFilePaths.map { file ->
-        if (file.contains("compiler/")) {
-            return@map TestSystem.Compiler
+    val affected = mutableSetOf<TestSystem>()
+    changedFilePaths.forEach { path ->
+        TestSystemInfo.all.forEach { info ->
+            if (Path(path) in info) affected.add(info.system)
         }
-
-        if (file.contains("gradle")) {
-            return@map TestSystem.Gradle
-        }
-
-        TestSystem.Unknown
-    }.toMutableSet()
+    }
 
     if (TestSystem.Compiler in affected) {
         affected.add(TestSystem.Unknown)
     }
 
     return affected
+}
+
+private operator fun TestSystemInfo.contains(path: Path): Boolean {
+    return include.any { include -> path.fileSystem.getPathMatcher("glob:$include").matches(path) } &&
+            exclude.none { exclude -> path.fileSystem.getPathMatcher("glob:${exclude}").matches(path) }
 }

@@ -5,6 +5,12 @@ plugins {
     id("test-inputs-check")
 }
 
+val generateSources = tasks.register<GenerateTestFederationRuntimeCodeTask>("generateTestFederationSources")
+
+kotlin.sourceSets.main.configure {
+    kotlin.srcDir(generateSources.map { it.outputDir })
+}
+
 kotlin.target.compilations.all {
     compileTaskProvider.configure {
         compilerOptions {
@@ -13,6 +19,7 @@ kotlin.target.compilations.all {
         }
     }
 }
+
 
 tasks.withType<Test>().configureEach {
     useJUnitPlatform()

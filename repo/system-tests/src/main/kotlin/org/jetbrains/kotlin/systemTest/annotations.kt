@@ -5,15 +5,7 @@
 
 package org.jetbrains.kotlin.systemTest
 
-import org.junit.experimental.categories.Category
 import org.junit.jupiter.api.Tag
 
 @Tag("smoke")
 annotation class SmokeTest(val isSmokeTest: Boolean = true)
-
-@Repeatable
-annotation class ContractTest(val testSystem: TestSystem)
-
-@Repeatable
-@Tag("contract:Compiler")
-annotation class CompilerContractTest
