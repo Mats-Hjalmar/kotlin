@@ -165,6 +165,7 @@ open class AbstractSymbolLightClassesParentingTestBase(
                 checkParentAndVisitChildren(aClass) { visitor ->
                     annotations.forEach { it.accept(visitor) }
 
+                    recordHeader?.accept(visitor)
                     fields.forEach { it.accept(visitor) }
                     methods.forEach { it.accept(visitor) }
                     innerClasses.forEach { it.accept(visitor) }
@@ -172,6 +173,15 @@ open class AbstractSymbolLightClassesParentingTestBase(
                     implementsList?.accept(visitor)
                     extendsList?.accept(visitor)
                 }
+            }
+
+            override fun visitRecordHeader(recordHeader: PsiRecordHeader) {
+                val expectedClass = declarationStack.lastOrNull() as? PsiClass
+                if (expectedClass != null) {
+                    assertions.assertEquals(expectedClass, recordHeader.containingClass)
+                }
+
+                checkParentAndVisitChildren(recordHeader)
             }
 
             override fun visitField(field: PsiField) {
