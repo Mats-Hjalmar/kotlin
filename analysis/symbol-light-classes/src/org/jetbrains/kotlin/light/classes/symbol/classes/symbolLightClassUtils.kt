@@ -44,6 +44,7 @@ import org.jetbrains.kotlin.light.classes.symbol.isJvmField
 import org.jetbrains.kotlin.light.classes.symbol.mapType
 import org.jetbrains.kotlin.light.classes.symbol.methods.SymbolLightAccessorMethod.Companion.createPropertyAccessors
 import org.jetbrains.kotlin.light.classes.symbol.methods.SymbolLightSimpleMethod.Companion.createSimpleMethods
+import org.jetbrains.kotlin.light.classes.symbol.recordComponents.wrapRecordFieldIfNeeded
 import org.jetbrains.kotlin.name.ClassId
 import org.jetbrains.kotlin.name.JvmStandardClassIds
 import org.jetbrains.kotlin.name.StandardClassIds
@@ -429,7 +430,7 @@ internal fun createField(
     declaration: KaPropertySymbol,
     nameGenerator: SymbolLightField.FieldNameGenerator,
     isStatic: Boolean,
-): SymbolLightFieldForProperty? {
+): PsiField? {
     ProgressManager.checkCanceled()
 
     if (declaration.name.isSpecial) return null
@@ -437,11 +438,17 @@ internal fun createField(
 
     val fieldName = nameGenerator.generateUniqueFieldName(declaration.name.asString())
 
-    return SymbolLightFieldForProperty(
+    val prototype = SymbolLightFieldForProperty(
         propertySymbol = declaration,
         fieldName = fieldName,
         containingClass = lightClass,
         lightMemberOrigin = null,
+        isStatic = isStatic,
+    )
+    return wrapRecordFieldIfNeeded(
+        prototype = prototype,
+        lightClass = lightClass,
+        property = declaration,
         isStatic = isStatic,
     )
 }

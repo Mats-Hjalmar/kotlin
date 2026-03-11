@@ -9,6 +9,11 @@ import com.intellij.psi.PsiClassType
 import com.intellij.psi.PsiEnumConstant
 import com.intellij.psi.PsiLiteralExpression
 import com.intellij.psi.PsiMethod
+import com.intellij.psi.impl.light.LightRecordCanonicalConstructor
+import com.intellij.psi.impl.light.LightRecordField
+import com.intellij.psi.impl.light.LightRecordMethod
+import com.intellij.psi.util.JavaPsiRecordUtil
+import org.jetbrains.kotlin.asJava.unwrapped
 import org.jetbrains.kotlin.analysis.low.level.api.fir.test.configurators.AnalysisApiFirSourceTestConfigurator
 import org.jetbrains.kotlin.analysis.test.framework.base.AbstractAnalysisApiExecutionTest
 import org.jetbrains.kotlin.asJava.elements.KtLightElementBase
@@ -81,5 +86,49 @@ class SymbolLightClassesCustomTest : AbstractAnalysisApiExecutionTest(testDirPat
 
         val nameReference = (argument as KtLightElementBase).kotlinOrigin as KtNameReferenceExpression
         testServices.assertions.assertEquals("MY_CONST", nameReference.getReferencedName())
+    }
+
+    @Test
+    fun recordSyntheticEntities(file: KtFile, testServices: TestServices) {
+        val recordClass = file.declarations.first() as KtClass
+        val lightClass = recordClass.toLightClass() ?: error("Light class was not found")
+
+        val recordHeader = lightClass.recordHeader ?: error("Record header was not found")
+        val recordComponent = recordHeader.recordComponents.single()
+        val expectedOrigin = recordClass.primaryConstructorParameters.single()
+
+        val accessor = lightClass.findMethodsByName("name", false).single()
+        testServices.assertions.assertTrue(accessor is LightRecordMethod) {
+            "Expected record accessor to be a LightRecordMethod, but got ${accessor::class.java.name}"
+        }
+        val recordAccessor = accessor as LightRecordMethod
+
+        val field = lightClass.fields.single { it.name == "name" }
+        testServices.assertions.assertTrue(field is LightRecordField) {
+            "Expected record backing field to be a LightRecordField, but got ${field::class.java.name}"
+        }
+        val recordField = field as LightRecordField
+
+        val canonicalConstructor = JavaPsiRecordUtil.findCanonicalConstructor(lightClass) ?: error("Canonical constructor was not found")
+        testServices.assertions.assertTrue(canonicalConstructor is LightRecordCanonicalConstructor) {
+            "Expected canonical constructor to be synthetic, but got ${canonicalConstructor::class.java.name}"
+        }
+
+        val parameter = canonicalConstructor.parameterList.parameters.single()
+        testServices.assertions.assertTrue(parameter is LightRecordCanonicalConstructor.LightRecordConstructorParameter) {
+            "Expected canonical constructor parameter wrapper, but got ${parameter::class.java.name}"
+        }
+
+        testServices.assertions.assertEquals(recordComponent, recordAccessor.recordComponent)
+        testServices.assertions.assertEquals(recordComponent, recordField.recordComponent)
+        testServices.assertions.assertEquals(recordComponent, JavaPsiRecordUtil.getRecordComponentForAccessor(accessor))
+        testServices.assertions.assertEquals(recordComponent, JavaPsiRecordUtil.getComponentForField(field))
+        testServices.assertions.assertEquals(recordComponent, JavaPsiRecordUtil.getComponentForCanonicalConstructorParameter(parameter))
+        testServices.assertions.assertTrue(JavaPsiRecordUtil.isCanonicalConstructor(canonicalConstructor))
+
+        testServices.assertions.assertEquals(expectedOrigin, recordComponent.unwrapped)
+        testServices.assertions.assertEquals(expectedOrigin, accessor.unwrapped)
+        testServices.assertions.assertEquals(expectedOrigin, field.unwrapped)
+        testServices.assertions.assertEquals(expectedOrigin, parameter.unwrapped)
     }
 }

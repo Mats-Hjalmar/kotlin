@@ -7,6 +7,8 @@ package org.jetbrains.kotlin.asJava
 
 import com.intellij.lang.jvm.JvmModifier
 import com.intellij.psi.*
+import com.intellij.psi.impl.light.LightRecordCanonicalConstructor
+import com.intellij.psi.impl.light.LightRecordMember
 import com.intellij.psi.impl.light.LightRecordMethod
 import com.intellij.psi.search.GlobalSearchScope
 import org.jetbrains.kotlin.asJava.classes.KtFakeLightClass
@@ -127,6 +129,9 @@ fun KtTypeParameter.toPsiTypeParameters(): List<PsiTypeParameter> {
 // Returns original declaration if given PsiElement is a Kotlin light element, and element itself otherwise
 val PsiElement.unwrapped: PsiElement?
     get() = when (this) {
+        is LightRecordMember -> recordComponent.unwrapped
+        is LightRecordCanonicalConstructor.LightRecordConstructorParameter -> navigationElement.unwrapped
+        is LightRecordCanonicalConstructor -> navigationElement.unwrapped
         is PsiElementWithOrigin<*> -> origin
         is KtLightElement<*, *> -> kotlinOrigin
         is KtLightElementBase -> kotlinOrigin

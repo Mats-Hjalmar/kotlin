@@ -23,6 +23,7 @@ import org.jetbrains.kotlin.light.classes.symbol.classes.*
 import org.jetbrains.kotlin.light.classes.symbol.modifierLists.GranularModifiersBox
 import org.jetbrains.kotlin.light.classes.symbol.modifierLists.SymbolLightMemberModifierList
 import org.jetbrains.kotlin.light.classes.symbol.modifierLists.with
+import org.jetbrains.kotlin.light.classes.symbol.recordComponents.wrapRecordCanonicalConstructorIfNeeded
 import org.jetbrains.kotlin.light.classes.symbol.toPsiVisibilityForMember
 import org.jetbrains.kotlin.psi.KtDeclaration
 import org.jetbrains.kotlin.resolve.jvm.diagnostics.JvmDeclarationOriginKind
@@ -119,9 +120,17 @@ internal class SymbolLightConstructor private constructor(
                     methodIndexBase = METHOD_INDEX_BASE,
                 ) { methodIndex, valueParameterPickMask, hasValueClassInParameterType ->
                     if (exposeBoxedMode != JvmExposeBoxedMode.NONE && (hasValueClassInParameterType || destinationClassIsValueClass)) {
-                        result += SymbolLightConstructor(
+                        val prototype = SymbolLightConstructor(
                             constructorSymbol = constructor,
                             containingClass = lightClass,
+                            methodIndex = methodIndex,
+                            valueParameterPickMask = valueParameterPickMask,
+                            isJvmExposedBoxed = true,
+                        )
+                        result += wrapRecordCanonicalConstructorIfNeeded(
+                            prototype = prototype,
+                            lightClass = lightClass,
+                            constructor = constructor,
                             methodIndex = methodIndex,
                             valueParameterPickMask = valueParameterPickMask,
                             isJvmExposedBoxed = true,
@@ -129,9 +138,17 @@ internal class SymbolLightConstructor private constructor(
                     }
 
                     if (!destinationClassIsValueClass) {
-                        result += SymbolLightConstructor(
+                        val prototype = SymbolLightConstructor(
                             constructorSymbol = constructor,
                             containingClass = lightClass,
+                            methodIndex = methodIndex,
+                            valueParameterPickMask = valueParameterPickMask,
+                            isJvmExposedBoxed = false,
+                        )
+                        result += wrapRecordCanonicalConstructorIfNeeded(
+                            prototype = prototype,
+                            lightClass = lightClass,
+                            constructor = constructor,
                             methodIndex = methodIndex,
                             valueParameterPickMask = valueParameterPickMask,
                             isJvmExposedBoxed = false,

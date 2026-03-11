@@ -33,6 +33,7 @@ import org.jetbrains.kotlin.light.classes.symbol.modifierLists.with
 import org.jetbrains.kotlin.light.classes.symbol.parameters.SymbolLightParameterForDefaultImplsReceiver
 import org.jetbrains.kotlin.light.classes.symbol.parameters.SymbolLightParameterList
 import org.jetbrains.kotlin.light.classes.symbol.parameters.SymbolLightSetterParameter
+import org.jetbrains.kotlin.light.classes.symbol.recordComponents.wrapRecordAccessorIfNeeded
 import org.jetbrains.kotlin.light.classes.symbol.parameters.SymbolLightTypeParameterList
 import org.jetbrains.kotlin.load.java.JvmAbi.getterName
 import org.jetbrains.kotlin.load.java.JvmAbi.setterName
@@ -541,13 +542,20 @@ internal class SymbolLightAccessorMethod private constructor(
             }
 
             if (generationResult.isRegularMethodRequired) {
-                result += SymbolLightAccessorMethod(
+                val prototype = SymbolLightAccessorMethod(
                     propertyAccessorSymbol = accessor,
                     containingPropertySymbol = property,
                     lightMemberOrigin = lightMemberOrigin,
                     containingClass = context.destinationLightClass,
                     isTopLevel = context.isTopLevel,
                     suppressStatic = context.suppressStatic,
+                    isJvmExposedBoxed = false,
+                )
+                result += wrapRecordAccessorIfNeeded(
+                    prototype = prototype,
+                    lightClass = context.destinationLightClass,
+                    property = property,
+                    isGetter = accessor is KaPropertyGetterSymbol,
                     isJvmExposedBoxed = false,
                 )
             }

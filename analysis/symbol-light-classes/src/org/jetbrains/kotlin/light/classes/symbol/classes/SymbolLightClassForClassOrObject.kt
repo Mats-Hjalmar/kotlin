@@ -35,7 +35,9 @@ import org.jetbrains.kotlin.light.classes.symbol.modifierLists.SymbolLightClassM
 import org.jetbrains.kotlin.light.classes.symbol.recordComponents.SymbolLightRecordComponent
 import org.jetbrains.kotlin.light.classes.symbol.recordComponents.SymbolLightRecordHeader
 import org.jetbrains.kotlin.load.java.JvmAbi
+import org.jetbrains.kotlin.name.FqName
 import org.jetbrains.kotlin.name.JvmStandardClassIds
+import org.jetbrains.kotlin.psi.KtAnnotated
 import org.jetbrains.kotlin.psi.KtClass
 import org.jetbrains.kotlin.psi.KtClassOrObject
 import org.jetbrains.kotlin.psi.KtDeclaration
@@ -297,7 +299,7 @@ internal class SymbolLightClassForClassOrObject : SymbolLightClassForNamedClassL
     override fun isAnnotationType(): Boolean = false
     override fun classKind(): KaClassKind = withClassSymbol { it.classKind }
     override fun isRecord(): Boolean {
-        return modifierList.hasAnnotation(JvmStandardClassIds.Annotations.JvmRecord.asFqNameString())
+        return classOrObjectDeclaration?.hasAnnotation(JvmStandardClassIds.JVM_RECORD_ANNOTATION_FQ_NAME) == true
     }
     override fun getRecordHeader(): PsiRecordHeader? = cachedValue {
         if (!isRecord) return@cachedValue null
@@ -334,4 +336,8 @@ internal class SymbolLightClassForClassOrObject : SymbolLightClassForNamedClassL
         manager = manager,
         isValueClass = isValueClass,
     )
+
+    private fun KtAnnotated.hasAnnotation(name: FqName): Boolean {
+        return annotationEntries.any { it.shortName == name.shortName() }
+    }
 }
