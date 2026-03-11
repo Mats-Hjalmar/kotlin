@@ -1,4 +1,3 @@
-import com.fasterxml.jackson.databind.JsonNode
 import com.fasterxml.jackson.databind.ObjectMapper
 import com.fasterxml.jackson.dataformat.yaml.YAMLFactory
 import com.fasterxml.jackson.module.kotlin.registerKotlinModule
@@ -29,12 +28,7 @@ abstract class GenerateTestFederationRuntimeCodeTask : DefaultTask() {
 
     @TaskAction
     fun generateCode() {
-        val mapper = ObjectMapper(YAMLFactory()).registerKotlinModule()
-        val node = mapper.readTree(declaredSystems.get().asFile)
-        val systems = node.properties().mapNotNull { (key, value) ->
-            if (key.startsWith("$")) return@mapNotNull null
-            value.toDeclaredTestSystem(key)
-        }
+        val systems = declaredSystems.get().asFile.toPath().readDeclaredTestSystems()
 
         outputDir.asFile.get().toPath().resolve("contractAnnotations.kt").createParentDirectories().writeText(
             buildString {
@@ -70,21 +64,6 @@ abstract class GenerateTestFederationRuntimeCodeTask : DefaultTask() {
     }
 }
 
-private fun JsonNode.toDeclaredTestSystem(key: String): DeclaredTestSystem {
-    return DeclaredTestSystem(
-        name = key,
-        includes = get("include")?.valueStream()?.toList().orEmpty().map { it.asText() },
-        excludes = get("excludes")?.valueStream()?.toList().orEmpty().map { it.asText() },
-        subsystems = get("subsystems")?.properties().orEmpty().mapNotNull { (key, value) -> value.toDeclaredTestSystem(key) },
-    )
-}
-
-private data class DeclaredTestSystem(
-    val name: String,
-    val includes: List<String>,
-    val excludes: List<String>,
-    val subsystems: List<DeclaredTestSystem>,
-)
 
 private operator fun StringBuilder.plusAssign(s: String) {
     this.appendLine(s)

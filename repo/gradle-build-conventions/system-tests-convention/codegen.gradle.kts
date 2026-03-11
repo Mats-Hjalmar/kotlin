@@ -65,6 +65,7 @@ tasks.register("generateTestFederationCode") {
                 this += "|"
                 for (system in allSystems) {
                     this += "|internal object ${system.name}TestSystem: TestSystemInfo {"
+                    this += "|    override val home= \"${system.home}\""
                     this += "|    override val system = TestSystem.${system.name}"
                     this += "|    override val include: List<String> = listOf(${system.includes.joinToString { "\"$it\"" }})"
                     this += "|    override val exclude: List<String> = listOf(${system.excludes.joinToString { "\"$it\"" }})"
@@ -85,6 +86,7 @@ tasks.register("generateTestFederationCode") {
 private fun JsonNode.toDeclaredTestSystem(key: String): DeclaredTestSystem {
     return DeclaredTestSystem(
         name = key,
+        home = get("home").asText(),
         includes = get("include")?.valueStream()?.toList().orEmpty().map { it.asText() },
         excludes = get("excludes")?.valueStream()?.toList().orEmpty().map { it.asText() },
         subsystems = get("subsystems")?.properties().orEmpty().mapNotNull { (key, value) -> value.toDeclaredTestSystem(key) },
@@ -93,6 +95,7 @@ private fun JsonNode.toDeclaredTestSystem(key: String): DeclaredTestSystem {
 
 private data class DeclaredTestSystem(
     val name: String,
+    val home: String,
     val includes: List<String>,
     val excludes: List<String>,
     val subsystems: List<DeclaredTestSystem>,

@@ -16,12 +16,14 @@ buildscript {
     }
 }
 
-apply(from ="codegen.gradle.kts")
+apply(from = "codegen.gradle.kts")
 
 repositories {
     maven("https://redirector.kotlinlang.org/maven/kotlin-dependencies")
     mavenCentral { setUrl("https://cache-redirector.jetbrains.com/maven-central") }
+
     gradlePluginPortal()
+
 
     extra["bootstrapKotlinRepo"]?.let {
         maven(url = it)
@@ -55,6 +57,9 @@ kotlin.sourceSets.main {
 dependencies {
     implementation("org.jetbrains.kotlin:kotlin-build-gradle-plugin:${kotlinBuildProperties.buildGradlePluginVersion.get()}")
     implementation(kotlin("tooling-core"))
+    compileOnly(kotlin("gradle-plugin"))
     implementation(libs.jackson.module.kotlin)
     implementation(libs.jackson.dataformat.yaml)
+    implementation("org.ow2.asm:asm:9.9.1")
+    implementation("org.ow2.asm:asm-tree:9.9.1")
 }

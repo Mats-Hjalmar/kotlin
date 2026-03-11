@@ -17,6 +17,9 @@
     "system": {
       "type": "object",
       "properties": {
+        "home": {
+          "type": "string"
+        },
         "include": {
           "type": "array",
           "items": {
@@ -38,7 +41,8 @@
           },
           "additionalProperties": false
         }
-      }
+      },
+      "required": ["home", "include"]
     }
   }
 }

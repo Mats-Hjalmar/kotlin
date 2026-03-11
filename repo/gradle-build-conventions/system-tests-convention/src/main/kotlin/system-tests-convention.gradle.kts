@@ -1,5 +1,6 @@
 import org.gradle.api.internal.tasks.testing.junit.JUnitTestFramework
 import org.gradle.api.internal.tasks.testing.junitplatform.JUnitPlatformTestFramework
+import org.jetbrains.kotlin.gradle.tasks.KotlinCompile
 import org.jetbrains.kotlin.systemTest.gradle.SystemTestExtension
 import org.jetbrains.kotlin.testFederation.*
 
@@ -61,4 +62,8 @@ afterEvaluate {
             configurations.findByName("jvmTestImplementation")?.name(project(":repo:system-tests"))
         }
     }
+}
+
+tasks.register<DumpContractsTask>("dumpContractTests") {
+    classesDirs.from(tasks.withType<KotlinCompile>().map { it.destinationDirectory })
 }

@@ -13,6 +13,7 @@ package org.jetbrains.kotlin.testFederation
 
 
 internal sealed interface TestSystemInfo {
+    val home: String
     val system: TestSystem
     val include: List<String>
     val exclude: List<String>
