@@ -32,6 +32,7 @@ import org.jetbrains.kotlin.light.classes.symbol.methods.SymbolLightConstructor.
 import org.jetbrains.kotlin.light.classes.symbol.methods.SymbolLightSimpleMethod.Companion.createSimpleMethods
 import org.jetbrains.kotlin.light.classes.symbol.modifierLists.GranularModifiersBox
 import org.jetbrains.kotlin.light.classes.symbol.modifierLists.SymbolLightClassModifierList
+import org.jetbrains.kotlin.light.classes.symbol.recordComponents.SymbolLightRecordComponent
 import org.jetbrains.kotlin.load.java.JvmAbi
 import org.jetbrains.kotlin.name.JvmStandardClassIds
 import org.jetbrains.kotlin.psi.KtClass
@@ -296,6 +297,25 @@ internal class SymbolLightClassForClassOrObject : SymbolLightClassForNamedClassL
     override fun classKind(): KaClassKind = withClassSymbol { it.classKind }
     override fun isRecord(): Boolean {
         return modifierList.hasAnnotation(JvmStandardClassIds.Annotations.JvmRecord.asFqNameString())
+    }
+    override fun getRecordComponents(): Array<PsiRecordComponent> = cachedValue {
+        if (!isRecord) return@cachedValue PsiRecordComponent.EMPTY_ARRAY
+
+        withClassSymbol { classSymbol ->
+            val primaryConstructor = classSymbol.combinedDeclaredMemberScope.constructors.singleOrNull { it.isPrimary }
+                ?: return@withClassSymbol PsiRecordComponent.EMPTY_ARRAY
+
+            val components = primaryConstructor.valueParameters.mapNotNull { parameterSymbol ->
+                val propertySymbol = parameterSymbol.generatedPrimaryConstructorProperty ?: return@mapNotNull null
+                SymbolLightRecordComponent(
+                    parameterSymbol = parameterSymbol,
+                    propertySymbol = propertySymbol,
+                    containingClass = this@SymbolLightClassForClassOrObject,
+                )
+            }
+
+            if (components.isNotEmpty()) components.toTypedArray() else PsiRecordComponent.EMPTY_ARRAY
+        }
     }
 
     override fun copy(): SymbolLightClassForClassOrObject = SymbolLightClassForClassOrObject(
