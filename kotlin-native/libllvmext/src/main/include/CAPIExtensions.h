@@ -29,7 +29,9 @@ LLVMErrorRef LLVMKotlinRunPasses(
         const char *Passes,
         LLVMTargetMachineRef TM,
         int InlinerThreshold,
-        LLVMKotlinPassesProfileRef* Profile
+        LLVMKotlinPassesProfileRef* Profile,
+        const char *SaveIRAfterPasses,
+        const char *SaveIRDirectory
 );
 
 # ifdef __cplusplus

@@ -346,8 +346,13 @@ kotlinc-native main.kt -Xsave-llvm-ir-after=<PhaseName> -Xsave-llvm-ir-directory
 `<PATH>/out.<PhaseName>.ll` will contain LLVM IR after given phase.
 
 Passing `Codegen` phase allows to get LLVM IR right after translation from Kotlin Backend IR, and
-`BitcodeOptimization` phase allows to see the result of LLVM optimization pipeline. The list of phases that support LLVM IR dumping is constantly changing, so check out compiler sources
+`LTOBitcodeOptimization` phase allows to see the result of LLVM optimization pipeline. The list of phases that support LLVM IR dumping is constantly changing, so check out compiler sources
 if you want to get the full list of such phases.
+
+It's also possible to dump LLVM IR after LLVM passes: just use `llvm:LLVMPassName` for `<PhaseName>`.
+The output logic and file naming is slightly different (but it matches `opt -print-after=...` exactly):
+for example, if a pass is a function pass, there will be `n` files created with each of the `n` functions
+on which the pass ran.
 
 ## Running Clang the same way Kotlin/Native compiler does
 

@@ -12,6 +12,7 @@ import org.jetbrains.kotlin.backend.common.reportCompilationWarning
 import org.jetbrains.kotlin.backend.konan.driver.NativeBackendPhaseContext
 import org.jetbrains.kotlin.backend.konan.llvm.*
 import org.jetbrains.kotlin.config.nativeBinaryOptions.StackProtectorMode
+import org.jetbrains.kotlin.konan.config.saveLlvmIr
 import org.jetbrains.kotlin.konan.target.*
 import org.jetbrains.kotlin.util.PerformanceManager
 import java.io.Closeable
@@ -49,6 +50,8 @@ data class LlvmPipelineConfig(
         val modulePasses: String? = null,
         val ltoPasses: String? = null,
         val sspMode: StackProtectorMode = StackProtectorMode.NO,
+        val saveIrAfterPasses: List<String> = emptyList(),
+        val saveIrDirectory: java.io.File? = null,
 )
 
 private fun getCpuModel(context: NativeBackendPhaseContext): String {
@@ -159,6 +162,14 @@ internal fun createLTOFinalPipelineConfig(
         context.shouldContainDebugInfo() -> null
         else -> null
     }
+    val saveIrAfterPasses = context.config.configuration.saveLlvmIr.mapNotNull {
+        val llvmPassPrefix = "llvm:"
+        if (it.startsWith(llvmPassPrefix)) {
+            it.removePrefix(llvmPassPrefix)
+        } else {
+            null
+        }
+    }
 
     return LlvmPipelineConfig(
             targetTriple,
@@ -178,6 +189,8 @@ internal fun createLTOFinalPipelineConfig(
             modulePasses = config.llvmModulePasses,
             ltoPasses = config.llvmLTOPasses,
             sspMode = config.stackProtectorMode,
+            saveIrAfterPasses = saveIrAfterPasses,
+            saveIrDirectory = if (saveIrAfterPasses.isNotEmpty()) context.config.saveLlvmIrDirectory else null,
     )
 }
 
@@ -237,6 +250,8 @@ abstract class LlvmOptimizationPipeline(
                     targetMachine,
                     InlinerThreshold = config.inlineThreshold ?: -1,
                     Profile = it,
+                    SaveIRAfterPasses = config.saveIrAfterPasses.joinToString(","),
+                    SaveIRDirectory = config.saveIrDirectory?.absolutePath,
             )
         }
         require(errorCode == null) {
