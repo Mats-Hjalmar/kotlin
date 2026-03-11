@@ -6,6 +6,7 @@
 package org.jetbrains.kotlin.testFederation
 
 import org.gradle.api.DefaultTask
+import org.gradle.api.Project
 import org.gradle.api.file.ConfigurableFileCollection
 import org.gradle.api.file.RegularFile
 import org.gradle.api.tasks.Classpath
@@ -21,12 +22,16 @@ private val contractAnnotationRegex = Regex("Lorg/jetbrains/kotlin/testFederatio
 
 @Suppress("unused")
 open class DumpContractsTask : DefaultTask() {
+
+    data class Contract(val target: TestSystem, val fqn: String)
+
+
     @Classpath
     val classesDirs: ConfigurableFileCollection = project.files()
 
     private val outputFiles: Map<TestSystem, RegularFile> = TestSystemInfo.all.associate { systemInfo ->
         systemInfo.system to project.isolated.rootProject.projectDirectory.dir(systemInfo.home)
-            .file("contracts/" + project.path.replace(":", "_") + "-contracts.txt")
+            .file("contracts/" + project.contractsFileName)
     }
 
     @OutputFiles
@@ -39,16 +44,16 @@ open class DumpContractsTask : DefaultTask() {
         classesDirs.files.forEach { classesDir ->
             classesDir.walk().filter { it.name.endsWith(".class") }.forEach { classFile ->
                 val classNode = ClassNode()
-                ClassReader(classFile.readBytes()).accept(classNode, ClassReader.SKIP_DEBUG)
+                ClassReader(classFile.readBytes()).accept(classNode, 0)
 
                 classNode.visibleAnnotations.orEmpty().forEach { node ->
-                    val system = node.findContractSystem() ?: return@forEach
+                    val system = node.findContract() ?: return@forEach
                     contracts.add(Contract(system, classNode.name))
                 }
 
                 classNode.methods.forEach { method ->
                     method.visibleAnnotations.orEmpty().forEach { node ->
-                        val system = node.findContractSystem() ?: return@forEach
+                        val system = node.findContract() ?: return@forEach
                         contracts.add(Contract(system, classNode.name + "#" + method.name + method.desc))
                     }
                 }
@@ -62,12 +67,12 @@ open class DumpContractsTask : DefaultTask() {
         }
     }
 
-    private fun AnnotationNode.findContractSystem(): TestSystem? {
+    private fun AnnotationNode.findContract(): TestSystem? {
         val match = contractAnnotationRegex.matchEntire(desc) ?: return null
         val name = match.groups["name"]?.value ?: error("Missing 'name' group")
         return TestSystem.valueOf(name)
     }
 
-
-    data class Contract(val target: TestSystem, val fqn: String)
+    private val Project.contractsFileName: String
+        get() = path.removePrefix(":").replace(":", "_") + "-contracts.txt"
 }
