@@ -48,8 +48,9 @@ import org.jetbrains.kotlin.psi.KtParameter
 internal class SymbolLightRecordComponent(
     parameterSymbol: KaValueParameterSymbol,
     propertySymbol: KaKotlinPropertySymbol,
+    parent: PsiElement,
     private val containingClass: SymbolLightClassBase,
-) : KtLightElementBase(containingClass), PsiRecordComponent, KtLightElement<KtParameter, PsiRecordComponent> {
+) : KtLightElementBase(parent), PsiRecordComponent, KtLightElement<KtParameter, PsiRecordComponent> {
     private val ktModule: KaModule get() = containingClass.ktModule
 
     private val parameterSymbolPointer: KaSymbolPointer<KaValueParameterSymbol> = parameterSymbol.createPointer()
