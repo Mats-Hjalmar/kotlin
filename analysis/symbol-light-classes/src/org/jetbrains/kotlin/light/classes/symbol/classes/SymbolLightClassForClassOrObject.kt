@@ -33,6 +33,7 @@ import org.jetbrains.kotlin.light.classes.symbol.methods.SymbolLightSimpleMethod
 import org.jetbrains.kotlin.light.classes.symbol.modifierLists.GranularModifiersBox
 import org.jetbrains.kotlin.light.classes.symbol.modifierLists.SymbolLightClassModifierList
 import org.jetbrains.kotlin.light.classes.symbol.recordComponents.SymbolLightRecordComponent
+import org.jetbrains.kotlin.light.classes.symbol.recordComponents.SymbolLightRecordHeader
 import org.jetbrains.kotlin.load.java.JvmAbi
 import org.jetbrains.kotlin.name.JvmStandardClassIds
 import org.jetbrains.kotlin.psi.KtClass
@@ -298,25 +299,33 @@ internal class SymbolLightClassForClassOrObject : SymbolLightClassForNamedClassL
     override fun isRecord(): Boolean {
         return modifierList.hasAnnotation(JvmStandardClassIds.Annotations.JvmRecord.asFqNameString())
     }
-    override fun getRecordComponents(): Array<PsiRecordComponent> = cachedValue {
-        if (!isRecord) return@cachedValue PsiRecordComponent.EMPTY_ARRAY
+    override fun getRecordHeader(): PsiRecordHeader? = cachedValue {
+        if (!isRecord) return@cachedValue null
 
-        withClassSymbol { classSymbol ->
-            val primaryConstructor = classSymbol.combinedDeclaredMemberScope.constructors.singleOrNull { it.isPrimary }
-                ?: return@withClassSymbol PsiRecordComponent.EMPTY_ARRAY
+        val primaryConstructor = (classOrObjectDeclaration as? KtClass)?.primaryConstructor ?: return@cachedValue null
+        SymbolLightRecordHeader(
+            kotlinOrigin = primaryConstructor,
+            containingClass = this@SymbolLightClassForClassOrObject,
+        ) { header ->
+            withClassSymbol { classSymbol ->
+                val primaryConstructorSymbol = classSymbol.combinedDeclaredMemberScope.constructors.singleOrNull { it.isPrimary }
+                    ?: return@withClassSymbol PsiRecordComponent.EMPTY_ARRAY
 
-            val components = primaryConstructor.valueParameters.mapNotNull { parameterSymbol ->
-                val propertySymbol = parameterSymbol.generatedPrimaryConstructorProperty ?: return@mapNotNull null
-                SymbolLightRecordComponent(
-                    parameterSymbol = parameterSymbol,
-                    propertySymbol = propertySymbol,
-                    containingClass = this@SymbolLightClassForClassOrObject,
-                )
+                val components = primaryConstructorSymbol.valueParameters.mapNotNull { parameterSymbol ->
+                    val propertySymbol = parameterSymbol.generatedPrimaryConstructorProperty ?: return@mapNotNull null
+                    SymbolLightRecordComponent(
+                        parameterSymbol = parameterSymbol,
+                        propertySymbol = propertySymbol,
+                        parent = header,
+                        containingClass = this@SymbolLightClassForClassOrObject,
+                    )
+                }
+
+                if (components.isNotEmpty()) components.toTypedArray() else PsiRecordComponent.EMPTY_ARRAY
             }
-
-            if (components.isNotEmpty()) components.toTypedArray() else PsiRecordComponent.EMPTY_ARRAY
         }
     }
+    override fun getRecordComponents(): Array<PsiRecordComponent> = recordHeader?.recordComponents ?: PsiRecordComponent.EMPTY_ARRAY
 
     override fun copy(): SymbolLightClassForClassOrObject = SymbolLightClassForClassOrObject(
         classOrObjectDeclaration = classOrObjectDeclaration,
