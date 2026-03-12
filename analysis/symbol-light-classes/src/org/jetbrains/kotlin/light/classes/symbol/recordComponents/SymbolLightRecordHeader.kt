@@ -17,7 +17,7 @@ import org.jetbrains.kotlin.light.classes.symbol.classes.SymbolLightClassBase
 import org.jetbrains.kotlin.psi.KtPrimaryConstructor
 
 internal class SymbolLightRecordHeader(
-    override val kotlinOrigin: KtPrimaryConstructor,
+    override val kotlinOrigin: KtPrimaryConstructor?,
     private val containingClass: SymbolLightClassBase,
     private val componentsFactory: (SymbolLightRecordHeader) -> Array<PsiRecordComponent>,
 ) : KtLightElementBase(containingClass), PsiRecordHeader, KtLightElement<KtPrimaryConstructor, PsiRecordHeader> {
@@ -34,6 +34,4 @@ internal class SymbolLightRecordHeader(
             visitor.visitElement(this)
         }
     }
-
-    override fun toString(): String = "SymbolLightRecordHeader"
 }

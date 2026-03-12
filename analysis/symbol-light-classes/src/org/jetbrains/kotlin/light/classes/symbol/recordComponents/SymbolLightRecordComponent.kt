@@ -5,17 +5,7 @@
 
 package org.jetbrains.kotlin.light.classes.symbol.recordComponents
 
-import com.intellij.psi.JavaElementVisitor
-import com.intellij.psi.PsiElement
-import com.intellij.psi.PsiElementVisitor
-import com.intellij.psi.PsiExpression
-import com.intellij.psi.PsiIdentifier
-import com.intellij.psi.PsiModifierList
-import com.intellij.psi.PsiRecordComponent
-import com.intellij.psi.PsiType
-import com.intellij.psi.PsiTypeElement
-import com.intellij.psi.PsiVariable
-import com.intellij.psi.PsiEllipsisType
+import com.intellij.psi.*
 import org.jetbrains.kotlin.analysis.api.KaSession
 import org.jetbrains.kotlin.analysis.api.projectStructure.KaModule
 import org.jetbrains.kotlin.analysis.api.symbols.KaBackingFieldSymbol
@@ -29,20 +19,10 @@ import org.jetbrains.kotlin.asJava.classes.lazyPub
 import org.jetbrains.kotlin.asJava.elements.KtLightElement
 import org.jetbrains.kotlin.asJava.elements.KtLightElementBase
 import org.jetbrains.kotlin.asJava.elements.KtLightIdentifier
-import org.jetbrains.kotlin.light.classes.symbol.NullabilityAnnotation
-import org.jetbrains.kotlin.light.classes.symbol.annotations.EmptyAnnotationsProvider
-import org.jetbrains.kotlin.light.classes.symbol.annotations.GranularAnnotationsBox
-import org.jetbrains.kotlin.light.classes.symbol.annotations.NullabilityAnnotationsProvider
-import org.jetbrains.kotlin.light.classes.symbol.annotations.SymbolAnnotationsProvider
-import org.jetbrains.kotlin.light.classes.symbol.annotations.suppressWildcardMode
-import org.jetbrains.kotlin.light.classes.symbol.cachedValue
+import org.jetbrains.kotlin.light.classes.symbol.*
+import org.jetbrains.kotlin.light.classes.symbol.annotations.*
 import org.jetbrains.kotlin.light.classes.symbol.classes.SymbolLightClassBase
-import org.jetbrains.kotlin.light.classes.symbol.compareSymbolPointers
-import org.jetbrains.kotlin.light.classes.symbol.getRequiredNullabilityAnnotation
-import org.jetbrains.kotlin.light.classes.symbol.isValid
 import org.jetbrains.kotlin.light.classes.symbol.modifierLists.SymbolLightClassModifierList
-import org.jetbrains.kotlin.light.classes.symbol.nonExistentType
-import org.jetbrains.kotlin.light.classes.symbol.withSymbol
 import org.jetbrains.kotlin.psi.KtParameter
 
 internal class SymbolLightRecordComponent(
@@ -51,7 +31,7 @@ internal class SymbolLightRecordComponent(
     parent: PsiElement,
     private val containingClass: SymbolLightClassBase,
 ) : KtLightElementBase(parent), PsiRecordComponent, KtLightElement<KtParameter, PsiRecordComponent> {
-    private val ktModule: KaModule get() = containingClass.ktModule
+    private val kaModule: KaModule get() = containingClass.ktModule
 
     private val parameterSymbolPointer: KaSymbolPointer<KaValueParameterSymbol> = parameterSymbol.createPointer()
     private val propertySymbolPointer: KaSymbolPointer<KaKotlinPropertySymbol> = propertySymbol.createPointer()
@@ -60,11 +40,11 @@ internal class SymbolLightRecordComponent(
     override val kotlinOrigin: KtParameter? = parameterSymbol.sourcePsiSafe()
 
     private inline fun <T> withParameterSymbol(crossinline action: KaSession.(KaValueParameterSymbol) -> T): T {
-        return parameterSymbolPointer.withSymbol(ktModule, action)
+        return parameterSymbolPointer.withSymbol(kaModule, action)
     }
 
     private inline fun <T> withPropertySymbol(crossinline action: KaSession.(KaKotlinPropertySymbol) -> T): T {
-        return propertySymbolPointer.withSymbol(ktModule, action)
+        return propertySymbolPointer.withSymbol(kaModule, action)
     }
 
     private val _name: String by lazyPub {
@@ -78,7 +58,7 @@ internal class SymbolLightRecordComponent(
             propertySymbol.returnType.asPsiType(
                 this@SymbolLightRecordComponent,
                 allowErrorTypes = true,
-                mode = if (propertySymbol.isVal) KaTypeMappingMode.RETURN_TYPE else KaTypeMappingMode.VALUE_PARAMETER,
+                mode = KaTypeMappingMode.RETURN_TYPE,
                 suppressWildcards = suppressWildcardMode(propertySymbol),
                 allowNonJvmPlatforms = true,
             )
@@ -110,7 +90,7 @@ internal class SymbolLightRecordComponent(
             containingDeclaration = this,
             annotationsBox = GranularAnnotationsBox(
                 annotationsProvider = backingFieldSymbolPointer?.let { pointer ->
-                    SymbolAnnotationsProvider(ktModule = ktModule, annotatedSymbolPointer = pointer)
+                    SymbolAnnotationsProvider(ktModule = kaModule, annotatedSymbolPointer = pointer)
                 } ?: EmptyAnnotationsProvider,
                 additionalAnnotationsProvider = NullabilityAnnotationsProvider(::typeNullability),
             ),
@@ -154,13 +134,15 @@ internal class SymbolLightRecordComponent(
         }
     }
 
-    override fun isVarArgs(): Boolean = withParameterSymbol { parameterSymbol ->
-        parameterSymbol.isVararg
+    override fun isVarArgs(): Boolean = cachedValue {
+        withParameterSymbol { parameterSymbol ->
+            parameterSymbol.isVararg
+        }
     }
 
     override fun equals(other: Any?): Boolean {
         if (this === other) return true
-        if (other !is SymbolLightRecordComponent || other.ktModule != ktModule) return false
+        if (other !is SymbolLightRecordComponent || other.kaModule != kaModule) return false
 
         if (kotlinOrigin != null || other.kotlinOrigin != null) {
             return kotlinOrigin == other.kotlinOrigin
@@ -171,5 +153,5 @@ internal class SymbolLightRecordComponent(
 
     override fun hashCode(): Int = kotlinOrigin?.hashCode() ?: _name.hashCode()
 
-    override fun isValid(): Boolean = super.isValid() && (kotlinOrigin?.isValid ?: parameterSymbolPointer.isValid(ktModule))
+    override fun isValid(): Boolean = super.isValid() && (kotlinOrigin?.isValid ?: parameterSymbolPointer.isValid(kaModule))
 }

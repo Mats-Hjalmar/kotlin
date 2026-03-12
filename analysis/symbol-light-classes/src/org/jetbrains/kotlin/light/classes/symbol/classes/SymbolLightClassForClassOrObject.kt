@@ -304,13 +304,13 @@ internal class SymbolLightClassForClassOrObject : SymbolLightClassForNamedClassL
     override fun getRecordHeader(): PsiRecordHeader? = cachedValue {
         if (!isRecord) return@cachedValue null
 
-        val primaryConstructor = (classOrObjectDeclaration as? KtClass)?.primaryConstructor ?: return@cachedValue null
+        val primaryConstructor = (classOrObjectDeclaration as? KtClass)?.primaryConstructor
         SymbolLightRecordHeader(
             kotlinOrigin = primaryConstructor,
             containingClass = this@SymbolLightClassForClassOrObject,
         ) { header ->
             withClassSymbol { classSymbol ->
-                val primaryConstructorSymbol = classSymbol.combinedDeclaredMemberScope.constructors.singleOrNull { it.isPrimary }
+                val primaryConstructorSymbol = classSymbol.declaredMemberScope.constructors.singleOrNull { it.isPrimary }
                     ?: return@withClassSymbol PsiRecordComponent.EMPTY_ARRAY
 
                 val components = primaryConstructorSymbol.valueParameters.mapNotNull { parameterSymbol ->
