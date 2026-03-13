@@ -1,7 +1,9 @@
-// Copyright 2010-2026 JetBrains s.r.o. and Kotlin Programming Language contributors.
-// Use of this source code is governed by the Apache 2.0 license that can be found in the license/LICENSE.txt file.
+// Copyright 2010-2026 JetBrains s.r.o. and Kotlin Programming Language
+// contributors. Use of this source code is governed by the Apache 2.0 license
+// that can be found in the license/LICENSE.txt file.
 
-// NOTE: This file is a stripped down version of StandardInstrumentations.cpp. The original license follows:
+// NOTE: This file is a stripped down version of StandardInstrumentations.cpp.
+// The original license follows:
 //
 // Part of the LLVM Project, under the Apache License v2.0 with LLVM Exceptions.
 // See https://llvm.org/LICENSE.txt for license information.
@@ -65,13 +67,9 @@ const Module *unwrapModule(Any IR, bool Force = false) {
   llvm_unreachable("Unknown IR unit");
 }
 
-void printIR(raw_ostream &OS, const Function *F) {
-  OS << *F;
-}
+void printIR(raw_ostream &OS, const Function *F) { OS << *F; }
 
-void printIR(raw_ostream &OS, const Module *M) {
-  M->print(OS, nullptr);
-}
+void printIR(raw_ostream &OS, const Module *M) { M->print(OS, nullptr); }
 
 void printIR(raw_ostream &OS, const LazyCallGraph::SCC *C) {
   for (const LazyCallGraph::Node &N : *C) {
@@ -86,9 +84,7 @@ void printIR(raw_ostream &OS, const Loop *L) {
   printLoop(const_cast<Loop &>(*L), OS);
 }
 
-void printIR(raw_ostream &OS, const MachineFunction *MF) {
-  MF->print(OS);
-}
+void printIR(raw_ostream &OS, const MachineFunction *MF) { MF->print(OS); }
 
 std::string getIRName(Any IR) {
   if (unwrapIR<Module>(IR))
@@ -149,11 +145,10 @@ bool isIgnored(StringRef PassID) {
                         "PrintMIRPreparePass"});
 }
 
-}
+} // namespace
 
-void PrintBitcodeInstrumentation::setup(
-    StringRef SaveIRAfter,
-    StringRef SaveIRAfterDirectory) {
+void PrintBitcodeInstrumentation::setup(StringRef SaveIRAfter,
+                                        StringRef SaveIRAfterDirectory) {
   IRDumpDirectory = SaveIRAfterDirectory;
   while (!SaveIRAfter.empty()) {
     auto [X, XS] = SaveIRAfter.split(",");
@@ -207,9 +202,9 @@ static std::string getIRFileDisplayName(Any IR) {
   return Result;
 }
 
-StringRef PrintBitcodeInstrumentation::getFileSuffix(IRDumpFileSuffixType Type) {
-  static constexpr std::array FileSuffixes = {"-after.ll",
-                                              "-invalidated.ll"};
+StringRef
+PrintBitcodeInstrumentation::getFileSuffix(IRDumpFileSuffixType Type) {
+  static constexpr std::array FileSuffixes = {"-after.ll", "-invalidated.ll"};
   return FileSuffixes[static_cast<size_t>(Type)];
 }
 
@@ -231,8 +226,9 @@ std::string PrintBitcodeInstrumentation::fetchDumpFilename(
   return std::string(ResultPath);
 }
 
-void PrintBitcodeInstrumentation::pushPassRunDescriptor(StringRef PassID, Any IR,
-                                                   unsigned PassNumber) {
+void PrintBitcodeInstrumentation::pushPassRunDescriptor(StringRef PassID,
+                                                        Any IR,
+                                                        unsigned PassNumber) {
   const Module *M = unwrapModule(IR);
   PassRunDescriptorStack.emplace_back(M, PassNumber, getIRFileDisplayName(IR),
                                       getIRName(IR), PassID);
@@ -253,8 +249,8 @@ static int prepareDumpIRFileDescriptor(const StringRef DumpIRFilename) {
   EC = sys::fs::openFile(DumpIRFilename, Result, sys::fs::CD_OpenAlways,
                          sys::fs::FA_Write, sys::fs::OF_Text);
   if (EC)
-    report_fatal_error(Twine("Failed to open ") + DumpIRFilename +
-                       ": " + EC.message());
+    report_fatal_error(Twine("Failed to open ") + DumpIRFilename + ": " +
+                       EC.message());
   return Result;
 }
 
@@ -273,14 +269,16 @@ void PrintBitcodeInstrumentation::handleBeforePass(StringRef PassID, Any IR) {
   ++CurrentPassNumber;
 }
 
-void PrintBitcodeInstrumentation::printAfterPass(StringRef PassID, std::optional<Any> IR) {
+void PrintBitcodeInstrumentation::printAfterPass(StringRef PassID,
+                                                 std::optional<Any> IR) {
   if (isIgnored(PassID))
     return;
 
   if (!shouldPrintAfterPass(PassID))
     return;
 
-  auto [M, PassNumber, IRFileDisplayName, IRName, StoredPassID] = popPassRunDescriptor(PassID);
+  auto [M, PassNumber, IRFileDisplayName, IRName, StoredPassID] =
+      popPassRunDescriptor(PassID);
   assert(StoredPassID == PassID && "mismatched PassID");
 
   bool IsInvalidated = !IR.has_value();
@@ -290,8 +288,10 @@ void PrintBitcodeInstrumentation::printAfterPass(StringRef PassID, std::optional
   if ((IsInvalidated ? !M : false) || !shouldPrintAfterPass(PassID))
     return;
 
-  auto WriteIRToStream = [&](raw_ostream &Stream, const Module *M, const StringRef IRName) {
-    Stream << formatv("; *** IR Dump After {0} on {1}{2} ***\n", PassID, IRName, IsInvalidated ? " (invalidated)" : "");
+  auto WriteIRToStream = [&](raw_ostream &Stream, const Module *M,
+                             const StringRef IRName) {
+    Stream << formatv("; *** IR Dump After {0} on {1}{2} ***\n", PassID, IRName,
+                      IsInvalidated ? " (invalidated)" : "");
     if (IsInvalidated) {
       printIR(Stream, M);
     } else {
@@ -301,11 +301,12 @@ void PrintBitcodeInstrumentation::printAfterPass(StringRef PassID, std::optional
 
   assert(!DumpIRFilename.empty() && "DumpIRFilename must not be empty and "
                                     "should be set in printBeforePass");
-  std::string DumpIRFilename = IsInvalidated
-      ? fetchDumpFilename(PassID, IRFileDisplayName, PassNumber,
-                          IRDumpFileSuffixType::Invalidated)
-      : fetchDumpFilename(PassID, getIRFileDisplayName(*IR), CurrentPassNumber,
-                        IRDumpFileSuffixType::After);
+  std::string DumpIRFilename =
+      IsInvalidated
+          ? fetchDumpFilename(PassID, IRFileDisplayName, PassNumber,
+                              IRDumpFileSuffixType::Invalidated)
+          : fetchDumpFilename(PassID, getIRFileDisplayName(*IR),
+                              CurrentPassNumber, IRDumpFileSuffixType::After);
   llvm::raw_fd_ostream DumpIRFileStream{
       prepareDumpIRFileDescriptor(DumpIRFilename),
       /*shouldClose=*/true};
@@ -313,8 +314,10 @@ void PrintBitcodeInstrumentation::printAfterPass(StringRef PassID, std::optional
 }
 
 bool PrintBitcodeInstrumentation::shouldPrintAfterPass(StringRef PassID) {
-  // Support both pass names (like normal `-print-after` option) and pass ids (which we report in pass profile)
-  return is_contained(IRDumpPasses, PassID) || is_contained(IRDumpPasses, PIC->getPassNameForClassName(PassID));
+  // Support both pass names (like normal `-print-after` option) and pass ids
+  // (which we report in pass profile)
+  return is_contained(IRDumpPasses, PassID) ||
+         is_contained(IRDumpPasses, PIC->getPassNameForClassName(PassID));
 }
 
 void PrintBitcodeInstrumentation::registerCallbacks(

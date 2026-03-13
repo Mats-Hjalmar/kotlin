@@ -1,7 +1,9 @@
-// Copyright 2010-2026 JetBrains s.r.o. and Kotlin Programming Language contributors.
-// Use of this source code is governed by the Apache 2.0 license that can be found in the license/LICENSE.txt file.
+// Copyright 2010-2026 JetBrains s.r.o. and Kotlin Programming Language
+// contributors. Use of this source code is governed by the Apache 2.0 license
+// that can be found in the license/LICENSE.txt file.
 
-// NOTE: This file is a stripped down version of StandardInstrumentations.h. The original license follows:
+// NOTE: This file is a stripped down version of StandardInstrumentations.h. The
+// original license follows:
 //
 // Part of the LLVM Project, under the Apache License v2.0 with LLVM Exceptions.
 // See https://llvm.org/LICENSE.txt for license information.
@@ -13,15 +15,15 @@
 
 namespace llvm::kotlin {
 
-// This class is a simplified copy of `PrintIRInstrumentation` that is configured
-// without using command line arguments.
+// This class is a simplified copy of `PrintIRInstrumentation` that is
+// configured without using command line arguments.
 class PrintBitcodeInstrumentation {
 public:
-    ~PrintBitcodeInstrumentation();
+  ~PrintBitcodeInstrumentation();
 
-    void setup(StringRef SaveIRAfterPasses, StringRef SaveIRDirectory);
+  void setup(StringRef SaveIRAfterPasses, StringRef SaveIRDirectory);
 
-    void registerCallbacks(PassInstrumentationCallbacks &PIC);
+  void registerCallbacks(PassInstrumentationCallbacks &PIC);
 
 private:
   struct PassRunDescriptor {
@@ -37,7 +39,6 @@ private:
         : M{M}, PassNumber{PassNumber}, IRFileDisplayName(IRFileDisplayName),
           IRName{IRName}, PassID(PassID) {}
   };
-
 
   void handleBeforePass(StringRef PassID, Any IR);
   void printAfterPass(StringRef PassID, std::optional<Any> IR);
@@ -70,4 +71,4 @@ private:
   std::string IRDumpDirectory;
 };
 
-}
+} // namespace llvm::kotlin
