@@ -7,6 +7,7 @@ package org.jetbrains.kotlin.backend.konan
 
 import kotlinx.cinterop.*
 import llvm.*
+import org.jetbrains.kotlin.cli.common.messages.CompilerMessageSeverity
 import org.jetbrains.kotlin.config.LoggingContext
 import org.jetbrains.kotlin.backend.common.reportCompilationWarning
 import org.jetbrains.kotlin.backend.konan.driver.NativeBackendPhaseContext
@@ -170,6 +171,21 @@ internal fun createLTOFinalPipelineConfig(
             null
         }
     }
+    val saveIrDirectory = run {
+        if (saveIrAfterPasses.isEmpty()) {
+            null
+        } else {
+            val dir = context.config.saveLlvmIrDirectory
+            if (dir.exists()) {
+                dir
+            } else {
+                context.messageCollector.report(
+                        CompilerMessageSeverity.WARNING,
+                        "Cannot dump LLVM IR to non-existent location: ${dir.absolutePath}")
+                null
+            }
+        }
+    }
 
     return LlvmPipelineConfig(
             targetTriple,
@@ -190,7 +206,7 @@ internal fun createLTOFinalPipelineConfig(
             ltoPasses = config.llvmLTOPasses,
             sspMode = config.stackProtectorMode,
             saveIrAfterPasses = saveIrAfterPasses,
-            saveIrDirectory = if (saveIrAfterPasses.isNotEmpty()) context.config.saveLlvmIrDirectory else null,
+            saveIrDirectory = saveIrDirectory,
     )
 }
 

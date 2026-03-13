@@ -1,6 +1,12 @@
 // Copyright 2010-2026 JetBrains s.r.o. and Kotlin Programming Language contributors.
 // Use of this source code is governed by the Apache 2.0 license that can be found in the license/LICENSE.txt file.
 
+// NOTE: This file is a stripped down version of StandardInstrumentations.cpp. The original license follows:
+//
+// Part of the LLVM Project, under the Apache License v2.0 with LLVM Exceptions.
+// See https://llvm.org/LICENSE.txt for license information.
+// SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
+
 #include "PrintBitcode.h"
 
 #include "llvm/ADT/Any.h"
@@ -29,7 +35,7 @@ template <typename IRUnitT> static const IRUnitT *unwrapIR(Any IR) {
 
 /// Extract Module out of \p IR unit. May return nullptr if \p IR does not match
 /// certain global filters. Will never return nullptr if \p Force is true.
-const Module *unwrapModule(Any IR) {
+const Module *unwrapModule(Any IR, bool Force = false) {
   if (const auto *M = unwrapIR<Module>(IR))
     return M;
 
@@ -40,7 +46,7 @@ const Module *unwrapModule(Any IR) {
   if (const auto *C = unwrapIR<LazyCallGraph::SCC>(IR)) {
     for (const LazyCallGraph::Node &N : *C) {
       const Function &F = N.getFunction();
-      if (!F.isDeclaration()) {
+      if (Force || !F.isDeclaration()) {
         return F.getParent();
       }
     }
@@ -163,10 +169,9 @@ PrintBitcodeInstrumentation::~PrintBitcodeInstrumentation() {
          "PassRunDescriptorStack is not empty at exit");
 }
 
-static SmallString<32> getIRFileDisplayName(Any IR) {
-  SmallString<32> Result;
-  raw_svector_ostream ResultStream(Result);
-  const Module *M = unwrapModule(IR);
+static void writeIRFileDisplayName(raw_ostream &ResultStream, Any IR) {
+  const Module *M = unwrapModule(IR, /*Force=*/true);
+  assert(M && "should have unwrapped module");
   uint64_t NameHash = xxh3_64bits(M->getName());
   unsigned MaxHashWidth = sizeof(uint64_t) * 2;
   write_hex(ResultStream, NameHash, HexPrintStyle::Lower, MaxHashWidth);
@@ -193,44 +198,44 @@ static SmallString<32> getIRFileDisplayName(Any IR) {
   } else {
     llvm_unreachable("Unknown wrapped IR type");
   }
+}
+
+static std::string getIRFileDisplayName(Any IR) {
+  std::string Result;
+  raw_string_ostream ResultStream(Result);
+  writeIRFileDisplayName(ResultStream, IR);
   return Result;
 }
 
-std::string PrintBitcodeInstrumentation::fetchDumpFilename(StringRef PassName,
-                                                      Any IR) {
-  const StringRef RootDirectory = IRDumpDirectory;
-  assert(!RootDirectory.empty() &&
-         "The flag -ir-dump-directory must be passed to dump IR to files");
-  SmallString<128> ResultPath;
-  ResultPath += RootDirectory;
-  SmallString<64> Filename;
-  raw_svector_ostream FilenameStream(Filename);
-  FilenameStream << CurrentPassNumber;
-  FilenameStream << "-";
-  FilenameStream << getIRFileDisplayName(IR);
-  FilenameStream << "-";
-  FilenameStream << PassName;
-  sys::path::append(ResultPath, Filename);
-  return std::string(ResultPath);
-}
-
-enum class IRDumpFileSuffixType {
-  Before,
-  After,
-  Invalidated,
-};
-
-static StringRef getFileSuffix(IRDumpFileSuffixType Type) {
-  static constexpr std::array FileSuffixes = {"-before.ll", "-after.ll",
+StringRef PrintBitcodeInstrumentation::getFileSuffix(IRDumpFileSuffixType Type) {
+  static constexpr std::array FileSuffixes = {"-after.ll",
                                               "-invalidated.ll"};
   return FileSuffixes[static_cast<size_t>(Type)];
 }
 
-void PrintBitcodeInstrumentation::pushPassRunDescriptor(
-    StringRef PassID, Any IR, std::string &DumpIRFilename) {
+std::string PrintBitcodeInstrumentation::fetchDumpFilename(
+    StringRef PassName, StringRef IRFileDisplayName, unsigned PassNumber,
+    IRDumpFileSuffixType SuffixType) {
+  assert(!IRDumpDirectory.empty() &&
+         "The flag -ir-dump-directory must be passed to dump IR to files");
+
+  SmallString<64> Filename;
+  raw_svector_ostream FilenameStream(Filename);
+  FilenameStream << PassNumber;
+  FilenameStream << '-' << IRFileDisplayName << '-';
+  FilenameStream << PassName;
+  FilenameStream << getFileSuffix(SuffixType);
+
+  SmallString<128> ResultPath;
+  sys::path::append(ResultPath, IRDumpDirectory, Filename);
+  return std::string(ResultPath);
+}
+
+void PrintBitcodeInstrumentation::pushPassRunDescriptor(StringRef PassID, Any IR,
+                                                   unsigned PassNumber) {
   const Module *M = unwrapModule(IR);
-  PassRunDescriptorStack.emplace_back(
-      PassRunDescriptor(M, DumpIRFilename, getIRName(IR), PassID));
+  PassRunDescriptorStack.emplace_back(M, PassNumber, getIRFileDisplayName(IR),
+                                      getIRName(IR), PassID);
 }
 
 PrintBitcodeInstrumentation::PassRunDescriptor
@@ -262,9 +267,7 @@ void PrintBitcodeInstrumentation::handleBeforePass(StringRef PassID, Any IR) {
   // traversing the pipeline, so the latest captured module is good
   // for all print operations that has not happen yet.
   if (shouldPrintAfterPass(PassID)) {
-    assert(!IRDumpDirectory.empty());
-    auto DumpIRFilename = fetchDumpFilename(PassID, IR);
-    pushPassRunDescriptor(PassID, IR, DumpIRFilename);
+    pushPassRunDescriptor(PassID, IR, CurrentPassNumber);
   }
 
   ++CurrentPassNumber;
@@ -277,7 +280,7 @@ void PrintBitcodeInstrumentation::printAfterPass(StringRef PassID, std::optional
   if (!shouldPrintAfterPass(PassID))
     return;
 
-  auto [M, DumpIRFilename, IRName, StoredPassID] = popPassRunDescriptor(PassID);
+  auto [M, PassNumber, IRFileDisplayName, IRName, StoredPassID] = popPassRunDescriptor(PassID);
   assert(StoredPassID == PassID && "mismatched PassID");
 
   bool IsInvalidated = !IR.has_value();
@@ -298,11 +301,14 @@ void PrintBitcodeInstrumentation::printAfterPass(StringRef PassID, std::optional
 
   assert(!DumpIRFilename.empty() && "DumpIRFilename must not be empty and "
                                     "should be set in printBeforePass");
-  const std::string DumpIRFilenameWithSuffix =
-      DumpIRFilename + getFileSuffix(IsInvalidated ? IRDumpFileSuffixType::Invalidated : IRDumpFileSuffixType::After).str();
+  std::string DumpIRFilename = IsInvalidated
+      ? fetchDumpFilename(PassID, IRFileDisplayName, PassNumber,
+                          IRDumpFileSuffixType::Invalidated)
+      : fetchDumpFilename(PassID, getIRFileDisplayName(*IR), CurrentPassNumber,
+                        IRDumpFileSuffixType::After);
   llvm::raw_fd_ostream DumpIRFileStream{
-      prepareDumpIRFileDescriptor(DumpIRFilenameWithSuffix),
-      /* shouldClose */ true};
+      prepareDumpIRFileDescriptor(DumpIRFilename),
+      /*shouldClose=*/true};
   WriteIRToStream(DumpIRFileStream, M, IRName);
 }
 
