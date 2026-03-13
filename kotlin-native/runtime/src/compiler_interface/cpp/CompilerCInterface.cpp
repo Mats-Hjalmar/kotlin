@@ -33,7 +33,6 @@ touchType(ArrayHeader)
 touchType(StringHeader)
 touchType(FrameOverlay)
 
-touchFunction(AllocInstance)
 touchFunction(AllocArrayInstance)
 touchFunction(InitAndRegisterGlobal)
 touchFunction(UpdateHeapRef)

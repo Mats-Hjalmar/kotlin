@@ -29,7 +29,7 @@ import kotlin.math.min
 internal fun createLlvmDeclarations(generationState: NativeGenerationState, irModule: IrModuleFragment): LlvmDeclarations {
     val generator = DeclarationsGeneratorVisitor(generationState)
     irModule.acceptChildrenVoid(generator)
-    return LlvmDeclarations(generator.uniques)
+    return LlvmDeclarations(generator.uniques, IntrinsicsLlvmDeclarations(generationState.llvmModule))
 }
 
 // Please note, that llvmName is part of the ABI, and cannot be liberally changed.
@@ -38,7 +38,10 @@ enum class UniqueKind(val llvmName: String) {
     EMPTY_ARRAY("theEmptyArray")
 }
 
-internal class LlvmDeclarations(private val unique: Map<UniqueKind, UniqueLlvmDeclarations>) {
+internal class LlvmDeclarations(
+    private val unique: Map<UniqueKind, UniqueLlvmDeclarations>,
+    val intrinsics: IntrinsicsLlvmDeclarations,
+) {
     fun forFunction(function: IrSimpleFunction): LlvmCallable =
             forFunctionOrNull(function) ?: with(function) {
                 error("$name in $file/${parent.fqNameForIrSerialization}")
@@ -90,6 +93,15 @@ internal data class ClassBodyAndAlignmentInfo(
         val alignment: Int,
         val fieldsIndices: Map<IrFieldSymbol, Int>
 )
+
+internal class IntrinsicsLlvmDeclarations(
+    module: LLVMModuleRef,
+) {
+    val alloc = LLVMKotlinDeclareAllocIntrinsic(module)!!.callable(true)
+
+    private fun LLVMValueRef.callable(returnsObjectType: Boolean) =
+        LlvmCallable(getGlobalFunctionType(this), returnsObjectType, this, LlvmFunctionAttributeProvider.copyFromExternal(this))
+}
 
 private fun ContextUtils.createClassBody(name: String, fields: List<ClassLayoutBuilder.FieldInfo>): ClassBodyAndAlignmentInfo {
     val classType = LLVMStructCreateNamed(LLVMGetModuleContext(llvm.module), name)!!
