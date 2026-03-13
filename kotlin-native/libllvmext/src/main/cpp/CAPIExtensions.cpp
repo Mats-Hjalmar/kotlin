@@ -1,25 +1,23 @@
-//
-// Created by Sergey.Bogolepov on 24.03.2022.
-//
+// Copyright 2010-2026 JetBrains s.r.o. and Kotlin Programming Language
+// contributors. Use of this source code is governed by the Apache 2.0 license
+// that can be found in the license/LICENSE.txt file.
 
-#include <CAPIExtensions.h>
-#include <llvm/IR/Module.h>
-#include <llvm/Passes/PassBuilder.h>
-#include <llvm/Passes/StandardInstrumentations.h>
-#include <llvm/Transforms/Utils/Cloning.h>
+#include "CAPIExtensions.h"
 
 #include "PassesProfileHandler.h"
 #include "PrintBitcode.h"
 
+#include "llvm/IR/Module.h"
+#include "llvm/Passes/PassBuilder.h"
+#include "llvm/Passes/StandardInstrumentations.h"
+#include "llvm/Transforms/Utils/Cloning.h"
+
 using namespace llvm;
+using namespace llvm::kotlin;
 
-namespace {
-
-TargetMachine *unwrap(LLVMTargetMachineRef P) {
+static TargetMachine *unwrap(LLVMTargetMachineRef P) {
   return reinterpret_cast<TargetMachine *>(P);
 }
-
-} // namespace
 
 void LLVMKotlinInitializeTargets() {
 #define INIT_LLVM_TARGET(TargetName)                                           \
@@ -34,13 +32,13 @@ void LLVMKotlinInitializeTargets() {
 #undef INIT_LLVM_TARGET
 }
 
-void LLVMSetNoTailCall(LLVMValueRef Call) {
+void LLVMKotlinSetNoTailCall(LLVMValueRef Call) {
   unwrap<CallInst>(Call)->setTailCallKind(CallInst::TCK_NoTail);
 }
 
-int LLVMInlineCall(LLVMValueRef call) {
+int LLVMKotlinInlineCall(LLVMValueRef Call) {
   InlineFunctionInfo IFI;
-  return InlineFunction(*unwrap<CallBase>(call), IFI).isSuccess();
+  return InlineFunction(*unwrap<CallBase>(Call), IFI).isSuccess();
 }
 
 extern "C" LLVMErrorRef LLVMKotlinRunPasses(LLVMModuleRef M, const char *Passes,
@@ -73,7 +71,7 @@ extern "C" LLVMErrorRef LLVMKotlinRunPasses(LLVMModuleRef M, const char *Passes,
   StandardInstrumentations SI(Mod->getContext(), false, false);
   SI.registerCallbacks(PIC, &MAM);
 
-  kotlin::PrintBitcodeInstrumentation PBI;
+  PrintBitcodeInstrumentation PBI;
   if (SaveIRAfterPasses != nullptr && SaveIRDirectory != nullptr) {
     PBI.setup(SaveIRAfterPasses, SaveIRDirectory);
   }
