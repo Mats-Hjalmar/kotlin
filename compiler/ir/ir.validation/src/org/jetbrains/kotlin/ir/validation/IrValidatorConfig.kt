@@ -20,6 +20,23 @@ data class IrValidatorConfig(
 ) {
     fun withCheckers(vararg checkers: IrChecker) = copy(checkers = this.checkers + checkers)
     fun withoutCheckers(vararg checkers: IrChecker) = copy(checkers = this.checkers - checkers.toSet())
+
+    fun withCheckersByName(include: List<String>, candidateCheckers: List<IrChecker>): IrValidatorConfig = copy(
+        checkers = this.checkers + candidateCheckers.filter { checker ->
+            include.intersect(getCheckerFilteringKeys(checker.javaClass).toSet()).isNotEmpty()
+        }
+    )
+
+    fun withoutCheckersByName(exclude: List<String>) = copy(
+        checkers = checkers.filterNot { checker ->
+            exclude.intersect(getCheckerFilteringKeys(checker.javaClass).toSet()).isNotEmpty()
+        }.toSet()
+    )
+
+    companion object {
+        private fun getCheckerFilteringKeys(checkerClass: Class<*>) =
+            listOf(checkerClass.simpleName) + checkerClass.annotations.map { it.annotationClass.simpleName }
+    }
 }
 
 /**
