@@ -58,6 +58,7 @@ import org.jetbrains.kotlin.ir.types.IrType
 import org.jetbrains.kotlin.ir.types.makeNullable
 import org.jetbrains.kotlin.ir.util.NaiveSourceBasedFileEntryImpl
 import org.jetbrains.kotlin.ir.util.defaultType
+import org.jetbrains.kotlin.ir.util.isFinalClass
 import org.jetbrains.kotlin.name.Name
 import org.jetbrains.kotlin.name.SpecialNames
 import org.jetbrains.kotlin.psi.KtFile
@@ -253,7 +254,7 @@ class Fir2IrConverter(
             if (irClass.isMultiFieldValueClass) {
                 allDeclarations += dataClassMembersGenerator.generateMultiFieldValueClassMembers(klass, irClass)
             }
-            if (irClass.isNewValueClass) {
+            if (irClass.isNewValueClass && irClass.isFinalClass) {
                 allDeclarations += dataClassMembersGenerator.generateNewValueClassMembers(klass, irClass)
             }
             if (irClass.isData) {
