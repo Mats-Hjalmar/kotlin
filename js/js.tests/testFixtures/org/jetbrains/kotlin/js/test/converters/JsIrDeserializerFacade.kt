@@ -60,7 +60,6 @@ open class JsIrDeserializerFacade(
             modulesStructure,
             IrFactoryImplForJsIC(WholeWorldStageController()),
             filesToLoad,
-            loadFunctionInterfacesIntoStdlib = true,
         )
 
         // Some test downstream handlers like JsSourceMapPathRewriter expect a module descriptor to be present.
