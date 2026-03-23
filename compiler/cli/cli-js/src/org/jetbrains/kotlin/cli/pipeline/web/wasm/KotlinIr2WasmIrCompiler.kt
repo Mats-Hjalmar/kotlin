@@ -50,8 +50,7 @@ abstract class WholeWorldCompilerBase(configuration: CompilerConfiguration, priv
     override fun loadIr(modulesStructure: ModulesStructure): IrModuleInfo {
         return loadIr(
             modulesStructure = modulesStructure,
-            irFactory = irFactory,
-            loadFunctionInterfacesIntoStdlib = true
+            irFactory = irFactory
         )
     }
 

@@ -34,7 +34,6 @@ class WasmDeserializerFacade(testServices: TestServices) : WasmDeserializerFacad
         return loadIr(
             modulesStructure = modulesStructure,
             irFactory = IrFactoryImplForWasmIC(WholeWorldStageController()),
-            loadFunctionInterfacesIntoStdlib = true,
         )
     }
 }
