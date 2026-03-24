@@ -22,7 +22,11 @@ package org.jetbrains.kotlin.powerassert.gradle
 import org.gradle.api.model.ObjectFactory
 import org.gradle.api.provider.Property
 import org.gradle.api.provider.SetProperty
+import org.gradle.api.specs.Spec
+import org.gradle.kotlin.dsl.property
 import org.jetbrains.kotlin.gradle.ExperimentalKotlinGradlePluginApi
+import org.jetbrains.kotlin.gradle.plugin.KotlinCompilation
+import org.jetbrains.kotlin.powerassert.gradle.PowerAssertGradleExtension.Companion.TESTS
 import javax.inject.Inject
 
 @ExperimentalKotlinGradlePluginApi
@@ -38,15 +42,39 @@ abstract class PowerAssertGradleExtension @Inject constructor(
 
     /**
      * Defines the Kotlin SourceSets by name which will be transformed by the Power-Assert compiler plugin.
-     * When the provider returns `null` or an empty Set (the default) the value of [defaultSourceSets] will be used.
+     * When the provider returns `null` or an empty Set (the default) the value of [includedCompilationFilter] will be used.
      */
+    @Deprecated(
+        "It is recommended to use 'includedCompilationFilter' instead, with one of the available preset filters.",
+        level = DeprecationLevel.WARNING,
+    )
     val includedSourceSets: SetProperty<String> =
         objectFactory.setProperty(String::class.java).convention(emptySet())
 
     /**
-     * Defines the default Kotlin SourceSets which will be transformed by the Power-Assert compiler plugin
-     * when no values are provided by [includedSourceSets].
+     * Filter applied to [KotlinCompilation]s to determine which should be transformed by the Power-Assert compiler plugin.
+     * Defaults to transforming [TESTS] compilations when the provider returns `null` or is unchanged.
      */
-    val defaultSourceSets: Property<DefaultSourceSets> =
-        objectFactory.property(DefaultSourceSets::class.java).convention(DefaultSourceSets.TEST)
+    val includedCompilationFilter: Property<Spec<KotlinCompilation<*>>> =
+        objectFactory.property<Spec<KotlinCompilation<*>>>().convention(TESTS)
+
+    /**
+     * Accessor for built-in compilation filters.
+     */
+    val CompilationFilters = Companion
+
+    companion object {
+        /**
+         * All Kotlin compilations should be transformed by default.
+         */
+        val ALL: Spec<KotlinCompilation<*>> = Spec { true }
+
+        /**
+         * Only test Kotlin compilation should be transformed by default.
+         */
+        val TESTS: Spec<KotlinCompilation<*>> = Spec {
+            // TODO(KT-68534): Better handle Android test variant compilations.
+            it.name == KotlinCompilation.TEST_COMPILATION_NAME
+        }
+    }
 }

@@ -36,28 +36,28 @@ class PowerAssertIT : KGPBaseTest() {
     }
 
     @OtherGradlePluginTests
-    @DisplayName("power-assert applied to all source sets")
+    @DisplayName("power-assert applied to all compilations")
     @GradleTest
-    fun testPowerAssertDefaultSourceSets_ALL(gradleVersion: GradleVersion) {
-        project("powerAssertDefaultSourceSets-all", gradleVersion) {
+    fun testPowerAssertCompilationFilter_ALL(gradleVersion: GradleVersion) {
+        project("powerAssertCompilationFilter-all", gradleVersion) {
             build("check")
         }
     }
 
     @OtherGradlePluginTests
-    @DisplayName("power-assert applied to test source sets")
+    @DisplayName("power-assert applied to test compilations")
     @GradleTest
-    fun testPowerAssertDefaultSourceSets_TEST(gradleVersion: GradleVersion) {
-        project("powerAssertDefaultSourceSets-test", gradleVersion) {
+    fun testPowerAssertCompilationFilter_TEST(gradleVersion: GradleVersion) {
+        project("powerAssertCompilationFilter-test", gradleVersion) {
             build("check")
         }
     }
 
     @OtherGradlePluginTests
-    @DisplayName("power-assert applied to no source sets")
+    @DisplayName("power-assert applied to no compilations")
     @GradleTest
-    fun testPowerAssertDefaultSourceSets_NONE(gradleVersion: GradleVersion) {
-        project("powerAssertDefaultSourceSets-none", gradleVersion) {
+    fun testPowerAssertCompilationFilter_NONE(gradleVersion: GradleVersion) {
+        project("powerAssertCompilationFilter-none", gradleVersion) {
             build("check")
         }
     }

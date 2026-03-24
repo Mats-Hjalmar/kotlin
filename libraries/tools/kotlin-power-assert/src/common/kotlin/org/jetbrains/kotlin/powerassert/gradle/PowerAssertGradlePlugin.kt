@@ -39,13 +39,11 @@ class PowerAssertGradlePlugin : KotlinCompilerPluginSupportPlugin {
     override fun isApplicable(kotlinCompilation: KotlinCompilation<*>): Boolean {
         val project = kotlinCompilation.target.project
         val extension = project.extensions.getByType(PowerAssertGradleExtension::class.java)
-        val includedSourceSets = extension.includedSourceSets.orNull
+        @Suppress("DEPRECATION") val includedSourceSets = extension.includedSourceSets.orNull
         return if (includedSourceSets.isNullOrEmpty()) {
-            when (extension.defaultSourceSets.orNull ?: DefaultSourceSets.NONE) {
-                DefaultSourceSets.ALL -> true
-                DefaultSourceSets.TEST -> kotlinCompilation.name == KotlinCompilation.TEST_COMPILATION_NAME
-                DefaultSourceSets.NONE -> false
-            }
+            extension.includedCompilationFilter
+                .getOrElse(PowerAssertGradleExtension.TESTS)
+                .isSatisfiedBy(kotlinCompilation)
         } else {
             kotlinCompilation.defaultSourceSet.name in includedSourceSets
         }

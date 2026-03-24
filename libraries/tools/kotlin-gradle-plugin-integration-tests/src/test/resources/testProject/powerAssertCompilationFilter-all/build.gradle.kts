@@ -9,5 +9,5 @@ dependencies {
 
 powerAssert {
     functions.addAll("kotlin.require")
-    defaultSourceSets.set(org.jetbrains.kotlin.powerassert.gradle.DefaultSourceSets.TEST)
+    includedCompilationFilter.set(CompilationFilters.ALL)
 }
