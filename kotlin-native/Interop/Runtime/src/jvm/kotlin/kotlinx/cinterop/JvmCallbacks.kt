@@ -103,7 +103,8 @@ internal val jvmCallbacksDisposeHelper = ThreadSafeDisposableHelper(
         }
 )
 
-val callbacksLibName = listOf("kotlinx", "cinterop", "jvmcallbacks").joinToString("")
+@PublishedApi
+internal val callbacksLibName = listOf("kotlinx", "cinterop", "jvmcallbacks").joinToString("")
 
 inline fun <R> usingJvmCInteropCallbacks(konanHome: String? = null, block: () -> R): R {
     loadKonanLibrary(callbacksLibName, konanHome)
