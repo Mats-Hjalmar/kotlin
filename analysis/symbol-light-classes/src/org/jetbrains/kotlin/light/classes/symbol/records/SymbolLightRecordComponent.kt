@@ -26,19 +26,19 @@ import org.jetbrains.kotlin.psi.KtParameter
 
 internal class SymbolLightRecordComponent private constructor(
     private val parameterSymbolPointer: KaSymbolPointer<KaValueParameterSymbol>,
-    private val backingFieldSymbolPointer: KaSymbolPointer<KaBackingFieldSymbol>?,
+    private val backingFieldSymbolPointer: KaSymbolPointer<KaBackingFieldSymbol>,
     parent: PsiElement,
     private val containingClass: SymbolLightClassBase,
     override val kotlinOrigin: KtParameter?,
 ) : KtLightElementBase(parent), PsiRecordComponent, KtLightElement<KtParameter, PsiRecordComponent> {
     internal constructor(
         parameterSymbol: KaValueParameterSymbol,
-        backingFieldSymbol: KaBackingFieldSymbol?,
+        backingFieldSymbol: KaBackingFieldSymbol,
         parent: PsiElement,
         containingClass: SymbolLightClassBase,
     ) : this(
         parameterSymbolPointer = parameterSymbol.createPointer(),
-        backingFieldSymbolPointer = backingFieldSymbol?.createPointer(),
+        backingFieldSymbolPointer = backingFieldSymbol.createPointer(),
         parent = parent,
         containingClass = containingClass,
         kotlinOrigin = parameterSymbol.sourcePsiSafe(),
@@ -72,9 +72,7 @@ internal class SymbolLightRecordComponent private constructor(
         SymbolLightClassModifierList(
             containingDeclaration = this,
             annotationsBox = GranularAnnotationsBox(
-                annotationsProvider = backingFieldSymbolPointer?.let { pointer ->
-                    SymbolAnnotationsProvider(ktModule = kaModule, annotatedSymbolPointer = pointer)
-                } ?: EmptyAnnotationsProvider,
+                annotationsProvider = SymbolAnnotationsProvider(ktModule = kaModule, annotatedSymbolPointer = backingFieldSymbolPointer),
                 additionalAnnotationsProvider = NullabilityAnnotationsProvider(::typeNullability),
             ),
         )
