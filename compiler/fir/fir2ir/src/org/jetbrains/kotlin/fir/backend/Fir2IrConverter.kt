@@ -254,7 +254,7 @@ class Fir2IrConverter(
             if (irClass.isMultiFieldValueClass) {
                 allDeclarations += dataClassMembersGenerator.generateMultiFieldValueClassMembers(klass, irClass)
             }
-            if (irClass.isNewValueClass && irClass.isFinalClass) {
+            if (irClass.isNewValueClass && irClass.modality != Modality.ABSTRACT && irClass.modality != Modality.SEALED) {
                 allDeclarations += dataClassMembersGenerator.generateNewValueClassMembers(klass, irClass)
             }
             if (irClass.isData) {

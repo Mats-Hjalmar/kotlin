@@ -1,9 +1,7 @@
 @kotlin.Metadata
 public abstract class AbstractValue {
     // source: 'nonFinal.kt'
-    private final field p0: int
     public method <init>(p0: int, p1: int): void
-    public final method getP0(): int
     public abstract method getP2(): int
     public method getP4(): int
     public final method getP6(): int
@@ -88,7 +86,15 @@ public final class Generated_Box_MainKt {
 @kotlin.Metadata
 public final class NonFinalKt {
     // source: 'nonFinal.kt'
+    private final static @org.jetbrains.annotations.NotNull field globalIntsLog: java.util.List
+    static method <clinit>(): void
+    private final static method box$lambda$0(): kotlin.Unit
+    private final static method box$lambda$1(): kotlin.Unit
+    private final static method box$lambda$2(): kotlin.Unit
+    private final static method box$lambda$3(): kotlin.Unit
     public final static @org.jetbrains.annotations.NotNull method box(): java.lang.String
+    public final static @org.jetbrains.annotations.NotNull method getGlobalIntsLog(): java.util.List
+    public final static @org.jetbrains.annotations.NotNull method runAndLog(@org.jetbrains.annotations.NotNull p0: kotlin.jvm.functions.Function0): java.util.List
 }
 
 @kotlin.Metadata
@@ -164,16 +170,8 @@ public abstract class SealedIdentity {
 @kotlin.Metadata
 public abstract class SealedValue {
     // source: 'nonFinal.kt'
-    private final field s0: int
-    private final field s1: int
-    private final field s2: int
-    private final field s3: int
     private method <init>(p0: int, p1: int, p2: int, p3: int): void
     public synthetic method <init>(p0: int, p1: int, p2: int, p3: int, p4: kotlin.jvm.internal.DefaultConstructorMarker): void
-    public final method getS0(): int
-    public final method getS1(): int
-    public final method getS2(): int
-    public final method getS3(): int
     public abstract method getS4(): int
     public method getS6(): int
     public final method getS8(): int

@@ -105,10 +105,6 @@ internal class ClassGenerator(
                 generateAdditionalMembersForMultiFieldValueClasses(irClass, ktClassOrObject)
             }
 
-            if (irClass.isNewValueClass && irClass.isFinalClass && ktClassOrObject is KtClassOrObject) {
-                generateAdditionalMembersForNewValueClasses(irClass, ktClassOrObject)
-            }
-
             if (DescriptorUtils.isEnumClass(classDescriptor)) {
                 generateAdditionalMembersForEnumClass(irClass)
             }
@@ -426,10 +422,6 @@ internal class ClassGenerator(
 
     private fun generateAdditionalMembersForMultiFieldValueClasses(irClass: IrClass, ktClassOrObject: KtClassOrObject) {
         DataClassMembersGenerator(declarationGenerator, context.configuration.generateBodies).generateMultiFieldValueClassMembers(ktClassOrObject, irClass)
-    }
-
-    private fun generateAdditionalMembersForNewValueClasses(irClass: IrClass, ktClassOrObject: KtClassOrObject) {
-        DataClassMembersGenerator(declarationGenerator, context.configuration.generateBodies).generateNewValueClassMembers(ktClassOrObject, irClass)
     }
 
     private fun generateAdditionalMembersForDataClass(irClass: IrClass, ktClassOrObject: KtClassOrObject) {

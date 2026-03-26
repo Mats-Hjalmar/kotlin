@@ -68,6 +68,8 @@ sealed class FirValueClassDeclarationChecker(mppKind: MppCheckerKind) : FirRegul
             return
         }
 
+        val supportsNewValueClasses = context.languageVersionSettings.supportsFeature(LanguageFeature.ValueClasses)
+        val valueModifierPrefix = if (supportsNewValueClasses) "@JvmInline value" else "Value"
         val isNewValueClass = declaration.isNewValueClass(context)
 
         if (declaration.isInner || declaration.isLocal) {
@@ -79,7 +81,11 @@ sealed class FirValueClassDeclarationChecker(mppKind: MppCheckerKind) : FirRegul
                 reporter.reportOn(declaration.source, FirErrors.VALUE_CLASS_OPEN)
             }
         } else if (declaration.modality != Modality.FINAL) {
-            reporter.reportOn(declaration.source, FirErrors.VALUE_CLASS_NOT_FINAL)
+            reporter.reportOn(
+                declaration.source,
+                FirErrors.VALUE_CLASS_NOT_FINAL,
+                valueModifierPrefix,
+            )
         }
 
         if (declaration.contextParameters.isNotEmpty() && LanguageFeature.ContextReceivers.isEnabled()) {
@@ -92,7 +98,11 @@ sealed class FirValueClassDeclarationChecker(mppKind: MppCheckerKind) : FirRegul
             val supertypeSymbol = supertypeEntry.toRegularClassSymbol(context.session) ?: continue
             if (supertypeSymbol.isInterface) continue
             if (!isNewValueClass) {
-                reporter.reportOn(supertypeEntry.source, FirErrors.VALUE_CLASS_CANNOT_EXTEND_CLASSES)
+                reporter.reportOn(
+                    supertypeEntry.source,
+                    FirErrors.VALUE_CLASS_CANNOT_EXTEND_CLASSES,
+                    valueModifierPrefix,
+                )
             } else if (!supertypeSymbol.fir.isNewValueClass(context) && !supertypeSymbol.classId.isRecordId()) {
                 reporter.reportOn(supertypeEntry.source, FirErrors.VALUE_CLASS_CANNOT_EXTEND_IDENTITY_CLASSES)
             }
@@ -129,7 +139,11 @@ sealed class FirValueClassDeclarationChecker(mppKind: MppCheckerKind) : FirRegul
             when (innerDeclaration) {
                 is FirRegularClassSymbol -> {
                     if (innerDeclaration.isInner && !isNewValueClass) {
-                        reporter.reportOn(innerDeclaration.source, FirErrors.INNER_CLASS_INSIDE_VALUE_CLASS)
+                        reporter.reportOn(
+                            innerDeclaration.source,
+                            FirErrors.INNER_CLASS_INSIDE_VALUE_CLASS,
+                            valueModifierPrefix,
+                        )
                     }
                 }
 
@@ -188,7 +202,7 @@ sealed class FirValueClassDeclarationChecker(mppKind: MppCheckerKind) : FirRegul
                         reporter.reportOn(
                             functionSymbol.source,
                             FirErrors.RESERVED_MEMBER_INSIDE_VALUE_CLASS,
-                            reservedName
+                            reservedName,
                         )
                     }
                 } else if (containingClassSymbol.classKind == ClassKind.INTERFACE) {
@@ -196,7 +210,7 @@ sealed class FirValueClassDeclarationChecker(mppKind: MppCheckerKind) : FirRegul
                         declaration.source,
                         FirErrors.RESERVED_MEMBER_FROM_INTERFACE_INSIDE_VALUE_CLASS,
                         containingClassSymbol.name.asString(),
-                        reservedName
+                        reservedName,
                     )
                 }
             }
@@ -204,38 +218,58 @@ sealed class FirValueClassDeclarationChecker(mppKind: MppCheckerKind) : FirRegul
 
         if (primaryConstructor?.source?.kind is KtRealSourceElementKind) {
             if (LanguageFeature.JvmInlineMultiFieldValueClasses.isEnabled() || isNewValueClass) {
-                if (primaryConstructorParametersByName.isEmpty()) {
-                    reporter.reportOn(primaryConstructor.source, FirErrors.VALUE_CLASS_EMPTY_CONSTRUCTOR)
+                if (primaryConstructorParametersByName.isEmpty() && declaration.isFinal) {
+                    reporter.reportOn(
+                        primaryConstructor.source,
+                        FirErrors.VALUE_CLASS_EMPTY_CONSTRUCTOR,
+                        if (supportsNewValueClasses) "Final value" else "Value"
+                    )
                     return
                 }
             } else if (primaryConstructorParametersByName.size != 1) {
-                reporter.reportOn(primaryConstructor.source, FirErrors.INLINE_CLASS_CONSTRUCTOR_WRONG_PARAMETERS_SIZE)
+                reporter.reportOn(primaryConstructor.source, FirErrors.INLINE_CLASS_CONSTRUCTOR_WRONG_PARAMETERS_SIZE, valueModifierPrefix)
                 return
             }
         } else if (!isNewValueClass || declaration.isFinal) {
-            reporter.reportOn(declaration.source, FirErrors.ABSENCE_OF_PRIMARY_CONSTRUCTOR_FOR_VALUE_CLASS)
+            reporter.reportOn(
+                declaration.source,
+                FirErrors.ABSENCE_OF_PRIMARY_CONSTRUCTOR_FOR_VALUE_CLASS,
+                if (supportsNewValueClasses) "final value" else "value"
+            )
             return
         }
 
         for ((name, primaryConstructorParameter) in primaryConstructorParametersByName) {
             val parameterTypeRef = primaryConstructorParameter.resolvedReturnTypeRef
             when {
-                (declaration.isFinal || !isNewValueClass) && primaryConstructorParameter.isNotFinalReadOnly(primaryConstructorPropertiesByName[name]) ->
+                declaration.isFinal && primaryConstructorParameter.isNotFinalReadOnly(primaryConstructorPropertiesByName[name]) ->
                     reporter.reportOn(
-                        primaryConstructorParameter.source, FirErrors.VALUE_CLASS_CONSTRUCTOR_NOT_FINAL_READ_ONLY_PARAMETER
+                        primaryConstructorParameter.source,
+                        FirErrors.VALUE_CLASS_CONSTRUCTOR_NOT_FINAL_READ_ONLY_PARAMETER,
+                        if (supportsNewValueClasses) "Final value" else "Value",
                     )
+                isNewValueClass && declaration.isAbstract && primaryConstructorPropertiesByName[name] != null -> reporter.reportOn(
+                    primaryConstructorParameter.source,
+                    FirErrors.ABSTRACT_VALUE_CLASS_CONSTRUCTOR_PROPERTY_PARAMETER
+                )
+
+                isNewValueClass && declaration.isSealed && primaryConstructorPropertiesByName[name] != null -> reporter.reportOn(
+                    primaryConstructorParameter.source,
+                    FirErrors.SEALED_VALUE_CLASS_CONSTRUCTOR_PROPERTY_PARAMETER
+                )
 
                 !isNewValueClass && parameterTypeRef.isInapplicableParameterType(context.session) -> {
                     reporter.reportOn(
                         parameterTypeRef.source,
                         FirErrors.VALUE_CLASS_HAS_INAPPLICABLE_PARAMETER_TYPE,
-                        parameterTypeRef.coneType
+                        parameterTypeRef.coneType,
+                        valueModifierPrefix,
                     )
                 }
 
                 !isNewValueClass && parameterTypeRef.coneType.isRecursiveValueClassType(context.session) -> {
                     reporter.reportOn(
-                        parameterTypeRef.source, FirErrors.VALUE_CLASS_CANNOT_BE_RECURSIVE
+                        parameterTypeRef.source, FirErrors.VALUE_CLASS_CANNOT_BE_RECURSIVE, valueModifierPrefix,
                     )
                 }
 

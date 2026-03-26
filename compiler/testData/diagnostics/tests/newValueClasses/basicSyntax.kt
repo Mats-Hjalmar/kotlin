@@ -31,6 +31,7 @@ abstract class Abstract {
 }
 
 <!VALUE_CLASS_NOT_FINAL!>abstract<!> <!VALUE_CLASS_WITHOUT_JVM_INLINE_ANNOTATION!>value<!> class C
+<!VALUE_CLASS_NOT_FINAL!>sealed<!> <!VALUE_CLASS_WITHOUT_JVM_INLINE_ANNOTATION!>value<!> class C_
 
 <!ABSENCE_OF_PRIMARY_CONSTRUCTOR_FOR_VALUE_CLASS, VALUE_CLASS_WITHOUT_JVM_INLINE_ANNOTATION!>value<!> class D {
     constructor(x: Int)
@@ -55,7 +56,9 @@ value class OldMultiFieldValueClass<!INLINE_CLASS_CONSTRUCTOR_WRONG_PARAMETERS_S
 @JvmInline
 <!VALUE_CLASS_NOT_FINAL!>abstract<!> value class AbstractOld(val x: Int)
 @JvmInline
-<!VALUE_CLASS_NOT_FINAL!>abstract<!> value class OpenOld(val x: Int)
+<!VALUE_CLASS_NOT_FINAL!>open<!> value class OpenOld(val x: Int)
+@JvmInline
+<!VALUE_CLASS_NOT_FINAL!>sealed<!> value class SealedOld(val x: Int)
 @JvmInline
 value class OverridingOld(val x: Int) : <!VALUE_CLASS_CANNOT_EXTEND_CLASSES!>C<!>()
 

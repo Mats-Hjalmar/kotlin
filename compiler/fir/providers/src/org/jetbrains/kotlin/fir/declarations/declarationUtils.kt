@@ -5,6 +5,7 @@
 
 package org.jetbrains.kotlin.fir.declarations
 
+import org.jetbrains.kotlin.config.LanguageFeature
 import org.jetbrains.kotlin.descriptors.ClassKind
 import org.jetbrains.kotlin.fir.FirSession
 import org.jetbrains.kotlin.fir.SessionAndScopeSessionHolder
@@ -13,6 +14,7 @@ import org.jetbrains.kotlin.fir.declarations.utils.SuspiciousValueClassCheck
 import org.jetbrains.kotlin.fir.declarations.utils.isInlineOrValue
 import org.jetbrains.kotlin.fir.declarations.utils.isSealed
 import org.jetbrains.kotlin.fir.declarations.utils.isValue
+import org.jetbrains.kotlin.fir.languageVersionSettings
 import org.jetbrains.kotlin.fir.resolve.*
 import org.jetbrains.kotlin.fir.scopes.*
 import org.jetbrains.kotlin.fir.scopes.impl.declaredMemberScope
@@ -283,8 +285,10 @@ fun FirRegularClassSymbol.isInlineOrValueClass(): Boolean {
 }
 
 @OptIn(SuspiciousValueClassCheck::class)
-fun FirRegularClassSymbol.isNewValueClass(): Boolean {
+fun FirRegularClassSymbol.isNewValueClass(session: FirSession): Boolean {
     if (this.classKind != ClassKind.CLASS) return false
+
+    if (!session.languageVersionSettings.supportsFeature(LanguageFeature.ValueClasses)) return false
 
     return isValue && annotations.none { it.resolvedType.classId?.asString() == "kotlin/jvm/JvmInline" }
 }

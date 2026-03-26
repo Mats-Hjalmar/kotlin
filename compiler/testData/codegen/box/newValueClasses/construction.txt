@@ -20,6 +20,7 @@ public final class ConstructionKt {
 public final class Delegation {
     // source: 'construction.kt'
     private final field x: int
+    public method <init>(): void
     public method <init>(p0: int): void
     public synthetic method <init>(p0: int, p1: int, p2: kotlin.jvm.internal.DefaultConstructorMarker): void
     public method compareTo(p0: int): int
@@ -45,6 +46,7 @@ public final class FailingInit {
 public final class FailingPrimary {
     // source: 'construction.kt'
     private final field x: int
+    public method <init>(): void
     public method <init>(p0: int): void
     public synthetic method <init>(p0: int, p1: int, p2: kotlin.jvm.internal.DefaultConstructorMarker): void
     public method equals(@org.jetbrains.annotations.Nullable p0: java.lang.Object): boolean
@@ -76,6 +78,13 @@ public final class FailingSecondary2 {
     public final method getX(): int
     public method hashCode(): int
     public @org.jetbrains.annotations.NotNull method toString(): java.lang.String
+}
+
+@kotlin.Metadata
+public abstract class Sealed {
+    // source: 'construction.kt'
+    private method <init>(): void
+    public synthetic method <init>(p0: kotlin.jvm.internal.DefaultConstructorMarker): void
 }
 
 @kotlin.Metadata

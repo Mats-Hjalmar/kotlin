@@ -8,10 +8,16 @@
 <!NON_FINAL_JVM_RECORD!>abstract<!> value class Abstract
 
 @JvmRecord
+<!NON_FINAL_JVM_RECORD!>sealed<!> value class Sealed
+
+@JvmRecord
+<!NON_FINAL_JVM_RECORD, VALUE_CLASS_OPEN!>open<!> value class Open
+
+@JvmRecord
 value class A(val x: Int, val y: Int)
 
 <!JVM_RECORD_WITHOUT_PRIMARY_CONSTRUCTOR_PARAMETERS!>@JvmRecord<!>
-value object B
+<!WRONG_MODIFIER_TARGET!>value<!> object B
 
 @JvmRecord
 data class C(val x: Int, val y: Int)
@@ -37,6 +43,8 @@ value class H(val x: Int, val y: Int): Comparable<H> {
 <!VALUE_CLASS_CANNOT_BE_CLONEABLE!>value<!> class <!JVM_RECORD_EXTENDS_CLASS!>I<!>(val x: Int, val y: Int): <!VALUE_CLASS_CANNOT_EXTEND_IDENTITY_CLASSES!>ArrayList<Int><!>()
 
 abstract value class J
+sealed value class J1
+<!VALUE_CLASS_OPEN!>open<!> value class J2
 
 value class ExplicitlyInheritingRecord(val x: Int): <!ILLEGAL_JAVA_LANG_RECORD_SUPERTYPE!>java.lang.Record<!>()
 

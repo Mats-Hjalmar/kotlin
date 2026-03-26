@@ -5,14 +5,33 @@
 // JVM_TARGET: 17
 // JDK_KIND: FULL_JDK_17
 // IGNORE_DEXING
+// WITH_STDLIB
 
-abstract value class AbstractValue(val p0: Int, p1: Int) {
+val globalIntsLog = mutableListOf<Int>()
+
+fun runAndLog(block: () -> Unit): List<Int> {
+    globalIntsLog.clear()
+    block()
+    return globalIntsLog.toList()
+}
+
+abstract value class AbstractValue(p0: Int, p1: Int) {
+    init {
+        globalIntsLog += p0
+        globalIntsLog += p1
+    }
     abstract val p2: Int
     open val p4: Int get() = -1
     val p6: Int get() = -2
 }
 
-sealed value class SealedValue(val s0: Int, val s1: Int, val s2: Int, val s3: Int) : AbstractValue(s0, s1) {
+sealed value class SealedValue(s0: Int, s1: Int, s2: Int, s3: Int) : AbstractValue(s0, s1) {
+    init {
+        globalIntsLog += s0
+        globalIntsLog += s1
+        globalIntsLog += s2
+        globalIntsLog += s3
+    }
     abstract val s4: Int
     open val s6: Int get() = -3
     val s8: Int get() = -4
@@ -78,33 +97,36 @@ class FromSealedIdentity(s0: Int, s1: Int, s2: Int, s3: Int): SealedIdentity(s0,
 
 class SimpleClass(p0: Int, val p1: Int) : AbstractValue(p0, p1) {
     override val p2: Int
-        get() = p0 + p1
+        get() = p1
 }
 
 fun box(): String {
     // FinalValue: value class inheriting SealedValue -> AbstractValue
+    val fvInts = runAndLog { FinalValue(1, 2, 3, 4, 5, 6) }
     val fv = FinalValue(1, 2, 3, 4, 5, 6)
+    if (fvInts != listOf(1, 2, 1, 2, 3, 4)) return "Fail: FinalValue log = $fvInts"
     if (fv.t0 != 1) return "Fail: FinalValue.t0 = ${fv.t0}"
     if (fv.t1 != 2) return "Fail: FinalValue.t1 = ${fv.t1}"
     if (fv.t2 != 3) return "Fail: FinalValue.t2 = ${fv.t2}"
     if (fv.t3 != 4) return "Fail: FinalValue.t3 = ${fv.t3}"
     if (fv.t4 != 5) return "Fail: FinalValue.t4 = ${fv.t4}"
     if (fv.t5 != 6) return "Fail: FinalValue.t5 = ${fv.t5}"
-    // Inherited from SealedValue
-    if (fv.s0 != 1) return "Fail: FinalValue.s0 = ${fv.s0}"
-    if (fv.s1 != 2) return "Fail: FinalValue.s1 = ${fv.s1}"
-    if (fv.s2 != 3) return "Fail: FinalValue.s2 = ${fv.s2}"
-    if (fv.s3 != 4) return "Fail: FinalValue.s3 = ${fv.s3}"
+    // Inherited from SealedValue (constructor params are not properties anymore)
     if (fv.s4 != -13) return "Fail: FinalValue.s4 = ${fv.s4}"
     if (fv.s6 != -3) return "Fail: FinalValue.s6 = ${fv.s6}"
     if (fv.s8 != -4) return "Fail: FinalValue.s8 = ${fv.s8}"
     if (fv.t9 != -14) return "Fail: FinalValue.t9 = ${fv.t9}"
-    // Inherited from AbstractValue
-    if (fv.p0 != 1) return "Fail: FinalValue.p0 = ${fv.p0}"
+    // Inherited from AbstractValue (constructor params are not properties anymore)
     if (fv.p4 != -1) return "Fail: FinalValue.p4 = ${fv.p4}"
     if (fv.p6 != -2) return "Fail: FinalValue.p6 = ${fv.p6}"
+    if (!fv.equals(fv)) return "Fail: FinalValue.equals"
+    if (fv.hashCode() != fv.hashCode()) return "Fail: FinalValue.hashCode"
+    if (fv.toString() != fv.toString()) return "Fail: FinalValue.toString"
+
 
     // OpenIdentity: open class inheriting SealedValue -> AbstractValue
+    val oiInts = runAndLog { OpenIdentity(1, 2, 3, 4, 5, 6) }
+    if (oiInts != listOf(1, 2, 1, 2, 3, 4)) return "Fail: OpenIdentity log = $oiInts"
     val oi = OpenIdentity(1, 2, 3, 4, 5, 6)
     if (oi.t0 != 1) return "Fail: OpenIdentity.t0 = ${oi.t0}"
     if (oi.t1 != 2) return "Fail: OpenIdentity.t1 = ${oi.t1}"
@@ -126,19 +148,19 @@ fun box(): String {
     // Write var t13
     oi.t13 = 42
     if (oi.t13 != 42) return "Fail: OpenIdentity.t13 write = ${oi.t13}"
-    // Inherited from SealedValue
-    if (oi.s0 != 1) return "Fail: OpenIdentity.s0 = ${oi.s0}"
-    if (oi.s1 != 2) return "Fail: OpenIdentity.s1 = ${oi.s1}"
-    if (oi.s2 != 3) return "Fail: OpenIdentity.s2 = ${oi.s2}"
-    if (oi.s3 != 4) return "Fail: OpenIdentity.s3 = ${oi.s3}"
+    // Inherited from SealedValue (constructor params are not properties anymore)
     if (oi.s6 != -3) return "Fail: OpenIdentity.s6 = ${oi.s6}"
     if (oi.s8 != -4) return "Fail: OpenIdentity.s8 = ${oi.s8}"
     // Inherited from AbstractValue
-    if (oi.p0 != 1) return "Fail: OpenIdentity.p0 = ${oi.p0}"
     if (oi.p4 != -1) return "Fail: OpenIdentity.p4 = ${oi.p4}"
     if (oi.p6 != -2) return "Fail: OpenIdentity.p6 = ${oi.p6}"
+    if (!oi.equals(oi)) return "Fail: OpenIdentity.equals"
+    if (oi.hashCode() != oi.hashCode()) return "Fail: OpenIdentity.hashCode"
+    if (oi.toString() != oi.toString()) return "Fail: OpenIdentity.toString"
 
     // FinalIdentity: final class inheriting SealedValue -> AbstractValue
+    val fiInts = runAndLog { FinalIdentity(1, 2, 3, 4, 5, 6) }
+    if (fiInts != listOf(1, 2, 1, 2, 3, 4)) return "Fail: FinalIdentity log = $fiInts"
     val fi = FinalIdentity(1, 2, 3, 4, 5, 6)
     if (fi.t0 != 1) return "Fail: FinalIdentity.t0 = ${fi.t0}"
     if (fi.t1 != 2) return "Fail: FinalIdentity.t1 = ${fi.t1}"
@@ -160,23 +182,20 @@ fun box(): String {
     // Write var t13
     fi.t13 = 99
     if (fi.t13 != 99) return "Fail: FinalIdentity.t13 write = ${fi.t13}"
-    // Inherited from SealedValue
-    if (fi.s0 != 1) return "Fail: FinalIdentity.s0 = ${fi.s0}"
-    if (fi.s1 != 2) return "Fail: FinalIdentity.s1 = ${fi.s1}"
-    if (fi.s2 != 3) return "Fail: FinalIdentity.s2 = ${fi.s2}"
-    if (fi.s3 != 4) return "Fail: FinalIdentity.s3 = ${fi.s3}"
+    // Inherited from SealedValue (constructor params are not properties anymore)
     if (fi.s6 != -3) return "Fail: FinalIdentity.s6 = ${fi.s6}"
     if (fi.s8 != -4) return "Fail: FinalIdentity.s8 = ${fi.s8}"
     // Inherited from AbstractValue
-    if (fi.p0 != 1) return "Fail: FinalIdentity.p0 = ${fi.p0}"
     if (fi.p4 != -1) return "Fail: FinalIdentity.p4 = ${fi.p4}"
     if (fi.p6 != -2) return "Fail: FinalIdentity.p6 = ${fi.p6}"
+    if (!fi.equals(fi)) return "Fail: FinalIdentity.equals"
+    if (fi.hashCode() != fi.hashCode()) return "Fail: FinalIdentity.hashCode"
+    if (fi.toString() != fi.toString()) return "Fail: FinalIdentity.toString"
 
+
+    val fsiInts = runAndLog { FromSealedIdentity(1, 2, 3, 4) }
+    if (fsiInts != listOf(1, 2)) return "Fail: FromSealedIdentity log = $fsiInts"
     val fromSealedIdentity = FromSealedIdentity(1, 2, 3, 4)
-    if (fromSealedIdentity.s0 != 1) return "Fail: FromSealedIdentity.s0 = ${fromSealedIdentity.s0}"
-    if (fromSealedIdentity.s1 != 2) return "Fail: FromSealedIdentity.s1 = ${fromSealedIdentity.s1}"
-    if (fromSealedIdentity.s2 != 3) return "Fail: FromSealedIdentity.s2 = ${fromSealedIdentity.s2}"
-    if (fromSealedIdentity.s3 != 4) return "Fail: FromSealedIdentity.s3 = ${fromSealedIdentity.s3}"
     if (fromSealedIdentity.s5 != -5) return "Fail: FromSealedIdentity.s5 = ${fromSealedIdentity.s5}"
     if (fromSealedIdentity.s6 != -6) return "Fail: FromSealedIdentity.s6 = ${fromSealedIdentity.s6}"
     if (fromSealedIdentity.s7 != -7) return "Fail: FromSealedIdentity.s7 = ${fromSealedIdentity.s7}"
@@ -189,19 +208,21 @@ fun box(): String {
     // Write var s12
     fromSealedIdentity.s12 = 50
     if (fromSealedIdentity.s12 != 50) return "Fail: FromSealedIdentity.s12 write = ${fromSealedIdentity.s12}"
-    // Inherited from AbstractValue
-    if (fromSealedIdentity.p0 != 1) return "Fail: FromSealedIdentity.p0"
+    // Inherited from AbstractValue (constructor params are not properties anymore)
     if (fromSealedIdentity.p4 != -1) return "Fail: FromSealedIdentity.p4"
     if (fromSealedIdentity.p6 != -2) return "Fail: FromSealedIdentity.p6"
     if (fromSealedIdentity.p2 != -35) return "Fail: FromSealedIdentity.p2"
     if (fromSealedIdentity.s4 != -36) return "Fail: FromSealedIdentity.s4"
+    if (!fromSealedIdentity.equals(fromSealedIdentity)) return "Fail: FromSealedIdentity.equals"
+    if (fromSealedIdentity.hashCode() != fromSealedIdentity.hashCode()) return "Fail: FromSealedIdentity.hashCode"
+    if (fromSealedIdentity.toString() != fromSealedIdentity.toString()) return "Fail: FromSealedIdentity.toString"
 
     val sc1 = SimpleClass(1, 2)
     val sc2 = SimpleClass(1, 2)
     if (sc1 == sc2) return "Fail: equals should be false, got true"
     if (sc1.hashCode() == sc2.hashCode()) return "Fail: hash should differ, got ${sc1.hashCode()} == ${sc2.hashCode()}"
     if (sc1.toString() == sc2.toString() && sc1.toString() != "[object Object]") return "Fail: toString should differ, got '${sc1.toString()}' == '${sc2.toString()}'"
-    if (sc1.p2 != 3) return "Fail: p2 = ${sc1.p2}"
+    if (sc1.p2 != 2) return "Fail: p2 = ${sc1.p2}"
 
     return "OK"
 }

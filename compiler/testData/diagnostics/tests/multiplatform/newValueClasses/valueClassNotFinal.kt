@@ -6,12 +6,14 @@
 // MODULE: common
 // FILE: common.kt
 expect final value class A(val s: String)
-expect <!VALUE_CLASS_NOT_FINAL, VALUE_CLASS_NOT_FINAL{JVM}!>abstract<!> value class Abstract(val x: Int)
+expect <!VALUE_CLASS_NOT_FINAL, VALUE_CLASS_NOT_FINAL{JVM}!>abstract<!> value class Abstract(x: Int)
+expect <!VALUE_CLASS_NOT_FINAL, VALUE_CLASS_NOT_FINAL{JVM}!>sealed<!> value class Sealed(x: Int)
 
 // MODULE: jvm()()(common)
 // FILE: jvm.kt
 actual <!VALUE_CLASS_NOT_FINAL!>open<!> <!VALUE_CLASS_WITHOUT_JVM_INLINE_ANNOTATION!>value<!> class A(val s: String)
-actual <!VALUE_CLASS_NOT_FINAL!>abstract<!> <!VALUE_CLASS_WITHOUT_JVM_INLINE_ANNOTATION!>value<!> class Abstract(val x: Int)
+actual <!VALUE_CLASS_NOT_FINAL!>abstract<!> <!VALUE_CLASS_WITHOUT_JVM_INLINE_ANNOTATION!>value<!> class Abstract(x: Int)
+actual <!VALUE_CLASS_NOT_FINAL!>sealed<!> <!VALUE_CLASS_WITHOUT_JVM_INLINE_ANNOTATION!>value<!> class Sealed(x: Int)
 
 class B : A("")
 

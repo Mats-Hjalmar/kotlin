@@ -394,7 +394,7 @@ object FirExpectActualDeclarationChecker : FirBasicDeclarationChecker(MppChecker
                 source.kind != KtFakeSourceElementKind.EnumGeneratedDeclaration &&
                 declaration.origin != FirDeclarationOrigin.Synthetic.DataClassMember &&
                 !declaration.isAnnotationConstructor(platformSession) &&
-                !(declaration.isPrimaryConstructorOfInlineOrValueClass(platformSession) && !actualContainingClass.isAbstract) &&
+                !(declaration.isPrimaryConstructorOfInlineOrValueClass(platformSession) && !actualContainingClass.isNewValueClass(platformSession)) &&
                 !isUnderlyingPropertyOfValueClass(declaration, actualContainingClass, platformSession) &&
                 declaration !is FirEnumEntrySymbol
     }
@@ -416,7 +416,8 @@ object FirExpectActualDeclarationChecker : FirBasicDeclarationChecker(MppChecker
         platformSession: FirSession
     ): Boolean = (actualContainingClass.isInlineOrValue) &&
             symbol is FirPropertySymbol &&
-            actualContainingClass.primaryConstructorIfAny(platformSession)?.valueParameterSymbols.orEmpty().contains(symbol.correspondingValueParameterFromPrimaryConstructor)
+            actualContainingClass.primaryConstructorIfAny(platformSession)?.valueParameterSymbols.orEmpty()
+                .contains(symbol.correspondingValueParameterFromPrimaryConstructor)
 }
 
 private fun ExpectActualIncompatibility<*>.toDiagnostic() = when (this) {

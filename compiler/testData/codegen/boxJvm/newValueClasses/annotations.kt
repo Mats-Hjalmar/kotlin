@@ -11,7 +11,8 @@ import kotlin.reflect.KProperty
 @Repeatable
 annotation class Ann
 
-abstract value class Base
+abstract value class Sealed
+abstract value class Base: Sealed()
 
 @[Ann Ann]
 value class A @Ann constructor(
@@ -191,8 +192,10 @@ fun box(): String {
     if (A::tP.annotations.count { it is Ann } != 2) return "Failed: A.t extension @Ann count"
 
     if (C::tP.annotations.count { it is Ann } != 2) return "Failed: C.t extension @Ann count"
+    fun KClass<*>.superClass() = supertypes.single().classifier as KClass<*>
 
-    if (!(A::class.supertypes.single().classifier as KClass<*>).isValue) return "Failed: Base is not a value class"
+    if (!(A::class.superClass().isValue)) return "Failed: Base is not a value class"
+    if (!(A::class.superClass().superClass().isValue)) return "Failed: Sealed is not a value class"
 
     return "OK"
 }

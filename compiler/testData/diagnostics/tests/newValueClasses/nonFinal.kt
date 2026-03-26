@@ -19,7 +19,7 @@
         set(value) { field = value }
 }
 
-<!VALUE_CLASS_NOT_FINAL!>sealed<!> <!VALUE_CLASS_WITHOUT_JVM_INLINE_ANNOTATION!>value<!> class SealedValue(val s0: Int, val s1: Int, val s2: Int, val s3: Int) : AbstractValue(s0, s1) {
+<!VALUE_CLASS_NOT_FINAL!>sealed<!> <!VALUE_CLASS_WITHOUT_JVM_INLINE_ANNOTATION!>value<!> class SealedValue(val s0: Int, val s1: Int, s2: Int, s3: Int) : AbstractValue(s0, s1) {
     abstract val s4: Int
     <!PROPERTY_WITH_BACKING_FIELD_INSIDE_VALUE_CLASS!>open val s5: Int<!> = 0
     open val s6: Int get() = 0
