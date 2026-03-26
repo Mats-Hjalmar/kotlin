@@ -56,9 +56,14 @@ internal class SymbolLightRecordHeader(
 
     override fun equals(other: Any?): Boolean {
         if (this === other) return true
-        if (other !is SymbolLightRecordHeader || other.containingClass != containingClass) return false
+        if (other !is SymbolLightRecordHeader) return false
 
-        return kotlinOrigin == other.kotlinOrigin
+        val otherKotlinOrigin = other.kotlinOrigin
+        if (kotlinOrigin != null || otherKotlinOrigin != null) {
+            return kotlinOrigin == otherKotlinOrigin
+        }
+
+        return other.containingClass == containingClass
     }
 
     override fun hashCode(): Int = kotlinOrigin?.hashCode() ?: containingClass.hashCode()
