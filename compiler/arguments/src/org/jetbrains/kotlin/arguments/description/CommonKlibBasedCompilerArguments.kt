@@ -14,24 +14,7 @@ import org.jetbrains.kotlin.arguments.dsl.defaultNull
 import org.jetbrains.kotlin.arguments.dsl.defaultTrue
 import org.jetbrains.kotlin.arguments.dsl.types.*
 
-val actualCommonKlibBasedArguments by compilerArgumentsLevel(CompilerArgumentsLevelNames.commonKlibBasedArguments) {
-    compilerArgument {
-        name = "Xklib-relative-path-base"
-        compilerName = "relativePathBases"
-        description = ReleaseDependent(
-            current = """Relativize all the paths stored in a klib using the given path prefixes.
-The supplied prefixes should be absolute paths to the directories containing the source code files.
-Note: The prefixes are applied in the same order as they are passed in this CLI argument.""",
-            KotlinReleaseVersion.v2_0_20..KotlinReleaseVersion.v2_3_20 to
-                    "Provide a base path to compute the source's relative paths in klib (default is empty)."
-        )
-        valueType = StringArrayType.defaultNull
-
-        lifecycle(
-            introducedVersion = KotlinReleaseVersion.v2_0_20,
-        )
-    }
-
+val actualCommonKlibBasedArgumentsKlibStage by compilerArgumentsLevel(CompilerArgumentsLevelNames.commonKlibBasedArguments) {
     compilerArgument {
         name = "Xklib-normalize-absolute-path"
         compilerName = "normalizeAbsolutePath"
@@ -53,6 +36,29 @@ Note: The prefixes are applied in the same order as they are passed in this CLI 
             introducedVersion = KotlinReleaseVersion.v2_0_20,
         )
     }
+}
+val actualCommonKlibBasedArgumentsLinkingStage by compilerArgumentsLevel(CompilerArgumentsLevelNames.commonKlibBasedArguments) {
+
+}
+
+val actualCommonKlibBasedArguments by compilerArgumentsLevel(CompilerArgumentsLevelNames.commonKlibBasedArguments) {
+    compilerArgument {
+        name = "Xklib-relative-path-base"
+        compilerName = "relativePathBases"
+        description = ReleaseDependent(
+            current = """Relativize all the paths stored in a klib using the given path prefixes.
+The supplied prefixes should be absolute paths to the directories containing the source code files.
+Note: The prefixes are applied in the same order as they are passed in this CLI argument.""",
+            KotlinReleaseVersion.v2_0_20..KotlinReleaseVersion.v2_3_20 to
+                    "Provide a base path to compute the source's relative paths in klib (default is empty)."
+        )
+        valueType = StringArrayType.defaultNull
+
+        lifecycle(
+            introducedVersion = KotlinReleaseVersion.v2_0_20,
+        )
+    }
+
 
     compilerArgument {
         name = "Xpartial-linkage"
