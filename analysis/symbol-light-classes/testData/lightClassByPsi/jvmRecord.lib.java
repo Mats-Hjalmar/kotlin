@@ -21,6 +21,8 @@ public final class MyRec /* pkg.MyRec*/ {
   @org.jetbrains.annotations.NotNull()
   public java.lang.String toString();//  toString()
 
+  public  MyRec(@org.jetbrains.annotations.NotNull() java.lang.String);//  .ctor(java.lang.String)
+
   public  MyRec(@org.jetbrains.annotations.NotNull() java.lang.String, int, @org.jetbrains.annotations.NotNull() @pkg.Ann() java.lang.String);//  .ctor(java.lang.String, int, java.lang.String)
 
   public boolean equals(@org.jetbrains.annotations.Nullable() java.lang.Object);//  equals(java.lang.Object)
