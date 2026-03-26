@@ -24,11 +24,20 @@ val kotlinCompilerArguments = compilerArguments {
             ) {}
             subLevel(
                 name = CompilerArgumentsLevelNames.commonKlibBasedArguments,
-                mergeWith = setOf(actualCommonKlibBasedArguments, actualCommonKlibBasedArgumentsKlibStage, actualCommonKlibBasedArgumentsLinkingStage, removedCommonKlibBasedCompilerArguments)
+                mergeWith = setOf(
+                    actualCommonKlibBasedArguments,
+                    actualCommonKlibBasedArgumentsKlibStage,
+                    actualCommonKlibBasedArgumentsLinkingStage,
+                    removedCommonKlibBasedCompilerArguments
+                )
             ) {
                 subLevel(
                     name = CompilerArgumentsLevelNames.commonJsAndWasmArguments,
-                    mergeWith = setOf(actualCommonJsAndWasmArguments, actualCommonJsAndWasmArgumentsKlibStage, actualCommonJsAndWasmArgumentsLinkingStage)
+                    mergeWith = setOf(
+                        actualCommonJsAndWasmArguments,
+                        actualCommonJsAndWasmArgumentsKlibStage,
+                        actualCommonJsAndWasmArgumentsLinkingStage
+                    )
                 ) {
                     modifier(Modifier.SEALED)
                     subLevel(
@@ -39,7 +48,12 @@ val kotlinCompilerArguments = compilerArguments {
                         modifier(Modifier.SEALED)
                         subLevel(
                             name = CompilerArgumentsLevelNames.jsArguments,
-                            mergeWith = setOf(actualJsArguments, actualJsArgumentsKlibStage, actualJsArgumentsLinkingStage, removedJsArguments)
+                            mergeWith = setOf(
+                                actualJsArguments,
+                                actualJsArgumentsKlibStage,
+                                actualJsArgumentsLinkingStage,
+                                removedJsArguments
+                            )
                         ) {}
                     }
                     subLevel(

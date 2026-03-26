@@ -18,7 +18,7 @@ import kotlin.io.path.Path
 import kotlin.reflect.KClass
 
 internal class BtaImplGenerator(
-    private val targetPackage: String,
+    override val targetPackage: String,
     private val skipXX: Boolean,
     private val kotlinVersion: KotlinReleaseVersion,
     private val generateCompatLayer: Boolean,
@@ -26,7 +26,11 @@ internal class BtaImplGenerator(
 
     private val outputs = mutableListOf<Pair<Path, String>>()
 
-    override fun generateArgumentsForLevel(level: KotlinCompilerArgumentsLevel, parentClass: ClassName?): GeneratorOutputs {
+    override fun generateArgumentsForLevel(
+        level: KotlinCompilerArgumentsLevel,
+        parentClass: ClassName?,
+        additionalInterfaces: List<ClassName>
+    ): GeneratorOutputs {
         val apiClassName = level.name.capitalizeAsciiOnly()
         val implClassName = apiClassName + "Impl"
         val mainFileAppendable = createGeneratedFileAppendable()
@@ -43,6 +47,10 @@ internal class BtaImplGenerator(
                 addModifiers(KModifier.INTERNAL)
                 if (!level.isLeaf()) {
                     addModifiers(KModifier.ABSTRACT)
+                }
+                syntheticArgumentInterfaces.filter { it.concreteClassName == implClassName }.forEach {
+                    addSuperinterface(ClassName(API_ARGUMENTS_PACKAGE, it.name))
+                    addSuperinterface(ClassName(API_ARGUMENTS_PACKAGE, it.name).nestedClass("Builder"))
                 }
                 if (parentClass != null) {
                     superclass(parentClass)

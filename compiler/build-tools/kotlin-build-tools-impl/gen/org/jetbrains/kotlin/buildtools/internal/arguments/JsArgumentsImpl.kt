@@ -44,6 +44,8 @@ import org.jetbrains.kotlin.buildtools.api.CompilerArgumentsParseException
 import org.jetbrains.kotlin.buildtools.api.KotlinReleaseVersion
 import org.jetbrains.kotlin.buildtools.api.arguments.ExperimentalCompilerArgument
 import org.jetbrains.kotlin.buildtools.api.arguments.JsArguments
+import org.jetbrains.kotlin.buildtools.api.arguments.JsCompilerKlibArguments
+import org.jetbrains.kotlin.buildtools.api.arguments.JsCompilerLinkingArguments
 import org.jetbrains.kotlin.cli.common.arguments.K2JSCompilerArguments
 import org.jetbrains.kotlin.cli.common.arguments.parseCommandLineArguments
 import org.jetbrains.kotlin.cli.common.arguments.validateArguments
@@ -53,6 +55,10 @@ import org.jetbrains.kotlin.config.KotlinCompilerVersion.VERSION as KC_VERSION
 internal class JsArgumentsImpl(
   private val adapter: JsArgumentValueAdapter? = null,
 ) : CommonJsAndWasmArgumentsImpl(adapter),
+    JsCompilerKlibArguments,
+    JsCompilerKlibArguments.Builder,
+    JsCompilerLinkingArguments,
+    JsCompilerLinkingArguments.Builder,
     JsArguments,
     JsArguments.Builder,
     DeepCopyable<JsArgumentsImpl> {
