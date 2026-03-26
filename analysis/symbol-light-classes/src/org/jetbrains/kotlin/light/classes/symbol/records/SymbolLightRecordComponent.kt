@@ -98,7 +98,7 @@ internal class SymbolLightRecordComponent private constructor(
 
     override fun getNameIdentifier(): PsiIdentifier = KtLightIdentifier(this, kotlinOrigin)
 
-    override fun getTextOffset(): Int = nameIdentifier.textOffset
+    override fun getTextOffset(): Int = kotlinOrigin?.textOffset ?: -1
 
     override fun setName(name: String): PsiElement = cannotModify()
 
