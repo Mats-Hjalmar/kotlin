@@ -15,14 +15,14 @@ import org.jetbrains.kotlin.buildtools.api.arguments.enums.KlibIrInlinerMode
 /**
  * @since 2.4.0
  */
-public interface CommonKlibBasedCompilerArguments : CommonCompilerArguments {
+public interface CommonKlibBasedArguments : CommonCompilerArguments {
   /**
    * Get the value for option specified by [key] if it was previously [set] or if it has a default value.
    *
    * @return the previously set value for an option
    * @throws IllegalStateException if the option was not set and has no default value
    */
-  public operator fun <V> `get`(key: CommonKlibBasedCompilerArgument<V>): V
+  public operator fun <V> `get`(key: CommonKlibBasedArgument<V>): V
 
   /**
    * Check if an option specified by [key] has a value set.
@@ -31,21 +31,21 @@ public interface CommonKlibBasedCompilerArguments : CommonCompilerArguments {
    *
    * @return true if the option has a value set, false otherwise
    */
-  public operator fun contains(key: CommonKlibBasedCompilerArgument<*>): Boolean
+  public operator fun contains(key: CommonKlibBasedArgument<*>): Boolean
 
   /**
-   * An option for configuring [CommonKlibBasedCompilerArguments].
+   * An option for configuring [CommonKlibBasedArguments].
    *
    * @see get
    * @see set    
    */
-  public class CommonKlibBasedCompilerArgument<V>(
+  public class CommonKlibBasedArgument<V>(
     public val id: String,
     public val availableSinceVersion: KotlinReleaseVersion,
   )
 
   /**
-   * A builder for [CommonKlibBasedCompilerArguments].
+   * A builder for [CommonKlibBasedArguments].
    */
   public interface Builder : CommonCompilerArguments.Builder {
     /**
@@ -54,12 +54,12 @@ public interface CommonKlibBasedCompilerArguments : CommonCompilerArguments {
      * @return the previously set value for an option
      * @throws IllegalStateException if the option was not set and has no default value
      */
-    public operator fun <V> `get`(key: CommonKlibBasedCompilerArgument<V>): V
+    public operator fun <V> `get`(key: CommonKlibBasedArgument<V>): V
 
     /**
      * Set the [value] for option specified by [key], overriding any previous value for that option.
      */
-    public operator fun <V> `set`(key: CommonKlibBasedCompilerArgument<V>, `value`: V)
+    public operator fun <V> `set`(key: CommonKlibBasedArgument<V>, `value`: V)
 
     /**
      * Check if an option specified by [key] has a value set.
@@ -68,7 +68,7 @@ public interface CommonKlibBasedCompilerArguments : CommonCompilerArguments {
      *
      * @return true if the option has a value set, false otherwise
      */
-    public operator fun contains(key: CommonKlibBasedCompilerArgument<*>): Boolean
+    public operator fun contains(key: CommonKlibBasedArgument<*>): Boolean
   }
 
   public companion object {
@@ -81,8 +81,8 @@ public interface CommonKlibBasedCompilerArguments : CommonCompilerArguments {
      */
     @JvmField
     @ExperimentalCompilerArgument
-    public val X_KLIB_RELATIVE_PATH_BASE: CommonKlibBasedCompilerArgument<Array<String>?> =
-        CommonKlibBasedCompilerArgument("X_KLIB_RELATIVE_PATH_BASE", KotlinReleaseVersion(2, 0, 20))
+    public val X_KLIB_RELATIVE_PATH_BASE: CommonKlibBasedArgument<Array<String>?> =
+        CommonKlibBasedArgument("X_KLIB_RELATIVE_PATH_BASE", KotlinReleaseVersion(2, 0, 20))
 
     /**
      * This option is deprecated and will be deleted in future versions.
@@ -96,8 +96,8 @@ public interface CommonKlibBasedCompilerArguments : CommonCompilerArguments {
     @JvmField
     @ExperimentalCompilerArgument
     @DeprecatedCompilerArgument
-    public val X_PARTIAL_LINKAGE: CommonKlibBasedCompilerArgument<String?> =
-        CommonKlibBasedCompilerArgument("X_PARTIAL_LINKAGE", KotlinReleaseVersion(2, 0, 20))
+    public val X_PARTIAL_LINKAGE: CommonKlibBasedArgument<String?> =
+        CommonKlibBasedArgument("X_PARTIAL_LINKAGE", KotlinReleaseVersion(2, 0, 20))
 
     /**
      * Define the compile-time log level for partial linkage.
@@ -106,8 +106,8 @@ public interface CommonKlibBasedCompilerArguments : CommonCompilerArguments {
      */
     @JvmField
     @ExperimentalCompilerArgument
-    public val X_PARTIAL_LINKAGE_LOGLEVEL: CommonKlibBasedCompilerArgument<String?> =
-        CommonKlibBasedCompilerArgument("X_PARTIAL_LINKAGE_LOGLEVEL", KotlinReleaseVersion(2, 0, 20))
+    public val X_PARTIAL_LINKAGE_LOGLEVEL: CommonKlibBasedArgument<String?> =
+        CommonKlibBasedArgument("X_PARTIAL_LINKAGE_LOGLEVEL", KotlinReleaseVersion(2, 0, 20))
 
     /**
      * Klib dependencies usage strategy when multiple KLIBs has same `unique_name` property value.
@@ -116,8 +116,8 @@ public interface CommonKlibBasedCompilerArguments : CommonCompilerArguments {
      */
     @JvmField
     @ExperimentalCompilerArgument
-    public val X_KLIB_DUPLICATED_UNIQUE_NAME_STRATEGY: CommonKlibBasedCompilerArgument<String?> =
-        CommonKlibBasedCompilerArgument("X_KLIB_DUPLICATED_UNIQUE_NAME_STRATEGY", KotlinReleaseVersion(2, 1, 0))
+    public val X_KLIB_DUPLICATED_UNIQUE_NAME_STRATEGY: CommonKlibBasedArgument<String?> =
+        CommonKlibBasedArgument("X_KLIB_DUPLICATED_UNIQUE_NAME_STRATEGY", KotlinReleaseVersion(2, 1, 0))
 
     /**
      * Set the mode of the experimental IR inliner on the first compilation stage.
@@ -132,8 +132,8 @@ public interface CommonKlibBasedCompilerArguments : CommonCompilerArguments {
      */
     @JvmField
     @ExperimentalCompilerArgument
-    public val X_KLIB_IR_INLINER: CommonKlibBasedCompilerArgument<KlibIrInlinerMode> =
-        CommonKlibBasedCompilerArgument("X_KLIB_IR_INLINER", KotlinReleaseVersion(2, 1, 20))
+    public val X_KLIB_IR_INLINER: CommonKlibBasedArgument<KlibIrInlinerMode> =
+        CommonKlibBasedArgument("X_KLIB_IR_INLINER", KotlinReleaseVersion(2, 1, 20))
 
     /**
      * Specify the custom ABI version to be written in KLIB. This option is intended only for tests.
@@ -144,8 +144,8 @@ public interface CommonKlibBasedCompilerArguments : CommonCompilerArguments {
      */
     @JvmField
     @ExperimentalCompilerArgument
-    public val X_KLIB_ABI_VERSION: CommonKlibBasedCompilerArgument<String?> =
-        CommonKlibBasedCompilerArgument("X_KLIB_ABI_VERSION", KotlinReleaseVersion(2, 2, 0))
+    public val X_KLIB_ABI_VERSION: CommonKlibBasedArgument<String?> =
+        CommonKlibBasedArgument("X_KLIB_ABI_VERSION", KotlinReleaseVersion(2, 2, 0))
 
     /**
      * Maximum number of klibs that can be cached during compilation. Default is 64.
@@ -154,8 +154,8 @@ public interface CommonKlibBasedCompilerArguments : CommonCompilerArguments {
      */
     @JvmField
     @ExperimentalCompilerArgument
-    public val X_KLIB_ZIP_FILE_ACCESSOR_CACHE_LIMIT: CommonKlibBasedCompilerArgument<Int> =
-        CommonKlibBasedCompilerArgument("X_KLIB_ZIP_FILE_ACCESSOR_CACHE_LIMIT", KotlinReleaseVersion(2, 3, 0))
+    public val X_KLIB_ZIP_FILE_ACCESSOR_CACHE_LIMIT: CommonKlibBasedArgument<Int> =
+        CommonKlibBasedArgument("X_KLIB_ZIP_FILE_ACCESSOR_CACHE_LIMIT", KotlinReleaseVersion(2, 3, 0))
 
     /**
      * Skip library compatibility checks for stdlib and kotlin.test library.
@@ -164,8 +164,7 @@ public interface CommonKlibBasedCompilerArguments : CommonCompilerArguments {
      */
     @JvmField
     @ExperimentalCompilerArgument
-    public val X_SKIP_LIBRARY_SPECIAL_COMPATIBILITY_CHECKS: CommonKlibBasedCompilerArgument<Boolean>
-        =
-        CommonKlibBasedCompilerArgument("X_SKIP_LIBRARY_SPECIAL_COMPATIBILITY_CHECKS", KotlinReleaseVersion(2, 4, 0))
+    public val X_SKIP_LIBRARY_SPECIAL_COMPATIBILITY_CHECKS: CommonKlibBasedArgument<Boolean> =
+        CommonKlibBasedArgument("X_SKIP_LIBRARY_SPECIAL_COMPATIBILITY_CHECKS", KotlinReleaseVersion(2, 4, 0))
   }
 }

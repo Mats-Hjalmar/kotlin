@@ -11,7 +11,7 @@ import org.jetbrains.kotlin.buildtools.api.KotlinReleaseVersion
 /**
  * @since 2.4.0
  */
-public interface JsCompilerArguments : CommonJsAndWasmCompilerArguments {
+public interface JsCompilerArguments : CommonJsAndWasmArguments {
   /**
    * Get the value for option specified by [key] if it was previously [set] or if it has a default value.
    *
@@ -43,7 +43,7 @@ public interface JsCompilerArguments : CommonJsAndWasmCompilerArguments {
   /**
    * A builder for [JsCompilerArguments].
    */
-  public interface Builder : CommonJsAndWasmCompilerArguments.Builder {
+  public interface Builder : CommonJsAndWasmArguments.Builder {
     /**
      * Get the value for option specified by [key] if it was previously [set] or if it has a default value.
      *

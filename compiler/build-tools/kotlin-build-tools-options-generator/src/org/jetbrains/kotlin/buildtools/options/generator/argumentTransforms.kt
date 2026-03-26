@@ -84,43 +84,50 @@ internal class AdditionalInterface(
 
 internal val syntheticArgumentInterfaces = buildList {
     val commonKlibBasedCompilerArguments = AdditionalInterface(
-        "CommonKlibBasedCompilerArguments",
+        "CommonKlibBasedArguments",
         actualCommonKlibBasedArguments,
-        emptyList()
+        emptyList(),
+        "CommonKlibBasedArgumentsImpl"
     ).also(::add)
     val commonKlibBasedCompilerKlibArguments = AdditionalInterface(
-        "CommonKlibBasedCompilerKlibArguments",
+        "CommonKlibBasedArgumentsKlibArguments",
         actualCommonKlibBasedArgumentsKlibStage,
-        listOf(commonKlibBasedCompilerArguments)
+        listOf(commonKlibBasedCompilerArguments),
+        "CommonKlibBasedArgumentsImpl"
     ).also(::add)
     val commonKlibBasedCompilerLinkingArguments = AdditionalInterface(
-        "CommonKlibBasedCompilerLinkingArguments",
+        "CommonKlibBasedArgumentsLinkingArguments",
         actualCommonKlibBasedArgumentsLinkingStage,
-        listOf(commonKlibBasedCompilerArguments)
+        listOf(commonKlibBasedCompilerArguments),
+        "CommonKlibBasedArgumentsImpl"
     ).also(::add)
 
     val commonJsAndWasmCompilerArguments = AdditionalInterface(
-        "CommonJsAndWasmCompilerArguments",
+        "CommonJsAndWasmArguments",
         actualCommonJsAndWasmArguments,
-        listOf(commonKlibBasedCompilerArguments)
+        listOf(commonKlibBasedCompilerArguments),
+        "CommonJsAndWasmArgumentsImpl"
     ).also(::add)
 
     val commonJsAndWasmCompilerKlibArguments = AdditionalInterface(
         "CommonJsAndWasmCompilerKlibArguments",
         actualCommonJsAndWasmArgumentsKlibStage,
-        listOf(commonJsAndWasmCompilerArguments, commonKlibBasedCompilerKlibArguments)
+        listOf(commonJsAndWasmCompilerArguments, commonKlibBasedCompilerKlibArguments),
+        "CommonJsAndWasmArgumentsImpl"
     ).also(::add)
 
     val commonJsAndWasmCompilerLinkingArguments = AdditionalInterface(
         "CommonJsAndWasmCompilerLinkingArguments",
         actualCommonJsAndWasmArgumentsLinkingStage,
-        listOf(commonJsAndWasmCompilerArguments, commonKlibBasedCompilerLinkingArguments)
+        listOf(commonJsAndWasmCompilerArguments, commonKlibBasedCompilerLinkingArguments),
+        "CommonJsAndWasmArgumentsImpl"
     ).also(::add)
 
     val jsCompilerArguments = AdditionalInterface(
         "JsCompilerArguments",
         actualJsArguments,
-        listOf(commonJsAndWasmCompilerArguments)
+        listOf(commonJsAndWasmCompilerArguments),
+        "JsArgumentsImpl"
     ).also(::add)
 
     val jsCompilerKlibArguments = AdditionalInterface(

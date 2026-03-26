@@ -11,8 +11,8 @@ import org.jetbrains.kotlin.buildtools.api.KotlinReleaseVersion
 /**
  * @since 2.4.0
  */
-public interface CommonJsAndWasmCompilerLinkingArguments : CommonJsAndWasmCompilerArguments,
-    CommonKlibBasedCompilerLinkingArguments {
+public interface CommonJsAndWasmCompilerLinkingArguments : CommonJsAndWasmArguments,
+    CommonKlibBasedArgumentsLinkingArguments {
   /**
    * Get the value for option specified by [key] if it was previously [set] or if it has a default value.
    *
@@ -44,8 +44,8 @@ public interface CommonJsAndWasmCompilerLinkingArguments : CommonJsAndWasmCompil
   /**
    * A builder for [CommonJsAndWasmCompilerLinkingArguments].
    */
-  public interface Builder : CommonJsAndWasmCompilerArguments.Builder,
-      CommonKlibBasedCompilerLinkingArguments.Builder {
+  public interface Builder : CommonJsAndWasmArguments.Builder,
+      CommonKlibBasedArgumentsLinkingArguments.Builder {
     /**
      * Get the value for option specified by [key] if it was previously [set] or if it has a default value.
      *

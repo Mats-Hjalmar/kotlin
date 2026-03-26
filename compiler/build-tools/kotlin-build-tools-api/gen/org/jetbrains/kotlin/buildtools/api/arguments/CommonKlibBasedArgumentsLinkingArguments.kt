@@ -10,14 +10,14 @@ import org.jetbrains.kotlin.buildtools.api.KotlinReleaseVersion
 /**
  * @since 2.4.0
  */
-public interface CommonKlibBasedCompilerLinkingArguments : CommonKlibBasedCompilerArguments {
+public interface CommonKlibBasedArgumentsLinkingArguments : CommonKlibBasedArguments {
   /**
    * Get the value for option specified by [key] if it was previously [set] or if it has a default value.
    *
    * @return the previously set value for an option
    * @throws IllegalStateException if the option was not set and has no default value
    */
-  public operator fun <V> `get`(key: CommonKlibBasedCompilerLinkingArgument<V>): V
+  public operator fun <V> `get`(key: CommonKlibBasedArgumentsLinkingArgument<V>): V
 
   /**
    * Check if an option specified by [key] has a value set.
@@ -26,35 +26,35 @@ public interface CommonKlibBasedCompilerLinkingArguments : CommonKlibBasedCompil
    *
    * @return true if the option has a value set, false otherwise
    */
-  public operator fun contains(key: CommonKlibBasedCompilerLinkingArgument<*>): Boolean
+  public operator fun contains(key: CommonKlibBasedArgumentsLinkingArgument<*>): Boolean
 
   /**
-   * An option for configuring [CommonKlibBasedCompilerLinkingArguments].
+   * An option for configuring [CommonKlibBasedArgumentsLinkingArguments].
    *
    * @see get
    * @see set    
    */
-  public class CommonKlibBasedCompilerLinkingArgument<V>(
+  public class CommonKlibBasedArgumentsLinkingArgument<V>(
     public val id: String,
     public val availableSinceVersion: KotlinReleaseVersion,
   )
 
   /**
-   * A builder for [CommonKlibBasedCompilerLinkingArguments].
+   * A builder for [CommonKlibBasedArgumentsLinkingArguments].
    */
-  public interface Builder : CommonKlibBasedCompilerArguments.Builder {
+  public interface Builder : CommonKlibBasedArguments.Builder {
     /**
      * Get the value for option specified by [key] if it was previously [set] or if it has a default value.
      *
      * @return the previously set value for an option
      * @throws IllegalStateException if the option was not set and has no default value
      */
-    public operator fun <V> `get`(key: CommonKlibBasedCompilerLinkingArgument<V>): V
+    public operator fun <V> `get`(key: CommonKlibBasedArgumentsLinkingArgument<V>): V
 
     /**
      * Set the [value] for option specified by [key], overriding any previous value for that option.
      */
-    public operator fun <V> `set`(key: CommonKlibBasedCompilerLinkingArgument<V>, `value`: V)
+    public operator fun <V> `set`(key: CommonKlibBasedArgumentsLinkingArgument<V>, `value`: V)
 
     /**
      * Check if an option specified by [key] has a value set.
@@ -63,7 +63,7 @@ public interface CommonKlibBasedCompilerLinkingArguments : CommonKlibBasedCompil
      *
      * @return true if the option has a value set, false otherwise
      */
-    public operator fun contains(key: CommonKlibBasedCompilerLinkingArgument<*>): Boolean
+    public operator fun contains(key: CommonKlibBasedArgumentsLinkingArgument<*>): Boolean
   }
 
   public companion object

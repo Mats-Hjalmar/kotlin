@@ -11,14 +11,14 @@ import org.jetbrains.kotlin.buildtools.api.KotlinReleaseVersion
 /**
  * @since 2.4.0
  */
-public interface CommonJsAndWasmCompilerArguments : CommonKlibBasedCompilerArguments {
+public interface CommonJsAndWasmArguments : CommonKlibBasedArguments {
   /**
    * Get the value for option specified by [key] if it was previously [set] or if it has a default value.
    *
    * @return the previously set value for an option
    * @throws IllegalStateException if the option was not set and has no default value
    */
-  public operator fun <V> `get`(key: CommonJsAndWasmCompilerArgument<V>): V
+  public operator fun <V> `get`(key: CommonJsAndWasmArgument<V>): V
 
   /**
    * Check if an option specified by [key] has a value set.
@@ -27,35 +27,35 @@ public interface CommonJsAndWasmCompilerArguments : CommonKlibBasedCompilerArgum
    *
    * @return true if the option has a value set, false otherwise
    */
-  public operator fun contains(key: CommonJsAndWasmCompilerArgument<*>): Boolean
+  public operator fun contains(key: CommonJsAndWasmArgument<*>): Boolean
 
   /**
-   * An option for configuring [CommonJsAndWasmCompilerArguments].
+   * An option for configuring [CommonJsAndWasmArguments].
    *
    * @see get
    * @see set    
    */
-  public class CommonJsAndWasmCompilerArgument<V>(
+  public class CommonJsAndWasmArgument<V>(
     public val id: String,
     public val availableSinceVersion: KotlinReleaseVersion,
   )
 
   /**
-   * A builder for [CommonJsAndWasmCompilerArguments].
+   * A builder for [CommonJsAndWasmArguments].
    */
-  public interface Builder : CommonKlibBasedCompilerArguments.Builder {
+  public interface Builder : CommonKlibBasedArguments.Builder {
     /**
      * Get the value for option specified by [key] if it was previously [set] or if it has a default value.
      *
      * @return the previously set value for an option
      * @throws IllegalStateException if the option was not set and has no default value
      */
-    public operator fun <V> `get`(key: CommonJsAndWasmCompilerArgument<V>): V
+    public operator fun <V> `get`(key: CommonJsAndWasmArgument<V>): V
 
     /**
      * Set the [value] for option specified by [key], overriding any previous value for that option.
      */
-    public operator fun <V> `set`(key: CommonJsAndWasmCompilerArgument<V>, `value`: V)
+    public operator fun <V> `set`(key: CommonJsAndWasmArgument<V>, `value`: V)
 
     /**
      * Check if an option specified by [key] has a value set.
@@ -64,7 +64,7 @@ public interface CommonJsAndWasmCompilerArguments : CommonKlibBasedCompilerArgum
      *
      * @return true if the option has a value set, false otherwise
      */
-    public operator fun contains(key: CommonJsAndWasmCompilerArgument<*>): Boolean
+    public operator fun contains(key: CommonJsAndWasmArgument<*>): Boolean
   }
 
   public companion object {
@@ -75,8 +75,8 @@ public interface CommonJsAndWasmCompilerArguments : CommonKlibBasedCompilerArgum
      */
     @JvmField
     @ExperimentalCompilerArgument
-    public val X_IR_PRODUCE_JS: CommonJsAndWasmCompilerArgument<Boolean> =
-        CommonJsAndWasmCompilerArgument("X_IR_PRODUCE_JS", KotlinReleaseVersion(1, 3, 70))
+    public val X_IR_PRODUCE_JS: CommonJsAndWasmArgument<Boolean> =
+        CommonJsAndWasmArgument("X_IR_PRODUCE_JS", KotlinReleaseVersion(1, 3, 70))
 
     /**
      * Path to an intermediate library that should be processed in the same manner as source files.
@@ -85,22 +85,22 @@ public interface CommonJsAndWasmCompilerArguments : CommonKlibBasedCompilerArgum
      */
     @JvmField
     @ExperimentalCompilerArgument
-    public val X_INCLUDE: CommonJsAndWasmCompilerArgument<String?> =
-        CommonJsAndWasmCompilerArgument("X_INCLUDE", KotlinReleaseVersion(1, 4, 0))
+    public val X_INCLUDE: CommonJsAndWasmArgument<String?> =
+        CommonJsAndWasmArgument("X_INCLUDE", KotlinReleaseVersion(1, 4, 0))
 
     /**
      * Destination for generated files.
      */
     @JvmField
-    public val IR_OUTPUT_DIR: CommonJsAndWasmCompilerArgument<String?> =
-        CommonJsAndWasmCompilerArgument("IR_OUTPUT_DIR", KotlinReleaseVersion(1, 8, 20))
+    public val IR_OUTPUT_DIR: CommonJsAndWasmArgument<String?> =
+        CommonJsAndWasmArgument("IR_OUTPUT_DIR", KotlinReleaseVersion(1, 8, 20))
 
     /**
      * Base name of generated files.
      */
     @JvmField
-    public val IR_OUTPUT_NAME: CommonJsAndWasmCompilerArgument<String?> =
-        CommonJsAndWasmCompilerArgument("IR_OUTPUT_NAME", KotlinReleaseVersion(1, 8, 20))
+    public val IR_OUTPUT_NAME: CommonJsAndWasmArgument<String?> =
+        CommonJsAndWasmArgument("IR_OUTPUT_NAME", KotlinReleaseVersion(1, 8, 20))
 
     /**
      * Specify the name of the compilation module for the IR backend.
@@ -109,15 +109,15 @@ public interface CommonJsAndWasmCompilerArguments : CommonKlibBasedCompilerArgum
      */
     @JvmField
     @ExperimentalCompilerArgument
-    public val X_IR_MODULE_NAME: CommonJsAndWasmCompilerArgument<String?> =
-        CommonJsAndWasmCompilerArgument("X_IR_MODULE_NAME", KotlinReleaseVersion(1, 4, 0))
+    public val X_IR_MODULE_NAME: CommonJsAndWasmArgument<String?> =
+        CommonJsAndWasmArgument("X_IR_MODULE_NAME", KotlinReleaseVersion(1, 4, 0))
 
     /**
      * Paths to Kotlin libraries with .meta.js and .kjsm files, separated by the system path separator.
      */
     @JvmField
-    public val LIBRARIES: CommonJsAndWasmCompilerArgument<String?> =
-        CommonJsAndWasmCompilerArgument("LIBRARIES", KotlinReleaseVersion(1, 1, 0))
+    public val LIBRARIES: CommonJsAndWasmArgument<String?> =
+        CommonJsAndWasmArgument("LIBRARIES", KotlinReleaseVersion(1, 1, 0))
 
     /**
      * Paths to friend modules.
@@ -126,8 +126,8 @@ public interface CommonJsAndWasmCompilerArguments : CommonKlibBasedCompilerArgum
      */
     @JvmField
     @ExperimentalCompilerArgument
-    public val X_FRIEND_MODULES: CommonJsAndWasmCompilerArgument<String?> =
-        CommonJsAndWasmCompilerArgument("X_FRIEND_MODULES", KotlinReleaseVersion(1, 1, 3))
+    public val X_FRIEND_MODULES: CommonJsAndWasmArgument<String?> =
+        CommonJsAndWasmArgument("X_FRIEND_MODULES", KotlinReleaseVersion(1, 1, 3))
 
     /**
      * Disable internal declaration export.
@@ -136,8 +136,8 @@ public interface CommonJsAndWasmCompilerArguments : CommonKlibBasedCompilerArgum
      */
     @JvmField
     @ExperimentalCompilerArgument
-    public val X_FRIEND_MODULES_DISABLED: CommonJsAndWasmCompilerArgument<Boolean> =
-        CommonJsAndWasmCompilerArgument("X_FRIEND_MODULES_DISABLED", KotlinReleaseVersion(1, 1, 3))
+    public val X_FRIEND_MODULES_DISABLED: CommonJsAndWasmArgument<Boolean> =
+        CommonJsAndWasmArgument("X_FRIEND_MODULES_DISABLED", KotlinReleaseVersion(1, 1, 3))
 
     /**
      * Print reachability information about declarations to 'stdout' while performing DCE.
@@ -146,8 +146,8 @@ public interface CommonJsAndWasmCompilerArguments : CommonKlibBasedCompilerArgum
      */
     @JvmField
     @ExperimentalCompilerArgument
-    public val X_IR_DCE_PRINT_REACHABILITY_INFO: CommonJsAndWasmCompilerArgument<Boolean> =
-        CommonJsAndWasmCompilerArgument("X_IR_DCE_PRINT_REACHABILITY_INFO", KotlinReleaseVersion(1, 4, 0))
+    public val X_IR_DCE_PRINT_REACHABILITY_INFO: CommonJsAndWasmArgument<Boolean> =
+        CommonJsAndWasmArgument("X_IR_DCE_PRINT_REACHABILITY_INFO", KotlinReleaseVersion(1, 4, 0))
 
     /**
      * Enable the IR fake override validator.
@@ -156,7 +156,7 @@ public interface CommonJsAndWasmCompilerArguments : CommonKlibBasedCompilerArgum
      */
     @JvmField
     @ExperimentalCompilerArgument
-    public val X_FAKE_OVERRIDE_VALIDATOR: CommonJsAndWasmCompilerArgument<Boolean> =
-        CommonJsAndWasmCompilerArgument("X_FAKE_OVERRIDE_VALIDATOR", KotlinReleaseVersion(1, 4, 30))
+    public val X_FAKE_OVERRIDE_VALIDATOR: CommonJsAndWasmArgument<Boolean> =
+        CommonJsAndWasmArgument("X_FAKE_OVERRIDE_VALIDATOR", KotlinReleaseVersion(1, 4, 30))
   }
 }
