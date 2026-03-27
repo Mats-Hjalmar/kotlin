@@ -109,6 +109,16 @@ class IrBasedFunctionFactory(
     companion object {
         private const val FUNCTION_TYPE_INTERFACE_DIR = "function-type-interface"
         private const val FUNCTION_TYPE_INTERFACE_FILE = "[K][Suspend]Functions"
+
+        @OptIn(ObsoleteDescriptorBasedAPI::class)
+        val IrPackageFragment.isFunctionInterfaceFile: Boolean
+            get() {
+                return when {
+                    symbol.hasDescriptor && packageFragmentDescriptor is FunctionInterfacePackageFragment -> true
+                    this is IrFile && fileEntry.name.contains(FUNCTION_TYPE_INTERFACE_DIR) -> true
+                    else -> false
+                }
+            }
     }
 
     public var typeSystem: IrTypeSystemContext? = null
