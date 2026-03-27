@@ -8,7 +8,7 @@ fun main() {
     // All these improvements are tracked in KT-83757.
     Throwable()
 
-    // Here we test the synthetic file "[K][Suspend]Functions" -- it is the only file in stdlib that has relative path with one segment.
+    // Here we test the synthetic file "function-type-interface/[K][Suspend]Functions" -- it is the only file in stdlib that has relative path with one segment.
     val lambda = {}
     lambda()
 }
