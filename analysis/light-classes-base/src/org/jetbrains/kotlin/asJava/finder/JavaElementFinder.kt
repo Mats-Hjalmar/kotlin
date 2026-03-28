@@ -65,15 +65,7 @@ class JavaElementFinder(
                 continue
             }
 
-            val response = KaLightClassesJvmModuleProvider.getSuitableJvmModule(declaration, scope)
-
-            if (response is KaLightClassesJvmModuleProvider.Response.MODULE_NOT_FOUND) {
-                continue
-            }
-
-            val module = (response as? KaLightClassesJvmModuleProvider.Response.MODULE_FOUND)?.module
-
-            val lightClass = kotlinAsJavaSupport.getLightClass(declaration, module)
+            val lightClass = kotlinAsJavaSupport.getLightClass(declaration, scope)
             if (lightClass != null) {
                 answer.add(lightClass)
             }
@@ -102,15 +94,7 @@ class JavaElementFinder(
         for (classOrObject in kotlinAsJavaSupport.findClassOrObjectDeclarations(qualifiedName.parent(), scope)) {
             ProgressIndicatorAndCompilationCanceledStatus.checkCanceled()
             if (predicate(classOrObject)) {
-                val response = KaLightClassesJvmModuleProvider.getSuitableJvmModule(classOrObject, scope)
-
-                if (response is KaLightClassesJvmModuleProvider.Response.MODULE_NOT_FOUND) {
-                    continue
-                }
-
-                val module = (response as? KaLightClassesJvmModuleProvider.Response.MODULE_FOUND)?.module
-
-                val interfaceClass = kotlinAsJavaSupport.getLightClass(classOrObject, module) ?: continue
+                val interfaceClass = kotlinAsJavaSupport.getLightClass(classOrObject, scope) ?: continue
                 val implsClass = interfaceClass.findInnerClassByName(syntheticName, false) ?: continue
                 answer.add(implsClass)
             }
@@ -161,15 +145,7 @@ class JavaElementFinder(
 
         val declarations = kotlinAsJavaSupport.findClassOrObjectDeclarationsInPackage(packageFQN, scope)
         for (declaration in declarations) {
-            val response = KaLightClassesJvmModuleProvider.getSuitableJvmModule(declaration, scope)
-
-            if (response is KaLightClassesJvmModuleProvider.Response.MODULE_NOT_FOUND) {
-                continue
-            }
-
-            val module = (response as? KaLightClassesJvmModuleProvider.Response.MODULE_FOUND)?.module
-
-            val aClass = kotlinAsJavaSupport.getLightClass(declaration, module) ?: continue
+            val aClass = kotlinAsJavaSupport.getLightClass(declaration, scope) ?: continue
             answer.add(aClass)
         }
 

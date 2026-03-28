@@ -27,10 +27,9 @@ abstract class KotlinAsJavaSupportBase<TModule : Any>(protected val project: Pro
     //region Light Facades
 
     @Suppress("MemberVisibilityCanBePrivate")
-    fun createLightFacade(file: KtFile, module: TModule?): KtLightClassForFacade? {
+    fun createLightFacade(file: KtFile, module: TModule): KtLightClassForFacade? {
         if (!file.facadeIsPossible()) return null
 
-        val module = (module ?: file.findModule())?.takeIf { facadeIsApplicable(it, file) } ?: return null
         val facadeFqName = file.javaFileFacadeFqName
         val facadeFiles = if (file.canHaveAdditionalFilesInFacade()) {
             findFilesForFacade(facadeFqName, module.contentSearchScope).filter(KtFile::isJvmMultifileClassFile)
@@ -56,7 +55,7 @@ abstract class KotlinAsJavaSupportBase<TModule : Any>(protected val project: Pro
         return createInstanceOfLightFacade(file.javaFileFacadeFqName, listOf(file)) ?: errorWithAttachment(
             "Unsupported ${file::class.simpleName}"
         ) {
-            withEntry("module", file.findModule().toString())
+            withEntry("module", file.getContainingModule().toString())
             withPsiEntry("file", file)
         }
     }
@@ -72,7 +71,7 @@ abstract class KotlinAsJavaSupportBase<TModule : Any>(protected val project: Pro
     override fun getFacadeNames(packageFqName: FqName, scope: GlobalSearchScope): Collection<String> {
         return findFilesForFacadeByPackage(packageFqName, scope).mapNotNullTo(mutableSetOf()) { file ->
             file.takeIf { it.facadeIsPossible() }
-                ?.takeIf { it.findModule(scope)?.let { module -> facadeIsApplicable(module, file) } == true }
+                ?.takeIf { it.getContainingModule()?.let { module -> facadeIsApplicable(module, file) } == true }
                 ?.javaFileFacadeFqName
                 ?.shortName()
                 ?.asString()
@@ -80,13 +79,11 @@ abstract class KotlinAsJavaSupportBase<TModule : Any>(protected val project: Pro
     }
 
     private fun Collection<KtFile>.toFacadeClasses(scope: GlobalSearchScope): List<KtLightClassForFacade> = mapNotNull { file ->
-        file.takeIf { it.facadeIsPossible() }?.findModule(scope)?.let { file to it }
+        file.takeIf { it.facadeIsPossible() }?.findContextModule(scope) { facadeIsApplicable(it, file) }?.let { file to it }
     }.groupBy { (file, module) ->
         FacadeKey(file.javaFileFacadeFqName, file.isJvmMultifileClassFile, module)
     }.mapNotNull { (_, pairs) ->
-        pairs.firstNotNullOfOrNull { (file, module) ->
-            (file to module).takeIf { facadeIsApplicable(module, file) }
-        }?.let { (file, module) -> getLightFacade(file, module) }
+        pairs.firstOrNull()?.let { (file, module) -> getLightFacade(file, module) }
     }
 
     private data class FacadeKey<TModule>(val fqName: FqName, val isMultifile: Boolean, val module: TModule)
@@ -136,7 +133,7 @@ abstract class KotlinAsJavaSupportBase<TModule : Any>(protected val project: Pro
             return emptyList()
         }
 
-        return findFilesForScript(scriptFqName, scope).mapNotNull { getLightClassForScript(it) }
+        return findFilesForScript(scriptFqName, scope).mapNotNull { getLightClassForScript(it, scope) }
     }
 
     protected abstract fun createInstanceOfLightScript(script: KtScript, module: TModule?): KtLightClass?
@@ -197,7 +194,23 @@ abstract class KotlinAsJavaSupportBase<TModule : Any>(protected val project: Pro
 
     abstract fun librariesTracker(element: PsiElement): ModificationTracker
 
-    protected abstract fun KtFile.findModule(scope: GlobalSearchScope? = null): TModule?
+    /**
+     * Returns a containing module for [this].
+     */
+    protected abstract fun KtElement.getContainingModule(): TModule?
+
+    /**
+     * Returns a module covered by [scope] which should be used as a context for the light class creation for [this].
+     *
+     * [moduleFilter] is called on the containing module to ensure that this module is allowed for the light class creation.
+     * If [moduleFilter] returns `false` on the containing module, returns `null`.
+     * If [scope] is `null`, the containing odule is returned.
+     */
+    protected abstract fun KtElement.findContextModule(
+        scope: GlobalSearchScope? = null,
+        moduleFilter: (TModule) -> Boolean = { true }
+    ): TModule?
+
     protected abstract val TModule.contentSearchScope: GlobalSearchScope
 
     protected abstract fun declarationLocation(file: KtFile): DeclarationLocation?

@@ -7,14 +7,13 @@ package org.jetbrains.kotlin.light.classes.symbol
 
 import com.github.benmanes.caffeine.cache.Caffeine
 import com.intellij.openapi.application.ApplicationManager
-import com.intellij.openapi.module.Module
 import com.intellij.openapi.project.Project
 import com.intellij.openapi.util.ModificationTracker
 import com.intellij.psi.PsiClass
 import com.intellij.psi.PsiElement
 import com.intellij.psi.search.GlobalSearchScope
 import com.intellij.util.concurrency.annotations.RequiresReadLock
-import org.jetbrains.kotlin.analysis.api.KaImplementationDetail
+import org.jetbrains.kotlin.analysis.api.KaIdeApi
 import org.jetbrains.kotlin.analysis.api.KaNonPublicApi
 import org.jetbrains.kotlin.analysis.api.platform.KaCachedService
 import org.jetbrains.kotlin.analysis.api.platform.analysisMessageBus
@@ -23,6 +22,7 @@ import org.jetbrains.kotlin.analysis.api.platform.modification.*
 import org.jetbrains.kotlin.analysis.api.platform.packages.createPackageProvider
 import org.jetbrains.kotlin.analysis.api.platform.permissions.KaAnalysisPermissionChecker
 import org.jetbrains.kotlin.analysis.api.platform.projectStructure.KaModuleConverter
+import org.jetbrains.kotlin.analysis.api.platform.projectStructure.KotlinModuleDependentsProvider
 import org.jetbrains.kotlin.analysis.api.platform.projectStructure.KotlinProjectStructureProvider
 import org.jetbrains.kotlin.analysis.api.projectStructure.*
 import org.jetbrains.kotlin.analysis.decompiled.light.classes.DecompiledLightClassesFactory
@@ -33,7 +33,6 @@ import org.jetbrains.kotlin.asJava.classes.KtFakeLightClass
 import org.jetbrains.kotlin.asJava.classes.KtLightClass
 import org.jetbrains.kotlin.asJava.classes.KtLightClassForFacade
 import org.jetbrains.kotlin.asJava.classes.lazyPub
-import org.jetbrains.kotlin.asJava.finder.KaLightClassesJvmModuleProvider
 import org.jetbrains.kotlin.light.classes.symbol.classes.SymbolBasedFakeLightClass
 import org.jetbrains.kotlin.light.classes.symbol.classes.SymbolLightClassForFacade
 import org.jetbrains.kotlin.light.classes.symbol.classes.SymbolLightClassForScript
@@ -43,7 +42,9 @@ import org.jetbrains.kotlin.name.ClassId
 import org.jetbrains.kotlin.name.FqName
 import org.jetbrains.kotlin.name.parentOrNull
 import org.jetbrains.kotlin.platform.has
+import org.jetbrains.kotlin.platform.isCommon
 import org.jetbrains.kotlin.platform.jvm.JvmPlatform
+import org.jetbrains.kotlin.platform.jvm.isJvm
 import org.jetbrains.kotlin.psi.KtClassOrObject
 import org.jetbrains.kotlin.psi.KtElement
 import org.jetbrains.kotlin.psi.KtFile
@@ -137,8 +138,10 @@ internal class SymbolKotlinAsJavaSupport(project: Project) : KotlinAsJavaSupport
     // ============ LIGHT FACADES ============
     //region Light Facades
 
-    override fun getLightFacade(file: KtFile, module: Module?): KtLightClassForFacade? = ifValid(file) {
-        val kaModule = file.convertModuleOrDefaultIfSupportEnabled(module) ?: return null
+    override fun getLightFacade(file: KtFile, searchScope: GlobalSearchScope?): KtLightClassForFacade? = ifValid(file) {
+        val kaModule = file.findContextModule(searchScope) {
+            facadeIsApplicable(it, file)
+        } ?: return null
         getLightFacade(file, kaModule)
     }
 
@@ -150,13 +153,8 @@ internal class SymbolKotlinAsJavaSupport(project: Project) : KotlinAsJavaSupport
     }
 
     override fun createInstanceOfLightFacade(facadeFqName: FqName, files: List<KtFile>): KtLightClassForFacade? {
-        val kaModule = files.first().getModuleIfSupportEnabled()
-        if (kaModule != null) {
-            val lightClass = createInstanceOfLightFacade(facadeFqName, kaModule, files)
-            return lightClass
-        }
-
-        return null
+        val kaModule = files.first().findContextModule() ?: return null
+        return createInstanceOfLightFacade(facadeFqName, kaModule, files)
     }
 
     override fun createInstanceOfDecompiledLightFacade(
@@ -188,8 +186,8 @@ internal class SymbolKotlinAsJavaSupport(project: Project) : KotlinAsJavaSupport
     // ============ LIGHT SCRIPTS ============
     //region Light Scripts
 
-    override fun getLightClassForScript(script: KtScript, module: Module?): KtLightClass? = ifValid(script) {
-        val kaModule = script.convertModuleOrDefaultIfSupportEnabled(module) ?: return null
+    override fun getLightClassForScript(script: KtScript, searchScope: GlobalSearchScope?): KtLightClass? = ifValid(script) {
+        val kaModule = script.findContextModule(searchScope) ?: return null
         cacheLightClass(script, kaModule) {
             createLightScript(script, kaModule)
         }
@@ -204,8 +202,8 @@ internal class SymbolKotlinAsJavaSupport(project: Project) : KotlinAsJavaSupport
     // ============ LIGHT CLASSES ============
     //region Light Classes
 
-    override fun getLightClass(classOrObject: KtClassOrObject, module: Module?): KtLightClass? = ifValid(classOrObject) {
-        val kaModule = classOrObject.convertModuleOrDefaultIfSupportEnabled(module) ?: return null
+    override fun getLightClass(classOrObject: KtClassOrObject, searchScope: GlobalSearchScope?): KtLightClass? = ifValid(classOrObject) {
+        val kaModule = classOrObject.findContextModule(searchScope) ?: return null
         getLightClass(classOrObject, kaModule)
     }
 
@@ -226,15 +224,15 @@ internal class SymbolKotlinAsJavaSupport(project: Project) : KotlinAsJavaSupport
 
         if (isMultiplatformSupportAvailable) {
             // Light classes for binary declarations are built over decompiled Java stubs which KMP files don't provide
-            return createInstanceOfLightClass(classOrObject, null)
+            return createInstanceOfLightClass(classOrObject, module)
         }
 
         return null
     }
 
     override fun createInstanceOfLightClass(classOrObject: KtClassOrObject, module: KaModule?): KtLightClass? {
-        val kaModule = module?.takeIf(KaModule::isLightClassSupportAvailable) ?: classOrObject.getModuleIfSupportEnabled() ?: return null
-        return createSymbolLightClassNoCache(classOrObject, kaModule)
+        if (module == null) return null
+        return createSymbolLightClassNoCache(classOrObject, module)
     }
 
     override fun getKotlinInternalClasses(fqName: FqName, scope: GlobalSearchScope): Collection<PsiClass> {
@@ -334,7 +332,7 @@ internal class SymbolKotlinAsJavaSupport(project: Project) : KotlinAsJavaSupport
         return project.createProjectWideLibraryModificationTracker()
     }
 
-    override fun declarationLocation(file: KtFile): DeclarationLocation? = when (file.getModuleIfSupportEnabled()) {
+    override fun declarationLocation(file: KtFile): DeclarationLocation? = when (file.getContainingModule()) {
         is KaSourceModule -> DeclarationLocation.ProjectSources
         is KaLibraryModule -> DeclarationLocation.LibraryClasses
         is KaLibrarySourceModule -> DeclarationLocation.LibrarySources
@@ -351,23 +349,42 @@ internal class SymbolKotlinAsJavaSupport(project: Project) : KotlinAsJavaSupport
             }
         )
 
-    override fun KtFile.findModule(scope: GlobalSearchScope?): KaModule? {
-        val declarationModule = getModuleIfSupportEnabled()
+    override fun KtElement.getContainingModule(): KaModule? {
+        return projectStructureProvider.getModule(
+            element = this,
+            useSiteModule = null,
+        ).takeIf(KaModule::isLightClassSupportAvailable)
+    }
+
+    @OptIn(KaIdeApi::class)
+    override fun KtElement.findContextModule(scope: GlobalSearchScope?, moduleFilter: (KaModule) -> Boolean): KaModule? {
+        val declarationModule = this.getContainingModule()?.takeIf(moduleFilter) ?: return null
+
         if (scope == null) {
             return declarationModule
         }
-        return when (val response = KaLightClassesJvmModuleProvider.getSuitableJvmModule(this, scope)) {
-            is KaLightClassesJvmModuleProvider.Response.MODULE_NOT_FOUND -> null
-            is KaLightClassesJvmModuleProvider.Response.MODULE_FOUND -> {
-                @OptIn(KaImplementationDetail::class)
-                KaModuleConverter.getInstance()?.asKaModule(response.module)
+
+        val moduleConverter = KaModuleConverter.getInstance() ?: return declarationModule
+        return analyzeForLightClasses(this) {
+            if (declarationModule is KaSourceModule && declarationModule.targetPlatform.isCommon()) {
+                val project = this@findContextModule.project
+
+                val dependents = KotlinModuleDependentsProvider.getInstance(project).getRefinementDependents(declarationModule)
+
+                dependents.filter { it.targetPlatform.isJvm() }.firstNotNullOfOrNull { dependentModule ->
+                    val ideaModule = moduleConverter.asOpenApiModule(dependentModule) ?: return@firstNotNullOfOrNull null
+                    dependentModule.takeIf { scope.isSearchInModuleContent(ideaModule) }
+                }
+            } else if (declarationModule.targetPlatform.isJvm()) {
+                declarationModule
+            } else {
+                null
             }
-            else -> declarationModule
         }
     }
 
-
-    private fun KtElement.isFromSourceOrLibraryBinary(): Boolean = getModuleIfSupportEnabled()?.isFromSourceOrLibraryBinary() == true
+    private fun KtElement.isFromSourceOrLibraryBinary(): Boolean =
+        getContainingModule()?.isFromSourceOrLibraryBinary() == true
 
     private fun KaModule.isFromSourceOrLibraryBinary(): Boolean {
         return when (this) {
@@ -376,22 +393,6 @@ internal class SymbolKotlinAsJavaSupport(project: Project) : KotlinAsJavaSupport
             is KaDanglingFileModule -> contextModule.isFromSourceOrLibraryBinary()
             else -> false
         }
-    }
-
-    private fun PsiElement.getModuleIfSupportEnabled(): KaModule? {
-        return projectStructureProvider.getModule(
-            element = this,
-            useSiteModule = null,
-        ).takeIf(KaModule::isLightClassSupportAvailable)
-    }
-
-    private fun PsiElement.convertModuleOrDefaultIfSupportEnabled(module: Module?): KaModule? {
-        val convertedModule = module?.let { ideaModule ->
-            @OptIn(KaImplementationDetail::class)
-            KaModuleConverter.getInstance()?.asKaModule(ideaModule)
-        }?.takeIf(KaModule::isLightClassSupportAvailable)
-
-        return convertedModule ?: getModuleIfSupportEnabled()
     }
 
     private fun FqName.toClassIdSequence(): Sequence<ClassId> {

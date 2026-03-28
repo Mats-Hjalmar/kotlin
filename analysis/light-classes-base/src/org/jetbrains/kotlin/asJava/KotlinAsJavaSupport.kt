@@ -5,7 +5,6 @@
 
 package org.jetbrains.kotlin.asJava
 
-import com.intellij.openapi.module.Module
 import com.intellij.openapi.project.Project
 import com.intellij.psi.PsiClass
 import com.intellij.psi.search.GlobalSearchScope
@@ -21,28 +20,28 @@ abstract class KotlinAsJavaSupport {
     /**
      * Creates a [KtLightClass] for the given [classOrObject].
      *
-     * [module] is used to specify the context module with which [KtLightClass] should be created.
+     * [GlobalSearchScope] represents the scope which should be used to find a suitable context module for the produced [KtLightClass].
      * If `null`, the declaration-site module is used.
      */
-    abstract fun getLightClass(classOrObject: KtClassOrObject, module: Module? = null): KtLightClass?
+    abstract fun getLightClass(classOrObject: KtClassOrObject, searchScope: GlobalSearchScope? = null): KtLightClass?
 
     /**
      * Creates a [KtLightClass] for the given [script].
      *
-     * [module] is used to specify the context module with which [KtLightClass] should be created.
+     * [GlobalSearchScope] represents the scope which should be used to find a suitable context module for the produced [KtLightClass].
      * If `null`, the declaration-site module is used.
      */
-    abstract fun getLightClassForScript(script: KtScript, module: Module? = null): KtLightClass?
+    abstract fun getLightClassForScript(script: KtScript, searchScope: GlobalSearchScope? = null): KtLightClass?
 
     abstract fun getFakeLightClass(classOrObject: KtClassOrObject): KtFakeLightClass
 
     /**
      * Creates a [KtLightClass] for the given [file].
      *
-     * [module] is used to specify the context module with which [KtLightClassForFacade] should be created.
-     * If `null`, the declaration-site module is used.
+     * [GlobalSearchScope] represents the scope which should be used to find a suitable context module
+     * for the produced [KtLightClassForFacade]. If `null`, the declaration-site module is used.
      */
-    abstract fun getLightFacade(file: KtFile, module: Module? = null): KtLightClassForFacade?
+    abstract fun getLightFacade(file: KtFile, searchScope: GlobalSearchScope? = null): KtLightClassForFacade?
 
     abstract fun createFacadeForSyntheticFile(file: KtFile): KtLightClassForFacade
 

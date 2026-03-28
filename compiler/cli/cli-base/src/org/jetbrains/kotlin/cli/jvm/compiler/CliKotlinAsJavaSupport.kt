@@ -22,6 +22,7 @@ import org.jetbrains.kotlin.descriptors.PackageViewDescriptor
 import org.jetbrains.kotlin.load.java.components.FilesByFacadeFqNameIndexer
 import org.jetbrains.kotlin.name.FqName
 import org.jetbrains.kotlin.psi.KtClassOrObject
+import org.jetbrains.kotlin.psi.KtElement
 import org.jetbrains.kotlin.psi.KtFile
 import org.jetbrains.kotlin.psi.KtScript
 import org.jetbrains.kotlin.resolve.BindingContext
@@ -38,7 +39,7 @@ class CliKotlinAsJavaSupport(project: Project, private val traceHolder: CliTrace
         ?.filter { PsiSearchScopeUtil.isInScope(searchScope, it) }
         .orEmpty()
 
-    override fun KtFile.findModule(scope: GlobalSearchScope?): KtFile = this
+    override fun KtElement.getContainingModule(): KtFile? = this as? KtFile
 
     override fun createInstanceOfDecompiledLightFacade(facadeFqName: FqName, module: KtFile, files: List<KtFile>): KtLightClassForFacade? {
         error("Should not be called")
