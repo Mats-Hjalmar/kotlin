@@ -112,8 +112,6 @@ private fun KaModule.isLightClassSupportAvailable(): Boolean {
 internal class SymbolKotlinAsJavaSupport(project: Project) : KotlinAsJavaSupportBase<KaModule>(project) {
 
     init {
-        // It's generally best practice to register listeners in plugin XMLs. However, we don't know whether the platform intends to
-        // implement a caching package provider factory or not, and thus can't register these listeners in the XML.
         project.analysisMessageBus.connect(project).subscribe(
             KotlinModificationEvent.TOPIC,
             KotlinModificationEventListener { event ->

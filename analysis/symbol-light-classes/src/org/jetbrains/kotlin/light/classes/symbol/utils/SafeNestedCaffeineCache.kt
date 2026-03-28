@@ -19,7 +19,7 @@ import org.jetbrains.kotlin.analysis.api.platform.caches.getOrPut
  * @property outerCache the constructed outer cache.
  * @property innerCacheFactory factory for creating nested caches. Is a fallback factory for [getOrPut] on the [outerCache].
  */
-class SafeNestedCaffeineCache<A : Any, B : Any, C : Any>(
+internal class SafeNestedCaffeineCache<A : Any, B : Any, C : Any>(
     private val outerCache: Cache<A, Cache<B, C>>,
     private val innerCacheFactory: () -> Cache<B, C>
 ) {
