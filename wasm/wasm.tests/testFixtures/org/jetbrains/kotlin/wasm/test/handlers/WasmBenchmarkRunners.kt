@@ -11,11 +11,3 @@ import java.io.File
 class WasmJsBenchmarkRunner(
     testServices: TestServices
 ) : WasmBoxRunner(testServices, true, "runBenchmark")
-
-class WasmWasiBenchmarkRunner(
-    testServices: TestServices
-) : WasiBoxRunner(testServices, "runBenchmark") {
-    override fun saveOutput(output: String, dir: File) {
-        File(dir, "result.txt").writeText(output)
-    }
-}

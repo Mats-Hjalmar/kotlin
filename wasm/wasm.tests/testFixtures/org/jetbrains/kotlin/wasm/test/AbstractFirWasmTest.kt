@@ -42,12 +42,10 @@ import org.jetbrains.kotlin.test.services.configuration.JsEnvironmentConfigurato
 import org.jetbrains.kotlin.wasm.test.converters.FirWasmKlibSerializerFacade
 import org.jetbrains.kotlin.wasm.test.converters.WasmBackendFacade
 import org.jetbrains.kotlin.wasm.test.handlers.WasiBoxRunner
-import org.jetbrains.kotlin.wasm.test.handlers.WasiStackSwitchingRunner
 import org.jetbrains.kotlin.wasm.test.handlers.WasmBoxRunner
 import org.jetbrains.kotlin.wasm.test.handlers.WasmDebugRunner
 import org.jetbrains.kotlin.wasm.test.handlers.WasmJsBenchmarkRunner
 import org.jetbrains.kotlin.wasm.test.handlers.WasmStackSwitchingRunner
-import org.jetbrains.kotlin.wasm.test.handlers.WasmWasiBenchmarkRunner
 import org.jetbrains.kotlin.wasm.test.providers.WasmJsSteppingTestAdditionalSourceProvider
 
 fun TestConfigurationBuilder.configureCodegenFirHandlerSteps() {
@@ -324,21 +322,6 @@ open class AbstractFirWasmWasiCodegenBoxTest(
     }
 }
 
-open class AbstractFirWasmWasiStackSwitchingCodegenBoxTest(
-    testGroupOutputDirPrefix: String = "codegen/wasi/stackSwitching"
-) : AbstractFirWasmWasiCodegenBoxTest(testGroupOutputDirPrefix) {
-
-    override val wasmBoxTestRunner: Constructor<AnalysisHandler<BinaryArtifacts.Wasm>>
-        get() = ::WasiStackSwitchingRunner
-
-    override fun configure(builder: TestConfigurationBuilder) {
-        super.configure(builder)
-        builder.defaultDirectives {
-            +WasmEnvironmentConfigurationDirectives.WASM_COROUTINES_STACK_SWITCHING
-        }
-    }
-}
-
 open class AbstractFirWasmWasiCodegenBoxWithInlinedFunInKlibTest : AbstractFirWasmWasiCodegenBoxTest(
     testGroupOutputDirPrefix = "codegen/wasiBoxInlKlib/"
 ) {
@@ -387,27 +370,6 @@ open class AbstractFirWasmJsBenchmarkTest(
         builder.defaultDirectives {
             +WasmEnvironmentConfigurationDirectives.GENERATE_DWARF
             +WasmEnvironmentConfigurationDirectives.USE_NEW_EXCEPTION_HANDLING_PROPOSAL
-        }
-    }
-}
-
-open class AbstractFirWasmWasiBenchmarkTest(
-    testGroupOutputDirPrefix: String = "benchmark/wasi/"
-) : AbstractFirWasmWasiTest(
-    pathToTestDir = "compiler/testData/codegen/",
-    testGroupOutputDirPrefix = testGroupOutputDirPrefix
-) {
-    override val wasmBoxTestRunner: Constructor<AnalysisHandler<BinaryArtifacts.Wasm>>
-        get() = ::WasmWasiBenchmarkRunner
-
-    override val additionalSourceProvider: Constructor<AdditionalSourceProvider>?
-        get() = ::WasmWasiBenchmarkHelperSourceProvider
-
-    override fun configure(builder: TestConfigurationBuilder) {
-        super.configure(builder)
-        builder.configureCodegenFirHandlerSteps()
-        builder.defaultDirectives {
-            +WasmEnvironmentConfigurationDirectives.GENERATE_DWARF
         }
     }
 }

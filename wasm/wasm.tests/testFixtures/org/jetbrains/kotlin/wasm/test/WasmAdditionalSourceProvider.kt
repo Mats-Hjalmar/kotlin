@@ -104,5 +104,3 @@ abstract class WasmBenchmarkHelperSourceProvider(testServices: TestServices, val
 }
 
 class WasmJsBenchmarkHelperSourceProvider(testServices: TestServices) : WasmBenchmarkHelperSourceProvider(testServices, "js")
-
-class WasmWasiBenchmarkHelperSourceProvider(testServices: TestServices) : WasmBenchmarkHelperSourceProvider(testServices, "wasi")
