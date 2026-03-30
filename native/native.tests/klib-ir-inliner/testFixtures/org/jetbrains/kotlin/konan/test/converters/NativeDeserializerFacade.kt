@@ -200,6 +200,7 @@ object CInteropModuleDeserializerFactoryMock : CInteropModuleDeserializerFactory
         moduleDescriptor: ModuleDescriptor,
         klib: KotlinLibrary,
         moduleDependencies: Collection<IrModuleDeserializer>,
+        linker: KonanIrLinker,
     ): IrModuleDeserializer {
         TODO("TODO (KT-85312): Implement IR deserialization for C-interop libraries in tests")
     }

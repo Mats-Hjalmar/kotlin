@@ -90,6 +90,7 @@ class KonanIrLinker(
                 moduleDescriptor,
                 klib,
                 listOfNotNull(forwardDeclarationDeserializer),
+                this,
             )
         }
         else -> {

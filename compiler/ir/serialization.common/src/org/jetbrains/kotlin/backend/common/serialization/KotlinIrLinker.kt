@@ -70,11 +70,11 @@ abstract class KotlinIrLinker(
 
     open val moduleDependencyTracker: IrModuleDependencyTracker get() = IrModuleDependencyTracker.DISABLED
 
-    fun deserializeOrReturnUnboundIrSymbolIfPartialLinkageEnabled(
+    fun tryDeserializeSymbol(
         idSignature: IdSignature,
         symbolKind: BinarySymbolData.SymbolKind,
         moduleDeserializer: IrModuleDeserializer
-    ): IrSymbol {
+    ): Pair<IrSymbol?, IrModuleDeserializer?> {
         val topLevelSignature: IdSignature = idSignature.topLevelSignature()
 
         // Note: The top-level symbol might be gone in newer version of dependency KLIB. Then the KLIB that was compiled against
@@ -91,12 +91,19 @@ abstract class KotlinIrLinker(
         // Note: It might happen that the top-level symbol still exists in KLIB, but nested symbol has been removed.
         // Then the `actualModuleDeserializer` will be non-null, but `actualModuleDeserializer.tryDeserializeIrSymbol()` call
         // might return null (like KonanInteropModuleDeserializer does) or non-null unbound symbol (like JsModuleDeserializer does).
-        val symbol: IrSymbol? = actualModuleDeserializer?.tryDeserializeIrSymbol(idSignature, symbolKind)
+        return actualModuleDeserializer?.tryDeserializeIrSymbol(idSignature, symbolKind) to actualModuleDeserializer
+    }
 
+    fun deserializeOrReturnUnboundIrSymbolIfPartialLinkageEnabled(
+        idSignature: IdSignature,
+        symbolKind: BinarySymbolData.SymbolKind,
+        moduleDeserializer: IrModuleDeserializer
+    ): IrSymbol {
+        val (symbol, actualModuleDeserializer) = tryDeserializeSymbol(idSignature, symbolKind, moduleDeserializer)
         if (symbol != null) {
             moduleDependencyTracker.trackDependency(
                 fromModule = moduleDeserializer.moduleFragment,
-                toModule = actualModuleDeserializer.moduleFragment
+                toModule = actualModuleDeserializer!!.moduleFragment
             )
 
             return symbol
@@ -214,6 +221,10 @@ abstract class KotlinIrLinker(
     }
 
     override fun postProcess(inOrAfterLinkageStep: Boolean) {
+        for (moduleDeserializer in deserializersForModules.values) {
+            moduleDeserializer.postProcess()
+        }
+
         if (inOrAfterLinkageStep) {
             // We have to exclude classifiers with unbound symbols in supertypes and in type parameter upper bounds from F.O. generation
             // to avoid failing with `Symbol for <signature> is unbound` error or generating fake overrides with incorrect signatures.

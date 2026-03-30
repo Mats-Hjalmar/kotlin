@@ -39,6 +39,8 @@ dependencies {
     implementation(project(":native:binary-options"))
     implementation(project(":compiler:cli:cli-native-klib"))
     implementation(project(":native:native.config"))
+    implementation(project(":kotlin-metadata"))
+    implementation(project(":kotlinx-metadata-klib"))
 }
 
 tasks.withType<KotlinJvmCompile>().configureEach {

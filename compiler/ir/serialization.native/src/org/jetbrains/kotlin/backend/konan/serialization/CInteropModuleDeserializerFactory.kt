@@ -14,5 +14,6 @@ interface CInteropModuleDeserializerFactory {
         moduleDescriptor: ModuleDescriptor,
         klib: KotlinLibrary,
         moduleDependencies: Collection<IrModuleDeserializer>,
+        linker: KonanIrLinker,
     ): IrModuleDeserializer
 }

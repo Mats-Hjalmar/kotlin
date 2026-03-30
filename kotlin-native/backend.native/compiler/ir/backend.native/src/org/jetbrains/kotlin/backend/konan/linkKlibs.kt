@@ -9,7 +9,6 @@ import org.jetbrains.kotlin.backend.common.serialization.DescriptorByIdSignature
 import org.jetbrains.kotlin.backend.common.serialization.IrModuleDeserializer
 import org.jetbrains.kotlin.backend.konan.driver.NativeBackendPhaseContext
 import org.jetbrains.kotlin.backend.konan.ir.BackendNativeSymbols
-import org.jetbrains.kotlin.backend.konan.ir.interop.IrProviderForCEnumAndCStructStubs
 import org.jetbrains.kotlin.backend.konan.ir.konanLibrary
 import org.jetbrains.kotlin.backend.konan.serialization.*
 import org.jetbrains.kotlin.builtins.konan.KonanBuiltIns
@@ -25,7 +24,6 @@ import org.jetbrains.kotlin.ir.ObsoleteDescriptorBasedAPI
 import org.jetbrains.kotlin.ir.declarations.DescriptorMetadataSource
 import org.jetbrains.kotlin.ir.declarations.IrModuleFragment
 import org.jetbrains.kotlin.ir.objcinterop.IrObjCOverridabilityCondition
-import org.jetbrains.kotlin.ir.util.DeclarationStubGenerator
 import org.jetbrains.kotlin.ir.util.ReferenceSymbolTable
 import org.jetbrains.kotlin.ir.util.SymbolTable
 import org.jetbrains.kotlin.konan.config.fakeOverrideValidator
@@ -125,11 +123,10 @@ internal fun LinkKlibsContext.linkKlibs(
     val irDeserializer = run {
         val exportedDependencies = (moduleDescriptor.getExportedDependencies(config) + libraryToCacheModule?.let { listOf(it) }.orEmpty()).distinct()
         val irProviderForCEnumsAndCStructs =
-                IrProviderForCEnumAndCStructStubs(generatorContext, symbols)
+                IrProviderForCEnumAndCStructStubsK2(generatorContext, symbols)
         val cInteropModuleDeserializerFactory = KonanCInteropModuleDeserializerFactory(
                 cachedLibraries = config.cachedLibraries,
                 cenumsProvider = irProviderForCEnumsAndCStructs,
-                stubGenerator = stubGenerator,
         )
 
         // TODO Don't use file names in friend modules detection. Should be done in scope of KT-61096
@@ -200,12 +197,12 @@ internal fun LinkKlibsContext.linkKlibs(
 
             // We need to run `buildAllEnumsAndStructsFrom` before `generateModuleFragment` because it adds references to symbolTable
             // that should be bound.
-            if (libraryToCacheModule?.isFromCInteropLibrary() == true)
+            /*if (libraryToCacheModule?.isFromCInteropLibrary() == true)
                 irProviderForCEnumsAndCStructs.referenceAllEnumsAndStructsFrom(libraryToCacheModule)
 
             translator.addPostprocessingStep {
                 irProviderForCEnumsAndCStructs.generateBodies()
-            }
+            }*/
         }
     }
     val mainModule = translator.generateModuleFragment(generatorContext, environment.getSourceFiles(), listOf(irDeserializer))
@@ -259,19 +256,18 @@ internal fun LinkKlibsContext.linkKlibs(
 
 internal class KonanCInteropModuleDeserializerFactory(
         private val cachedLibraries: CachedLibraries,
-        private val cenumsProvider: IrProviderForCEnumAndCStructStubs,
-        private val stubGenerator: DeclarationStubGenerator,
+        private val cenumsProvider: IrProviderForCEnumAndCStructStubsK2,
 ) : CInteropModuleDeserializerFactory {
     override fun createIrModuleDeserializer(
             moduleDescriptor: ModuleDescriptor,
             klib: KotlinLibrary,
             moduleDependencies: Collection<IrModuleDeserializer>,
-    ): IrModuleDeserializer = KonanInteropModuleDeserializer(
+            linker: KonanIrLinker,
+    ): IrModuleDeserializer = KonanInteropModuleDeserializerK2(
             moduleDescriptor,
             klib,
             moduleDependencies,
-            cachedLibraries.isLibraryCached(klib),
+            linker,
             cenumsProvider,
-            stubGenerator,
     )
 }
