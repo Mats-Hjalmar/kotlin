@@ -13,7 +13,6 @@ import com.intellij.psi.FileResolveScopeProvider
 import com.intellij.psi.PsiElement
 import com.intellij.psi.PsiElementVisitor
 import com.intellij.psi.PsiFileFactory
-import com.intellij.psi.impl.ResolveScopeManager
 import com.intellij.psi.impl.compiled.ClsFileImpl
 import com.intellij.psi.impl.java.stubs.ClsStubPsiFactory
 import com.intellij.psi.impl.java.stubs.PsiJavaFileStub
@@ -24,9 +23,9 @@ import com.intellij.psi.impl.source.tree.TreeElement
 import com.intellij.psi.search.GlobalSearchScope
 import com.intellij.psi.util.PsiUtil
 import com.intellij.util.AstLoadingFilter
+import org.jetbrains.kotlin.asJava.KotlinAsJavaSupport
 import org.jetbrains.kotlin.asJava.classes.KtLightClass
 import org.jetbrains.kotlin.asJava.classes.KtLightClassForFacade
-import org.jetbrains.kotlin.asJava.finder.KaLightClassFileResolveScopeEnlarger
 import org.jetbrains.kotlin.name.FqName
 import org.jetbrains.kotlin.psi.KtFile
 import java.lang.ref.Reference
@@ -121,15 +120,9 @@ open class FakeFileForLightClass(
 
     /**
      * Defines the resolution scope for declarations in this file.
-     * The base scope here is the default scope Java would use for contained declarations;
-     * this scope is basically a resolution scope of the containing module.
-     *
-     * The resolve scope can be enlarged by [KaLightClassFileResolveScopeEnlarger].
      */
     override fun getFileResolveScope(): GlobalSearchScope {
-        return KaLightClassFileResolveScopeEnlarger.getFileResolveScope(this) {
-            ResolveScopeManager.getInstance(project).getDefaultResolveScope(virtualFile)
-        }
+        return KotlinAsJavaSupport.getInstance(this.project).getResolutionScope(this)
     }
 
     override fun ignoreReferencedElementAccessibility(): Boolean = false
