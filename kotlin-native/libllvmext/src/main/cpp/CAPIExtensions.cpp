@@ -6,10 +6,11 @@
 #include <llvm/IR/Module.h>
 #include <llvm/Passes/PassBuilder.h>
 #include <llvm/Passes/StandardInstrumentations.h>
+#include <llvm/Support/CommandLine.h>
+#include <llvm/Support/Error.h>
 #include <llvm/Transforms/Utils/Cloning.h>
 
 #include "PassesProfileHandler.h"
-#include "PrintBitcode.h"
 
 using namespace llvm;
 
@@ -43,6 +44,67 @@ int LLVMInlineCall(LLVMValueRef call) {
   return InlineFunction(*unwrap<CallBase>(call), IFI).isSuccess();
 }
 
+namespace {
+
+class KotlinRunPassesCommandLineHolder {
+public:
+    KotlinRunPassesCommandLineHolder() {
+        auto& Opts = cl::getRegisteredOptions();
+        PrintAfter = Opts["print-after"];
+        IrDumpDirectory = Opts["ir-dump-directory"];
+    }
+
+    Error Parse(
+        const char *SaveIRAfterPasses,
+        const char *SaveIRDirectory
+    ) {
+        // TODO: Use mutex to make sure that we don't run in parallel different command line configurations.
+        unsigned OptPos = 0;
+        if (SaveIRAfterPasses != nullptr) {
+            if (auto Err = SetOption(OptPos++, PrintAfter, SaveIRAfterPasses)) {
+                return Err;
+            }
+        }
+        if (SaveIRDirectory != nullptr) {
+            if (auto Err = SetOption(OptPos++, IrDumpDirectory, SaveIRDirectory)) {
+                return Err;
+            }
+        }
+        return Error::success();
+    }
+
+    ~KotlinRunPassesCommandLineHolder() {
+        // TODO: only reset the options we've set.
+        cl::ResetAllOptionOccurrences();
+    }
+
+private:
+    Error SetOption(unsigned OptPos, cl::Option* Opt, StringRef Val) {
+        if (Opt->getMiscFlags() & cl::MiscFlags::CommaSeparated) {
+            StringRef::size_type Pos = Val.find(',');
+            while (Pos != StringRef::npos) {
+                auto SingleVal = Val.substr(0, Pos);
+                if (Opt->addOccurrence(OptPos, Opt->ArgStr, SingleVal)) {
+                    return createStringError(Twine("Failed to parse value of ") + Opt->ArgStr + " :" + SingleVal);
+                }
+                // Erase the portion before the comma, AND the comma.
+                Val = Val.substr(Pos + 1);
+                // Check for another comma.
+                Pos = Val.find(',');
+            }
+        }
+        if (Opt->addOccurrence(OptPos, Opt->ArgStr, Val)) {
+            return createStringError(Twine("Failed to parse value of ") + Opt->ArgStr + " :" + Val);
+        }
+        return Error::success();
+    }
+
+    cl::Option* PrintAfter;
+    cl::Option* IrDumpDirectory;
+};
+
+}
+
 extern "C" LLVMErrorRef LLVMKotlinRunPasses(
         LLVMModuleRef M,
         const char *Passes,
@@ -55,6 +117,11 @@ extern "C" LLVMErrorRef LLVMKotlinRunPasses(
     // Implementation is taken from https://github.com/Kotlin/llvm-project/blob/0fa53d5183ec3c0654631d719dd6dfa7a270ca98/llvm/lib/Passes/PassBuilderBindings.cpp#L47
     TargetMachine *Machine = unwrap(TM);
     Module *Mod = unwrap(M);
+
+    KotlinRunPassesCommandLineHolder CommandLineHolder;
+    if (auto Err = CommandLineHolder.Parse(SaveIRAfterPasses, SaveIRDirectory)) {
+        return wrap(std::move(Err));
+    }
 
     PipelineTuningOptions PTO;
     PTO.InlinerThreshold = InlinerThreshold;
@@ -74,12 +141,6 @@ extern "C" LLVMErrorRef LLVMKotlinRunPasses(
 
     StandardInstrumentations SI(Mod->getContext(), false, false);
     SI.registerCallbacks(PIC, &MAM);
-
-    kotlin::PrintBitcodeInstrumentation PBI;
-    if (SaveIRAfterPasses != nullptr && SaveIRDirectory != nullptr) {
-        PBI.setup(SaveIRAfterPasses, SaveIRDirectory);
-    }
-    PBI.registerCallbacks(PIC);
 
     PassesProfileHandler PPH(Profile != nullptr);
     // Putting last to make this the last callback for before* events;
