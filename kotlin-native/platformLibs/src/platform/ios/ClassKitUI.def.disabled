@@ -4,4 +4,4 @@ package = platform.ClassKitUI
 modules = ClassKitUI
 compilerOpts = -framework ClassKitUI
 linkerOpts = -framework ClassKitUI
-#Disabled: Not officially available for ios
+#Disabled: Swift-only framework
