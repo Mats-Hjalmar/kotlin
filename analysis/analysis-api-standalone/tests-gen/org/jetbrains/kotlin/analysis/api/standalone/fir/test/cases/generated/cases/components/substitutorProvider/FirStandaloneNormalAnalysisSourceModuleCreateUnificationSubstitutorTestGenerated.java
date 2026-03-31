@@ -15,6 +15,7 @@ import org.jetbrains.kotlin.analysis.test.framework.test.configurators.TestModul
 import org.jetbrains.kotlin.analysis.test.framework.test.configurators.FrontendKind;
 import org.jetbrains.kotlin.analysis.test.framework.test.configurators.AnalysisSessionMode;
 import org.jetbrains.kotlin.analysis.test.framework.test.configurators.AnalysisApiMode;
+import org.jetbrains.kotlin.analysis.test.framework.services.TargetPlatformEnum;
 import org.jetbrains.kotlin.analysis.api.impl.base.test.cases.components.substitutorProvider.AbstractCreateUnificationSubstitutorTest;
 import org.jetbrains.kotlin.test.TestMetadata;
 import org.junit.jupiter.api.Test;
@@ -35,7 +36,8 @@ public class FirStandaloneNormalAnalysisSourceModuleCreateUnificationSubstitutor
         FrontendKind.Fir,
         TestModuleKind.Source,
         AnalysisSessionMode.Normal,
-        AnalysisApiMode.Standalone
+        AnalysisApiMode.Standalone,
+        TargetPlatformEnum.JVM
       )
     );
   }
@@ -68,6 +70,12 @@ public class FirStandaloneNormalAnalysisSourceModuleCreateUnificationSubstitutor
   }
 
   @Test
+  @TestMetadata("dependentBoundedTypeParametersDifferentContext.kt")
+  public void testDependentBoundedTypeParametersDifferentContext() {
+    run("dependentBoundedTypeParametersDifferentContext.kt");
+  }
+
+  @Test
   @TestMetadata("empty.kt")
   public void testEmpty() {
     run("empty.kt");
@@ -83,6 +91,18 @@ public class FirStandaloneNormalAnalysisSourceModuleCreateUnificationSubstitutor
   @TestMetadata("genericsWithDifferentArguments.kt")
   public void testGenericsWithDifferentArguments() {
     run("genericsWithDifferentArguments.kt");
+  }
+
+  @Test
+  @TestMetadata("incompatibleDependentBoundedTypeParameters.kt")
+  public void testIncompatibleDependentBoundedTypeParameters() {
+    run("incompatibleDependentBoundedTypeParameters.kt");
+  }
+
+  @Test
+  @TestMetadata("incompatibleDependentBoundedTypeParameters2.kt")
+  public void testIncompatibleDependentBoundedTypeParameters2() {
+    run("incompatibleDependentBoundedTypeParameters2.kt");
   }
 
   @Test
@@ -113,6 +133,12 @@ public class FirStandaloneNormalAnalysisSourceModuleCreateUnificationSubstitutor
   @TestMetadata("sameType.kt")
   public void testSameType() {
     run("sameType.kt");
+  }
+
+  @Test
+  @TestMetadata("simpleBoundedParameter.kt")
+  public void testSimpleBoundedParameter() {
+    run("simpleBoundedParameter.kt");
   }
 
   @Test

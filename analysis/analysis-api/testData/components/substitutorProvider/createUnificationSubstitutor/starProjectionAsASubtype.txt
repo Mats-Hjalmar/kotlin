@@ -1,5 +1,5 @@
-STRICT:
+UNIVERSAL:
 Substitutor: null
 
-NON-STRICT:
+EXISTENTIAL:
 Substitutor: null

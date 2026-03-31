@@ -9,6 +9,7 @@ import com.intellij.psi.util.PsiTreeUtil
 import org.jetbrains.kotlin.analysis.api.KaSession
 import org.jetbrains.kotlin.analysis.api.components.KaScopeContext
 import org.jetbrains.kotlin.analysis.api.components.KaScopeKind
+import org.jetbrains.kotlin.analysis.api.components.KaUnificationSubstitutorPolicy
 import org.jetbrains.kotlin.analysis.api.fir.references.ClassicKDocReferenceResolver.getTypeQualifiedExtensions
 import org.jetbrains.kotlin.analysis.api.scopes.KaScope
 import org.jetbrains.kotlin.analysis.api.symbols.*
@@ -371,7 +372,11 @@ internal object ClassicKDocReferenceResolver {
                 extensionSymbolsLayer.filter { callable ->
                     if (!callable.isExtension) return@filter false
                     val expectedReceiverType = callable.receiverType ?: return@filter false
-                    createUnificationSubstitutor(actualReceiverType, expectedReceiverType, isStrict = false) != null
+                    createUnificationSubstitutor(
+                        actualReceiverType,
+                        expectedReceiverType,
+                        KaUnificationSubstitutorPolicy.EXISTENTIAL
+                    ) != null
                 }.map { it.toResolveResult(receiverClassReference = receiverClassSymbol) }
             }.firstOrNull {
                 it.isNotEmpty()

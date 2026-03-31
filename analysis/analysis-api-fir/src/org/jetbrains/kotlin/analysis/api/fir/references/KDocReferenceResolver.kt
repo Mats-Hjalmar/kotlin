@@ -8,10 +8,7 @@ package org.jetbrains.kotlin.analysis.api.fir.references
 import com.intellij.openapi.extensions.ExtensionPointName
 import com.intellij.psi.util.PsiTreeUtil
 import org.jetbrains.kotlin.analysis.api.KaSession
-import org.jetbrains.kotlin.analysis.api.components.KaScopeKind
-import org.jetbrains.kotlin.analysis.api.components.defaultType
-import org.jetbrains.kotlin.analysis.api.components.deprecationStatus
-import org.jetbrains.kotlin.analysis.api.components.isSubtypeOf
+import org.jetbrains.kotlin.analysis.api.components.*
 import org.jetbrains.kotlin.analysis.api.fir.references.KDocReferenceResolver.getContextElementOrSelf
 import org.jetbrains.kotlin.analysis.api.fir.references.KDocReferenceResolver.getLongestExistingPackageScope
 import org.jetbrains.kotlin.analysis.api.fir.references.KDocReferenceResolver.getNestedScopePossiblyContainingShortName
@@ -710,7 +707,11 @@ internal object KDocReferenceResolver {
                 extensions.filter { callable ->
                     if (!callable.isExtension) return@filter false
                     val expectedReceiverType = callable.receiverType ?: return@filter false
-                    createUnificationSubstitutor(actualReceiverType, expectedReceiverType, isStrict = false) != null
+                    createUnificationSubstitutor(
+                        actualReceiverType,
+                        expectedReceiverType,
+                        KaUnificationSubstitutorPolicy.EXISTENTIAL
+                    ) != null
                 }.toResolveResults(receiverClassReference = receiverClassSymbol).ifEmpty { null }
             }
         }.flatten()

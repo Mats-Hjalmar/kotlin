@@ -7,6 +7,7 @@ package org.jetbrains.kotlin.analysis.api.fir.components
 
 import org.jetbrains.kotlin.analysis.api.KaIdeApi
 import org.jetbrains.kotlin.analysis.api.components.KaSubstitutorProvider
+import org.jetbrains.kotlin.analysis.api.components.KaUnificationSubstitutorPolicy
 import org.jetbrains.kotlin.analysis.api.fir.KaFirSession
 import org.jetbrains.kotlin.analysis.api.fir.symbols.KaFirTypeParameterSymbol
 import org.jetbrains.kotlin.analysis.api.fir.symbols.KaFirTypeParameterSymbolBase
@@ -39,6 +40,7 @@ import org.jetbrains.kotlin.fir.types.ConeClassLikeType
 import org.jetbrains.kotlin.fir.types.asCone
 import org.jetbrains.kotlin.resolve.calls.inference.components.ConstraintSystemCompletionMode
 import org.jetbrains.kotlin.resolve.calls.inference.components.TypeVariableDirectionCalculator
+import org.jetbrains.kotlin.resolve.calls.inference.model.InferredEmptyIntersectionWarning
 import org.jetbrains.kotlin.types.AbstractTypeChecker
 
 internal class KaFirSubstitutorProvider(
@@ -112,16 +114,16 @@ internal class KaFirSubstitutorProvider(
 
     @KaIdeApi
     override fun createUnificationSubstitutor(
-        baseType: KaType,
+        candidateType: KaType,
         targetType: KaType,
-        isStrict: Boolean,
+        constructionPolicy: KaUnificationSubstitutorPolicy,
     ): KaSubstitutor? = withValidityAssertion {
-        createUnificationSubstitutor(listOf(baseType to targetType), isStrict)
+        createUnificationSubstitutor(listOf(candidateType to targetType), constructionPolicy)
     }
 
     override fun createUnificationSubstitutor(
-        baseTypesToTargetTypes: List<Pair<KaType, KaType>>,
-        isStrict: Boolean
+        candidateTypesToTargetTypes: List<Pair<KaType, KaType>>,
+        constructionPolicy: KaUnificationSubstitutorPolicy
     ): KaSubstitutor? = withValidityAssertion {
         with(analysisSession) {
             /**
@@ -129,25 +131,25 @@ internal class KaFirSubstitutorProvider(
              *
              * MyClass<A, Pair<A, B>, List<Int>>.unwrapTypeArguments() -> {A, B}
              */
-            fun KaType.collectTypeParametersFromTheSignature(): Set<KaTypeParameterSymbol> {
+            fun KaType.collectTypeArgumentsFromTheSignature(): Set<KaTypeParameterSymbol> {
                 return when (this) {
                     is KaTypeParameterType -> setOf(symbol)
                     is KaClassType -> this.typeArguments.flatMapTo(mutableSetOf()) { typeProjection ->
-                        typeProjection.type?.collectTypeParametersFromTheSignature() ?: emptySet()
+                        typeProjection.type?.collectTypeArgumentsFromTheSignature() ?: emptySet()
                     }
                     else -> emptySet()
                 }
             }
 
             /**
-             * Retrieves all type parameters [this] depends on. This includes direct type parameters as well as their transitive bounds.
+             * Retrieves all type arguments [this] depends on. This includes direct type arguments as well as their transitive bounds.
              */
-            fun KaType.getAllTypeParameterDependencies(): Set<KaTypeParameterSymbol> {
-                val processingList = collectTypeParametersFromTheSignature().toMutableList()
+            fun KaType.getAllTypeArgumentDependencies(): Set<KaTypeParameterSymbol> {
+                val processingList = collectTypeArgumentsFromTheSignature().toMutableList()
                 val result = processingList.toMutableSet()
                 while (processingList.isNotEmpty()) {
                     val typeArgument = processingList.pop()
-                    val upperBounds = typeArgument.upperBounds.flatMap { it.collectTypeParametersFromTheSignature() }.ifEmpty { continue }
+                    val upperBounds = typeArgument.upperBounds.flatMap { it.collectTypeArgumentsFromTheSignature() }.ifEmpty { continue }
                     upperBounds.forEach { upperBound ->
                         if (result.add(upperBound)) {
                             processingList.add(upperBound)
@@ -157,29 +159,26 @@ internal class KaFirSubstitutorProvider(
                 return result
             }
 
-            if (baseTypesToTargetTypes.isEmpty()) {
+            if (candidateTypesToTargetTypes.isEmpty()) {
                 return KaSubstitutor.Empty(analysisSession.token)
             }
 
-            val baseTypeParameters = mutableSetOf<KaTypeParameterSymbol>()
+            val candidateTypeParameters = mutableSetOf<KaTypeParameterSymbol>()
             val targetTypeParameters = mutableSetOf<KaTypeParameterSymbol>()
-            baseTypesToTargetTypes.forEach { (baseType, targetType) ->
-                baseTypeParameters.addAll(baseType.getAllTypeParameterDependencies())
-                targetTypeParameters.addAll(targetType.getAllTypeParameterDependencies())
+            candidateTypesToTargetTypes.forEach { (candidateType, targetType) ->
+                candidateTypeParameters.addAll(candidateType.getAllTypeArgumentDependencies())
+                targetTypeParameters.addAll(targetType.getAllTypeArgumentDependencies())
             }
 
             /**
              * If types in all the pairs do not depend on any type parameters,
              * a regular [org.jetbrains.kotlin.analysis.api.components.KaTypeRelationChecker.isSubtypeOf] is called.
              */
-            if (targetTypeParameters.isEmpty() && baseTypeParameters.isEmpty()) {
-                val allConstraintsAreValid = baseTypesToTargetTypes.all { (baseType, targetType) ->
-                    baseType.isSubtypeOf(targetType)
-                }
-                return if (allConstraintsAreValid) {
-                    KaSubstitutor.Empty(analysisSession.token)
-                } else {
-                    null
+            if (targetTypeParameters.isEmpty() && candidateTypeParameters.isEmpty()) {
+                return KaSubstitutor.Empty(analysisSession.token).takeIf {
+                    candidateTypesToTargetTypes.all { (candidateType, targetType) ->
+                        candidateType.isSubtypeOf(targetType)
+                    }
                 }
             }
 
@@ -187,24 +186,25 @@ internal class KaFirSubstitutorProvider(
              * Contains all free type parameters. Free type parameters are parameters for which the constraint system will try
              * to find a mapping to satisfy the constraints.
              *
-             * The final list depends on the [isStrict] flag.
-             * If we have to check whether the constraints are valid for any values of the type parameters ([isStrict] = `true`),
-             * we have to exclude type parameters involved in the base types.
-             * If we include base type parameters as well, the constraint system could assign any types to them to satisfy the constraint system.
+             * The final list depends on the [constructionPolicy].
+             * If we have to check whether the constraints are valid for any values of the type parameters ([KaUnificationSubstitutorPolicy.UNIVERSAL]),
+             * we have to exclude type parameters involved in the candidate types.
+             * If we include candidate type parameters as well, the constraint system could assign any types to them to satisfy the constraint system.
              * ```kotlin
              * fun <TARGET: Number> foo(target: TARGET) {}
              *
-             * fun <BASE: Any> bar(base: BASE) {}
+             * fun <CANDIDATE: Any> bar(candidate: CANDIDATE) {}
              * ```
-             * Here `BASE` type is not necessarily a subtype of `TARGET`. However, if we include `BASE` in the constraint system,
-             * the constraint system will not have any contradictions as `BASE -> TARGET` mapping satisfies the `BASE <: TARGET` constraint.
+             * Here `CANDIDATE` type is not necessarily a subtype of `TARGET`. However, if we include `CANDIDATE` in the constraint system,
+             * the constraint system will not have any contradictions as `CANDIDATE -> TARGET` mapping satisfies the `CANDIDATE <: TARGET` constraint.
              *
-             * If we just need to find any mapping for which the constraints hold ([isStrict] = `false`), we include base type parameters as well.
+             * If we just need to find any mapping for which the constraints hold ([KaUnificationSubstitutorPolicy.EXISTENTIAL]),
+             * we include candidate type parameters as well.
              */
-            val allInvolvedTypeParameters = if (isStrict) {
-                targetTypeParameters - baseTypeParameters
+            val allInvolvedTypeParameters = if (constructionPolicy == KaUnificationSubstitutorPolicy.UNIVERSAL) {
+                targetTypeParameters - candidateTypeParameters
             } else {
-                targetTypeParameters + baseTypeParameters
+                targetTypeParameters + candidateTypeParameters
             }.distinct()
 
             val coneTypeParameterList = allInvolvedTypeParameters.map { kaTypeParameter ->
@@ -216,10 +216,10 @@ internal class KaFirSubstitutorProvider(
             val typeSubstitutor = constraintSystem.registerTypeVariables(coneTypeParameterList)
 
             with(constraintSystem.context) {
-                baseTypesToTargetTypes.forEach { (baseType, targetType) ->
-                    val preparedBaseType = AbstractTypeChecker.prepareType(
+                candidateTypesToTargetTypes.forEach { (candidateType, targetType) ->
+                    val preparedCandidateType = AbstractTypeChecker.prepareType(
                         constraintSystem.context,
-                        typeSubstitutor.safeSubstitute(baseType.coneType)
+                        typeSubstitutor.safeSubstitute(candidateType.coneType)
                     ).let {
                         /**
                          * Here it's important to use [org.jetbrains.kotlin.types.model.TypeSystemInferenceExtensionContext.captureFromExpression] whenever possible.
@@ -237,7 +237,7 @@ internal class KaFirSubstitutorProvider(
 
                     val substitutedTargetType = typeSubstitutor.safeSubstitute(targetType.coneType)
 
-                    constraintSystem.addSubtypeConstraint(preparedBaseType, substitutedTargetType)
+                    constraintSystem.addSubtypeConstraint(preparedCandidateType, substitutedTargetType)
                 }
             }
 
@@ -245,7 +245,15 @@ internal class KaFirSubstitutorProvider(
                 return null
             }
 
-            return constraintSystem.fixTypeVariablesAndGetSubstitutor()
+            val substitutor = constraintSystem.fixTypeVariablesAndGetSubstitutor()
+
+            return substitutor.takeIf {
+                // Some errors in the system like InferredEmptyIntersectionWarning can occur during the variable fixation,
+                // so they need to be additionally checked.
+                !constraintSystem.hasContradiction()
+                        && constraintSystem.system.errors.none { error -> error is InferredEmptyIntersectionWarning }
+                        && it.isUnificationCorrect(candidateTypesToTargetTypes)
+            }
         }
     }
 
@@ -295,6 +303,14 @@ internal class KaFirSubstitutorProvider(
                 allowIdenticalSubstitution = false
             )
             return coneSubstitutorByMap.toKaSubstitutor()
+        }
+    }
+
+    private fun KaSubstitutor.isUnificationCorrect(candidateTypesToTargetTypes: List<Pair<KaType, KaType>>): Boolean {
+        with(analysisSession) {
+            return candidateTypesToTargetTypes.all { (candidate, target) ->
+                substitute(candidate).isSubtypeOf(substitute(target))
+            }
         }
     }
 }

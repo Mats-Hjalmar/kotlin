@@ -1,7 +1,7 @@
-STRICT:
+UNIVERSAL:
 Substitutor: null
 
-NON-STRICT:
+EXISTENTIAL:
 Substitutor: <map substitutor: {T = kotlin/Number, X = kotlin/Number, R = kotlin/Number, S = kotlin/Number, K = kotlin/Number, M = kotlin/Number}>
 Substituted pairs:
 kotlin/Number <: kotlin/Number (Original: S <: T)

@@ -1,9 +1,9 @@
-STRICT:
+UNIVERSAL:
 Substitutor: <empty substitutor>
 Substituted pairs:
 Container<*> <: Container<*> (Original: Container<*> <: Container<*>)
 
-NON-STRICT:
+EXISTENTIAL:
 Substitutor: <empty substitutor>
 Substituted pairs:
 Container<*> <: Container<*> (Original: Container<*> <: Container<*>)

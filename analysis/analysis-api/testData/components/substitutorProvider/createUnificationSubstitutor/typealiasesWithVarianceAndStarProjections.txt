@@ -1,9 +1,9 @@
-STRICT:
+UNIVERSAL:
 Substitutor: <map substitutor: {I = kotlin/String, T = BaseIn<BaseIn<*>>}>
 Substituted pairs:
 {ChildGenericAliasAny=} ChildGenericAny<*, *, *> <: BaseIn<BaseIn<BaseIn<*>>> (Original: {ChildGenericAliasAny=} ChildGenericAny<*, *, *> <: BaseIn<T>)
 
-NON-STRICT:
+EXISTENTIAL:
 Substitutor: <map substitutor: {I = kotlin/String, T = BaseIn<BaseIn<*>>}>
 Substituted pairs:
 {ChildGenericAliasAny=} ChildGenericAny<*, *, *> <: BaseIn<BaseIn<BaseIn<*>>> (Original: {ChildGenericAliasAny=} ChildGenericAny<*, *, *> <: BaseIn<T>)

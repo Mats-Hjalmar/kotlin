@@ -58,106 +58,180 @@ public interface KaSubstitutorProvider : KaSessionComponent {
     public fun createInheritanceTypeSubstitutor(subClass: KaClassSymbol, superClass: KaClassSymbol): KaSubstitutor?
 
     /**
-     * Creates a [KaSubstitutor] based on the subtyping relationship between the [baseType] and the [targetType].
-     * Both [baseType] and [targetType] can be of any type, and the [baseType] doesn't have to be a subtype of the [targetType].
+     * Creates a [KaSubstitutor] which assigns type arguments such that [candidateType] is a subtype of [targetType] when substituted.
+     * Returns `null` if such an assignment is not possible.
      *
-     * [createUnificationSubstitutor] creates a constraint system and adds all the required bounds for `targetType <: baseType`.
+     * [createUnificationSubstitutor] creates a constraint system, adds all the required bounds for '[candidateType] <: [targetType]' and
+     * tries to solve the given contraint system:
      * - If there were no contradictions found in the constraint system, the resulting substitutor is non-null. Otherwise, `null` is returned.
-     * - If there are no type parameters involved in the provided types and [baseType] is a subtype of [targetType],
+     * - If there are no type parameters involved in the provided types and [candidateType] is a subtype of [targetType],
      *   [KaSubstitutor.Empty] is returned.
      *
-     * The semantic of the resulting [KaSubstitutor] is as follows: When applied to the [baseType] and the [targetType],
-     * the [baseType] "fits" into its [targetType], i.e., the transformed [baseType] can be passed as a [targetType] without
-     * violating any type constraints.
-     *
-     * Technically, it's not a subtyping relationship, as, e.g., `List<Int>` is not a subtype of `List<T>`, as `T` can represent any type.
-     * However, with `T -> Int` substitution, `List<Int>` "fits" into `List<T>`.
-     *
-     * [isStrict] controls the constraint construction:
-     * - When `isStrict = true`, [baseType] must be a subtype of [targetType] with any possible type arguments.
-     * - When `isStrict = false`, the `baseType <: targetType` bound is considered to be satisfied if there exists a substitution
-     *   such that substituted [baseType] is a subtype of its substituted [targetType].
-     *
+     * [constructionPolicy] controls the way the unification substitutor is constructed.
+     * See [KaUnificationSubstitutorPolicy] for more information and code examples.
      *
      * #### Examples:
      *
      * ```
      * interface MyClass<A>
      *
-     * fun <T: X, X: R, R: Number> someFun(targetType: MyClass<T>) {}
-     *
-     * val baseType: MyClass<Int>
+     * fun <T: X, X: R, R: Number> someFun(candidateType: MyClass<Int>, targetType: MyClass<T>) {}
      * ```
      *
-     * - `createSubtypingSubstitutor(MyClass<Int>, MyClass<T>, isStrict = false)` returns
-     *   `KaSubstitutor {T = kotlin/Int, X = kotlin/Int, R = kotlin/Int}`.
-     *
+     * - `createSubtypingSubstitutor(MyClass<Int>, MyClass<T>, KaUnificationSubstitutorPolicy.UNIVERSAL)` returns
+     *   `KaSubstitutor { T -> kotlin/Int, X -> kotlin/Int, R -> kotlin/Int }`.
+     * - `createSubtypingSubstitutor(MyClass<Int>, MyClass<T>, KaUnificationSubstitutorPolicy.EXISTENTIAL)` returns the exact same
+     *   substitutor `KaSubstitutor { T -> kotlin/Int, X -> kotlin/Int, R -> kotlin/Int }`.
      *
      * ```
-     * fun <BASE: Any, TARGET: Int> foo(baseType: List<BASE>, targetType: List<TARGET>) {}
+     * fun <C: Any, T: Int> foo(candidateType: List<C>, targetType: List<T>) {}
      * ```
      *
-     * - `createSubtypingSubstitutor(List<BASE>, List<TARGET>, isStrict = true)` returns `null`,
-     *   as `List<BASE>` is not always a subtype of `List<TARGET>` (e.g., with `{BASE = kotlin/Any, TARGET = kotlin/Int}`).
-     * - `createSubtypingSubstitutor(List<BASE>, List<TARGET>, isStrict = false)` returns
-     *   `KaSubstitutor {BASE = kotlin/Int, TARGET = kotlin/Int}`, as with such a substitution, `List<BASE>` is a subtype of `List<TARGET>`.
+     * - `createSubtypingSubstitutor(List<C>, List<T>, KaUnificationSubstitutorPolicy.UNIVERSAL)` returns `null`,
+     *   as `List<C>` is not a subtype of `List<T>` for all possible instantiations of `C`
+     *   (e.g., with `{ C -> kotlin/Any, T -> kotlin/Int }`).
+     * - `createSubtypingSubstitutor(List<C>, List<T>, KaUnificationSubstitutorPolicy.EXISTENTIAL)` returns
+     *   `KaSubstitutor { C -> kotlin/Int, T -> kotlin/Int }`, as with such a substitution,
+     *   `List<C>` is a subtype of `List<T>`.
+     *
+     * @see KaUnificationSubstitutorPolicy.UNIVERSAL
+     * @see KaUnificationSubstitutorPolicy.EXISTENTIAL
      */
     @KaIdeApi
     @KaK1Unsupported
     @OptIn(KaExperimentalApi::class)
-    public fun createUnificationSubstitutor(baseType: KaType, targetType: KaType, isStrict: Boolean): KaSubstitutor?
+    public fun createUnificationSubstitutor(
+        candidateType: KaType,
+        targetType: KaType,
+        constructionPolicy: KaUnificationSubstitutorPolicy
+    ): KaSubstitutor?
 
     /**
-     * Creates a [KaSubstitutor] based on the subtyping relationship between base type to target type pairs in [baseTypesToTargetTypes].
-     * All types in each pair can be of any type, and the base type doesn't have to be a subtype of the target element.
+     * Creates a [KaSubstitutor] which assigns type arguments such that each in each pair from [candidateTypesToTargetTypes],
+     * candidate type is a subtype of its target type when substituted.
+     * Returns `null` if such an assignment is not possible.
      *
-     * [createUnificationSubstitutor] creates a constraint system and adds all the required bounds (base type <: target type) for each type
-     * pair from [baseTypesToTargetTypes].
+     * Note that when one type parameter is shared across several constraint pairs, all these pairs affect the resulting substitution
+     * for this parameter.
+     *
+     * [createUnificationSubstitutor] creates a constraint system, adds all the required bounds for 'candidateType <: targetType'
+     * from each [candidateTypesToTargetTypes] pair and tries to solve the given constraint system:
      * - If there were no contradictions found in the constraint system, the resulting substitutor is non-null. Otherwise, `null` is returned.
-     * - If there are no type parameters involved in the provided types and every base element is a subtype of its target element,
+     * - If there are no type parameters involved in the provided types and every candidate type is a subtype of its target type,
      *   [KaSubstitutor.Empty] is returned.
-     * - If [baseTypesToTargetTypes] list is empty, [KaSubstitutor.Empty] is returned, as there can be no contradictions
-     *   without any contraints.
+     * - If [candidateTypesToTargetTypes] is empty, [KaSubstitutor.Empty] is returned as there can be no contradictions with no constraints.
      *
-     * The semantic of the resulting [KaSubstitutor] is as follows: When applied to a base type and a target type, the base type "fits" into
-     * its target type, i.e., the transformed base type can be passed as a target type without violating any type constraints.
-     *
-     * Technically, it's not a subtyping relationship, as, e.g., `List<Int>` is not a subtype of `List<T>`, as `T` can represent any type.
-     * However, with `T -> Int` substitution, `List<Int>` "fits" into `List<T>`.
-     *
-     * [isStrict] controls the constraint construction:
-     * - When `isStrict = true`, all base types must be subtypes of their corresponding target types with any possible type arguments.
-     * - When `isStrict = false`, all bounds are considered to be satisfied if there exists a substitution such that every
-     *   substituted base type is a subtype of its corresponding substituted target type.
-     *
-     *
+     * [constructionPolicy] controls the way the unification substitutor is constructed.
+     * See [KaUnificationSubstitutorPolicy] for more information and code examples.
      * #### Examples:
      *
      * ```
-     * interface MyClass<A>
+     * fun <X> targets(target1: List<X>, target2: List<X>) {}
      *
-     * fun <T: X, X: R, R: Number> someFun(targetType: MyClass<T>) {}
-     *
-     * val baseType: MyClass<Int>
-     * ```
-     *
-     * - `createSubtypingSubstitutor(listOf(MyClass<Int> to MyClass<T>), isStrict = false)` returns
-     *   `KaSubstitutor {T = kotlin/Int, X = kotlin/Int, R = kotlin/Int}`.
-     *
+     * fun candidates(candidate1: List<Int>, candidate2: List<String>) {}
      *
      * ```
-     * fun <BASE: Any, TARGET: Int> foo(baseType: List<BASE>, targetType: List<TARGET>) {}
+     * - `createSubtypingSubstitutor(listOf(List<Int> to List<X>, List<String> to List<X>)), KaUnificationSubstitutorPolicy.UNIVERSAl)`
+     *   returns `KaSubstitutor { X -> intersection(kotlin/Comparable<*> & java/io/Serializable) }`.
+     * - `createSubtypingSubstitutor(listOf(List<Int> to List<X>, List<String> to List<X>)), KaUnificationSubstitutorPolicy.EXISTENTIAL)`
+     *   returns the same substitutor `KaSubstitutor { X -> intersection(kotlin/Comparable<*> & java/io/Serializable) }`.
+     *
+     * ```
+     * fun <T : CharSequence, R : T> existentialOnly(candidate: Pair<T, R>, target: Pair<R, R>){}
      * ```
      *
-     * - `createSubtypingSubstitutor(listOf(List<BASE> to List<TARGET>)), isStrict = true)` returns `null`,
-     *   as `List<BASE>` is not always a subtype of `List<TARGET>` (e.g., with `{BASE = kotlin/Any, TARGET = kotlin/Int}`).
-     * - `createSubtypingSubstitutor(listOf(List<BASE> to List<TARGET>)), isStrict = false)` returns
-     *   `KaSubstitutor {BASE = kotlin/Int, TARGET = kotlin/Int}`, as with such a substitution, `List<BASE>` is a subtype of `List<TARGET>`.
+     * - `createSubtypingSubstitutor(List<CANDIDATE>, List<TARGET>, isStrict = true)` returns `null`,
+     *   as `List<CANDIDATE>` is not always a subtype of `List<TARGET>` (e.g., with `{ CANDIDATE = kotlin/Any, TARGET = kotlin/Int }`).
+     * - `createSubtypingSubstitutor(List<CANDIDATE>, List<TARGET>, isStrict = false)` returns
+     *   `KaSubstitutor { CANDIDATE -> kotlin/Int, TARGET -> kotlin/Int }`, as with such a substitution,
+     *   `List<CANDIDATE>` is a subtype of `List<TARGET>`.
+     *
+     * @see KaUnificationSubstitutorPolicy.UNIVERSAL
+     * @see KaUnificationSubstitutorPolicy.EXISTENTIAL
      */
     @KaIdeApi
     @KaK1Unsupported
     @OptIn(KaExperimentalApi::class)
-    public fun createUnificationSubstitutor(baseTypesToTargetTypes: List<Pair<KaType, KaType>>, isStrict: Boolean): KaSubstitutor?
+    public fun createUnificationSubstitutor(
+        candidateTypesToTargetTypes: List<Pair<KaType, KaType>>,
+        constructionPolicy: KaUnificationSubstitutorPolicy
+    ): KaSubstitutor?
+}
+
+/**
+ * [KaUnificationSubstitutorPolicy] determines the way unification [KaSubstitutor]s are created in [KaSubstitutorProvider].
+ */
+@KaIdeApi
+public enum class KaUnificationSubstitutorPolicy {
+    /**
+     * Requires that the candidate type is a subtype of the target type for
+     * all possible instantiations of the candidate type parameters.
+     *
+     * If there exists any instantiation for which the substituted candidate type is not
+     * a subtype of the substituted target type, no substitutor is produced.
+     *
+     * The constructed substitutor contains mappings for all type parameters of the target type
+     * such that the substituted target type is a supertype of the candidate type.
+     *
+     * [UNIVERSAL] corresponds to the way Kotlin specification handles subtyping of generic types.
+     *
+     * ### Examples:
+     * ```kotlin
+     * fun <T: Number> example(candidateType: T, targetType: Number) {}
+     * ```
+     *
+     * `T: Number` is always a subtype of `Number` with any possible instantiations of `T`.
+     * The [UNIVERSAL] unification substitutor here is empty as the target type doesn't have any type parameters.
+     *
+     * ```kotlin
+     * fun <T: Int, R: Number> example(candidateType: List<T>, targetType: List<R>) {}
+     * ```
+     *
+     * Again, `List<T>` with `T: Int` is always a subtype of `List<R>` with `R: Number` for all possible instantiations of `T`.
+     * The [UNIVERSAL] unification substitutor here is `{ R -> T }`.
+     *
+     * ```kotlin
+     * fun <T, R: Int> example(candidateType: List<T>, targetType: List<R>) {}
+     * ```
+     *
+     * Since `List<T>` is not guaranteed to be a subtype of `List<R>` for all the possible instantiations if `T` (consider `{ T -> Number }`),
+     * [UNIVERSAL] unification fails and no substitutor is constructed.
+     */
+    UNIVERSAL,
+
+    /**
+     * Requires that there exists at least one instantiation of the candidate's type parameters
+     * such that the substituted candidate type becomes a subtype of the substituted target type.
+     *
+     * In this mode, the unification process may choose suitable substitutions
+     * to satisfy the subtype relation.
+     * If such an instantiation exists, a corresponding substitutor is produced.
+     *
+     * The constructed substitutor contains mappings for all type parameters of both the candidate type and the target type
+     * such that the substituted target type is a supertype of the substituted candidate type.
+     *
+     * [EXISTENTIAL] unification is a subset of [UNIVERSAL] unification:
+     * if the candidate type is a subtype of the target type for all possible instantiations of the candidate type parameters,
+     * then [EXISTENTIAL] unification can pick any of these instantiations to satisfy the constraints.
+     *
+     * ### Examples:
+     * ```kotlin
+     * fun <T: Int, R: Number> example(candidateType: List<T>, targetType: List<R>) {}
+     * ```
+     *
+     * `List<T>` with `T: Int` is a subtype of `List<R>` with `R: Number` for all possible instantiations of `T`.
+     * The [UNIVERSAL] unification here would return `{ R -> T }`.
+     * However, [EXISTENTIAL] unification can provide a more specific mapping as it's able to assign candidate type parameters as well.
+     * In this case, it returns `{ R -> kotlin/Number, T -> kotlin/Int }`
+     *
+     * ```kotlin
+     * fun <T, R: Int> example(candidateType: List<T>, targetType: List<R>) {}
+     * ```
+     * Since `List<T>` is not guaranteed to be a subtype of `List<R>` with `R: Int` for all the possible instantiations if `T`,
+     * [UNIVERSAL] unification fails. However, there is a mapping that would solve this constraint.
+     * [EXISTENTIAL] unification in this case returns `{ R -> kotlin/Int, T -> kotlin/Int }`.
+     */
+    EXISTENTIAL,
 }
 
 /**
@@ -280,49 +354,44 @@ public fun createInheritanceTypeSubstitutor(subClass: KaClassSymbol, superClass:
 }
 
 /**
- * Creates a [KaSubstitutor] based on the subtyping relationship between the [baseType] and the [targetType].
- * Both [baseType] and [targetType] can be of any type, and the [baseType] doesn't have to be a subtype of the [targetType].
+ * Creates a [KaSubstitutor] which assigns type arguments such that [candidateType] is a subtype of [targetType] when substituted.
+ * Returns `null` if such an assignment is not possible.
  *
- * [createUnificationSubstitutor] creates a constraint system and adds all the required bounds for `targetType <: baseType`.
- * If there were no contradictions found in the constraint system, the resulting substitutor is non-null. Otherwise, `null` is returned.
- * If there are no type parameters involved in the provided types and [baseType] is a subtype of [targetType],
- * [KaSubstitutor.Empty] is returned.
+ * [createUnificationSubstitutor] creates a constraint system, adds all the required bounds for '[candidateType] <: [targetType]' and
+ * tries to solve the given contraint system:
+ * - If there were no contradictions found in the constraint system, the resulting substitutor is non-null. Otherwise, `null` is returned.
+ * - If there are no type parameters involved in the provided types and [candidateType] is a subtype of [targetType],
+ *   [KaSubstitutor.Empty] is returned.
  *
- * The semantic of the resulting [KaSubstitutor] is as follows: When applied to the [baseType] and the [targetType],
- * the [baseType] "fits" into its [targetType], i.e., the transformed [baseType] can be passed as a [targetType] without
- * violating any type constraints.
- *
- * Technically, it's not a subtyping relationship, as, e.g., `List<Int>` is not a subtype of `List<T>`, as `T` can represent any type.
- * However, with `T -> Int` substitution, `List<Int>` "fits" into `List<T>`.
- *
- * [isStrict] controls the constraint construction:
- * - When `isStrict = true`, [baseType] must be a subtype of [targetType] with any possible type arguments.
- * - When `isStrict = false`, the `baseType <: targetType` bound is considered to be satisfied if there exists a substitution
- *   such that substituted [baseType] is a subtype of its substituted [targetType].
- *
+ * [constructionPolicy] controls the way the unification substitutor is constructed.
+ * See [KaUnificationSubstitutorPolicy] for more information and code examples.
  *
  * #### Examples:
  *
  * ```
  * interface MyClass<A>
  *
- * fun <T: X, X: R, R: Number> someFun(targetType: MyClass<T>) {}
- *
- * val baseType: MyClass<Int>
+ * fun <T: X, X: R, R: Number> someFun(candidateType: MyClass<Int>, targetType: MyClass<T>) {}
  * ```
  *
- * - `createSubtypingSubstitutor(MyClass<Int>, MyClass<T>, isStrict = false)` returns
- *   `KaSubstitutor {T = kotlin/Int, X = kotlin/Int, R = kotlin/Int}`.
- *
+ * - `createSubtypingSubstitutor(MyClass<Int>, MyClass<T>, KaUnificationSubstitutorPolicy.UNIVERSAL)` returns
+ *   `KaSubstitutor { T -> kotlin/Int, X -> kotlin/Int, R -> kotlin/Int }`.
+ * - `createSubtypingSubstitutor(MyClass<Int>, MyClass<T>, KaUnificationSubstitutorPolicy.EXISTENTIAL)` returns the exact same
+ *   substitutor `KaSubstitutor { T -> kotlin/Int, X -> kotlin/Int, R -> kotlin/Int }`.
  *
  * ```
- * fun <BASE: Any, TARGET: Int> foo(baseType: List<BASE>, targetType: List<TARGET>) {}
+ * fun <C: Any, T: Int> foo(candidateType: List<C>, targetType: List<T>) {}
  * ```
  *
- * - `createSubtypingSubstitutor(List<BASE>, List<TARGET>, isStrict = true)` returns `null`,
- *   as `List<BASE>` is not always a subtype of `List<TARGET>` (e.g., with `{BASE = kotlin/Any, TARGET = kotlin/Int}`).
- * - `createSubtypingSubstitutor(List<BASE>, List<TARGET>, isStrict = false)` returns
- *   `KaSubstitutor {BASE = kotlin/Int, TARGET = kotlin/Int}`, as with such a substitution, `List<BASE>` is a subtype of `List<TARGET>`.
+ * - `createSubtypingSubstitutor(List<C>, List<T>, KaUnificationSubstitutorPolicy.UNIVERSAL)` returns `null`,
+ *   as `List<C>` is not a subtype of `List<T>` for all possible instantiations of `C`
+ *   (e.g., with `{ C -> kotlin/Any, T -> kotlin/Int }`).
+ * - `createSubtypingSubstitutor(List<C>, List<T>, KaUnificationSubstitutorPolicy.EXISTENTIAL)` returns
+ *   `KaSubstitutor { C -> kotlin/Int, T -> kotlin/Int }`, as with such a substitution,
+ *   `List<C>` is a subtype of `List<T>`.
+ *
+ * @see KaUnificationSubstitutorPolicy.UNIVERSAL
+ * @see KaUnificationSubstitutorPolicy.EXISTENTIAL
  */
 // Auto-generated bridge. DO NOT EDIT MANUALLY!
 @KaIdeApi
@@ -330,60 +399,62 @@ public fun createInheritanceTypeSubstitutor(subClass: KaClassSymbol, superClass:
 @OptIn(KaExperimentalApi::class)
 @KaContextParameterApi
 context(session: KaSession)
-public fun createUnificationSubstitutor(baseType: KaType, targetType: KaType, isStrict: Boolean): KaSubstitutor? {
+public fun createUnificationSubstitutor(
+    candidateType: KaType,
+    targetType: KaType,
+    constructionPolicy: KaUnificationSubstitutorPolicy
+): KaSubstitutor? {
     return with(session) {
         createUnificationSubstitutor(
-            baseType = baseType,
+            candidateType = candidateType,
             targetType = targetType,
-            isStrict = isStrict,
+            constructionPolicy = constructionPolicy,
         )
     }
 }
 
 /**
- * Creates a [KaSubstitutor] based on the subtyping relationship between base type to target type pairs in [baseTypesToTargetTypes].
- * All types in each pair can be of any type, and the base type doesn't have to be a subtype of the target element.
+ * Creates a [KaSubstitutor] which assigns type arguments such that each in each pair from [candidateTypesToTargetTypes],
+ * candidate type is a subtype of its target type when substituted.
+ * Returns `null` if such an assignment is not possible.
  *
- * [createUnificationSubstitutor] creates a constraint system and adds all the required bounds (base type <: target type) for each type
- * pair from [baseTypesToTargetTypes].
- * If there were no contradictions found in the constraint system, the resulting substitutor is non-null. Otherwise, `null` is returned.
- * If there are no type parameters involved in the provided types and every base element is a subtype of its target element,
- * [KaSubstitutor.Empty] is returned.
+ * Note that when one type parameter is shared across several constraint pairs, all these pairs affect the resulting substitution
+ * for this parameter.
  *
- * The semantic of the resulting [KaSubstitutor] is as follows: When applied to a base type and a target type, the base type "fits" into
- * its target type, i.e., the transformed base type can be passed as a target type without violating any type constraints.
+ * [createUnificationSubstitutor] creates a constraint system, adds all the required bounds for 'candidateType <: targetType'
+ * from each [candidateTypesToTargetTypes] pair and tries to solve the given constraint system:
+ * - If there were no contradictions found in the constraint system, the resulting substitutor is non-null. Otherwise, `null` is returned.
+ * - If there are no type parameters involved in the provided types and every candidate type is a subtype of its target type,
+ *   [KaSubstitutor.Empty] is returned.
+ * - If [candidateTypesToTargetTypes] is empty, [KaSubstitutor.Empty] is returned as there can be no contradictions with no constraints.
  *
- * Technically, it's not a subtyping relationship, as, e.g., `List<Int>` is not a subtype of `List<T>`, as `T` can represent any type.
- * However, with `T -> Int` substitution, `List<Int>` "fits" into `List<T>`.
- *
- * [isStrict] controls the constraint construction:
- * - When `isStrict = true`, all base types must be subtypes of their corresponding target types with any possible type arguments.
- * - When `isStrict = false`, all bounds are considered to be satisfied if there exists a substitution such that every
- *   substituted base type is a subtype of its corresponding substituted target type.
- *
- *
+ * [constructionPolicy] controls the way the unification substitutor is constructed.
+ * See [KaUnificationSubstitutorPolicy] for more information and code examples.
  * #### Examples:
  *
  * ```
- * interface MyClass<A>
+ * fun <X> targets(target1: List<X>, target2: List<X>) {}
  *
- * fun <T: X, X: R, R: Number> someFun(targetType: MyClass<T>) {}
- *
- * val baseType: MyClass<Int>
- * ```
- *
- * - `createSubtypingSubstitutor(listOf(MyClass<Int> to MyClass<T>), isStrict = false)` returns
- *   `KaSubstitutor {T = kotlin/Int, X = kotlin/Int, R = kotlin/Int}`.
- *
+ * fun candidates(candidate1: List<Int>, candidate2: List<String>) {}
  *
  * ```
- * fun <BASE: Any, TARGET: Int> foo(baseType: List<BASE>, targetType: List<TARGET>) {}
+ * - `createSubtypingSubstitutor(listOf(List<Int> to List<X>, List<String> to List<X>)), KaUnificationSubstitutorPolicy.UNIVERSAl)`
+ *   returns `KaSubstitutor { X -> intersection(kotlin/Comparable<*> & java/io/Serializable) }`.
+ * - `createSubtypingSubstitutor(listOf(List<Int> to List<X>, List<String> to List<X>)), KaUnificationSubstitutorPolicy.EXISTENTIAL)`
+ *   returns the same substitutor `KaSubstitutor { X -> intersection(kotlin/Comparable<*> & java/io/Serializable) }`.
+ *
+ * ```
+ * fun <T : CharSequence, R : T> existentialOnly(candidate: Pair<T, R>, target: Pair<R, R>){}
  * ```
  *
- * - `createSubtypingSubstitutor(listOf(List<BASE> to List<TARGET>)), isStrict = true)` returns `null`,
- *   as `List<BASE>` is not always a subtype of `List<TARGET>` (e.g., with `{BASE = kotlin/Any, TARGET = kotlin/Int}`).
- * - `createSubtypingSubstitutor(listOf(List<BASE> to List<TARGET>)), isStrict = false)` returns
- *   `KaSubstitutor {BASE = kotlin/Int, TARGET = kotlin/Int}`, as with such a substitution, `List<BASE>` is a subtype of `List<TARGET>`.
+ * - `createSubtypingSubstitutor(List<CANDIDATE>, List<TARGET>, isStrict = true)` returns `null`,
+ *   as `List<CANDIDATE>` is not always a subtype of `List<TARGET>` (e.g., with `{ CANDIDATE = kotlin/Any, TARGET = kotlin/Int }`).
+ * - `createSubtypingSubstitutor(List<CANDIDATE>, List<TARGET>, isStrict = false)` returns
+ *   `KaSubstitutor { CANDIDATE -> kotlin/Int, TARGET -> kotlin/Int }`, as with such a substitution,
+ *   `List<CANDIDATE>` is a subtype of `List<TARGET>`.
+ *
+ * @see KaUnificationSubstitutorPolicy.UNIVERSAL
+ * @see KaUnificationSubstitutorPolicy.EXISTENTIAL
  */
 // Auto-generated bridge. DO NOT EDIT MANUALLY!
 @KaIdeApi
@@ -391,11 +462,14 @@ public fun createUnificationSubstitutor(baseType: KaType, targetType: KaType, is
 @OptIn(KaExperimentalApi::class)
 @KaContextParameterApi
 context(session: KaSession)
-public fun createUnificationSubstitutor(baseTypesToTargetTypes: List<Pair<KaType, KaType>>, isStrict: Boolean): KaSubstitutor? {
+public fun createUnificationSubstitutor(
+    candidateTypesToTargetTypes: List<Pair<KaType, KaType>>,
+    constructionPolicy: KaUnificationSubstitutorPolicy
+): KaSubstitutor? {
     return with(session) {
         createUnificationSubstitutor(
-            baseTypesToTargetTypes = baseTypesToTargetTypes,
-            isStrict = isStrict,
+            candidateTypesToTargetTypes = candidateTypesToTargetTypes,
+            constructionPolicy = constructionPolicy,
         )
     }
 }
