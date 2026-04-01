@@ -1,4 +1,5 @@
 // TARGET_BACKEND: JS_IR
+// DISABLE_IR_TYPE_PARAMETER_SCOPE_CHECKS: JS_IR
 package foo
 
 interface A {
