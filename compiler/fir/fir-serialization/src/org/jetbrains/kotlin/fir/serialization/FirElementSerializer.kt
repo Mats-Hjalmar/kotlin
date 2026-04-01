@@ -300,6 +300,7 @@ class FirElementSerializer private constructor(
                 }
             }
             is MultiFieldValueClassRepresentation -> {}
+            is NewValueClassRepresentation -> builder.isNewValueClass = true
             null -> {}
         }
 
