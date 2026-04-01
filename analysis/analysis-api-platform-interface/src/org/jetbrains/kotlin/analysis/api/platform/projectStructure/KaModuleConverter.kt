@@ -20,18 +20,15 @@ public interface KaModuleConverter : KotlinOptionalPlatformComponent {
     /**
      * Returns [KaModule] corresponding to [module] or `null` if not found.
      */
-    @KaIdeApi
     public fun asKaModule(module: Module): KaModule?
 
     /**
      * Returns [Module] corresponding to [module] or `null` if not found.
      */
-    @KaIdeApi
-    public fun asIDEAModule(module: KaModule): Module?
+    public fun asOpenApiModule(module: KaModule): Module?
 
     @KaIdeApi
     public companion object {
-        @KaIdeApi
         public fun getInstance(): KaModuleConverter? = ApplicationManager.getApplication().serviceOrNull()
     }
 }
