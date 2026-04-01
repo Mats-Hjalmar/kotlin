@@ -26,6 +26,7 @@ import org.jetbrains.kotlin.utils.exceptions.withPsiEntry
 
 abstract class KotlinAsJavaSupportBase<TModule : Any>(protected val project: Project) : KotlinAsJavaSupport() {
     // ============ LIGHT FACADES ============
+    //region Light Facades
 
     @Suppress("MemberVisibilityCanBePrivate")
     fun createLightFacade(file: KtFile): LightClassCachedValue<KtLightClassForFacade>? {
@@ -116,8 +117,10 @@ abstract class KotlinAsJavaSupportBase<TModule : Any>(protected val project: Pro
     }
 
     private fun KtFile.canHaveAdditionalFilesInFacade(): Boolean = !isCompiled && isJvmMultifileClassFile
+    //endregion
 
     // ============ LIGHT SCRIPTS ============
+    //region Light Scripts
 
     fun createLightScript(script: KtScript): LightClassCachedValue<KtLightClass>? {
         val containingFile = script.containingFile
@@ -144,8 +147,10 @@ abstract class KotlinAsJavaSupportBase<TModule : Any>(protected val project: Pro
     }
 
     protected abstract fun createInstanceOfLightScript(script: KtScript): KtLightClass?
+    //endregion
 
     // ============ LIGHT CLASSES ============
+    //region Light Classes
 
     @Suppress("MemberVisibilityCanBePrivate")
     fun createLightClass(classOrObject: KtClassOrObject): LightClassCachedValue<KtLightClass>? {
@@ -191,8 +196,10 @@ abstract class KotlinAsJavaSupportBase<TModule : Any>(protected val project: Pro
 
     protected abstract fun createInstanceOfLightClass(classOrObject: KtClassOrObject): KtLightClass?
     protected abstract fun createInstanceOfDecompiledLightClass(classOrObject: KtClassOrObject): KtLightClass?
+    //endregion
 
     // ============ TRACKERS AND UTILS ============
+    //region Trackers and Utils
 
     abstract fun projectWideOutOfBlockModificationTracker(): ModificationTracker
 
@@ -221,8 +228,10 @@ abstract class KotlinAsJavaSupportBase<TModule : Any>(protected val project: Pro
             recursiveGuard.set(false)
         }
     }
+    //endregion
 
     // ============ CACHE ============
+    //region Cache
 
     protected open fun <E : KtElement, R : KtLightClass> cacheLightClass(element: E, provider: CachedValueProvider<R>): R? {
         return CachedValuesManager.getCachedValue(element, provider)
@@ -233,6 +242,7 @@ abstract class KotlinAsJavaSupportBase<TModule : Any>(protected val project: Pro
         val tracker = lightClassCachedValue?.tracker ?: projectWideOutOfBlockModificationTracker()
         return CachedValueProvider.Result.createSingleDependency(value, tracker)
     }
+    //endregion
 
     companion object {
         @JvmStatic

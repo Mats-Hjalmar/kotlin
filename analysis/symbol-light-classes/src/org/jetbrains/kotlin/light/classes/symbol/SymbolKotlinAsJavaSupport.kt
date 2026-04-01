@@ -110,6 +110,7 @@ private fun KaModule.isLightClassSupportAvailable(): Boolean {
 
 internal class SymbolKotlinAsJavaSupport(project: Project) : KotlinAsJavaSupportBase<KaModule>(project) {
     // ============ LIGHT FACADES ============
+    //region Light Facades
 
     override fun createInstanceOfLightFacade(facadeFqName: FqName, files: List<KtFile>): KtLightClassForFacade? {
         val kaModule = files.first().getModuleIfSupportEnabled()
@@ -141,15 +142,19 @@ internal class SymbolKotlinAsJavaSupport(project: Project) : KotlinAsJavaSupport
 
     override fun facadeIsApplicable(module: KaModule, file: KtFile): Boolean =
         module.isFromSourceOrLibraryBinary() && module.isLightClassSupportAvailable()
+    //endregion
 
     // ============ LIGHT SCRIPTS ============
+    //region Light Scripts
 
     override fun createInstanceOfLightScript(script: KtScript): KtLightClass? {
         val kaModule = script.getModuleIfSupportEnabled() ?: return null
         return SymbolLightClassForScript(script, kaModule)
     }
+    //endregion
 
     // ============ LIGHT CLASSES ============
+    //region Light Classes
 
     override fun getFakeLightClass(classOrObject: KtClassOrObject): KtFakeLightClass = SymbolBasedFakeLightClass(classOrObject)
 
@@ -196,8 +201,10 @@ internal class SymbolKotlinAsJavaSupport(project: Project) : KotlinAsJavaSupport
             }
         }
     }
+    //endregion
 
     // ============ KT ELEMENTS SEARCH ============
+    //region KtElements Search
 
     override fun findClassOrObjectDeclarations(fqName: FqName, searchScope: GlobalSearchScope): Collection<KtClassOrObject> {
         val declarationProvider = project.createDeclarationProvider(searchScope, contextualModule = null)
@@ -215,8 +222,10 @@ internal class SymbolKotlinAsJavaSupport(project: Project) : KotlinAsJavaSupport
             getAllClassesByClassId(ClassId.topLevel(packageFqName.child(it)))
         }
     }
+    //endregion
 
     // ============ PACKAGE SEARCH ============
+    //region Package Search
 
     override fun packageExists(fqName: FqName, scope: GlobalSearchScope): Boolean =
         project.createPackageProvider(scope).doesKotlinOnlyPackageExist(fqName)
@@ -225,8 +234,10 @@ internal class SymbolKotlinAsJavaSupport(project: Project) : KotlinAsJavaSupport
         project.createPackageProvider(scope)
             .getKotlinOnlySubpackageNames(fqn)
             .map { fqn.child(it) }
+    //endregion
 
     // ============ FILE SEARCH ============
+    //region File Search
 
     override fun findFilesForPackage(packageFqName: FqName, searchScope: GlobalSearchScope): Collection<KtFile> = buildSet {
         addAll(project.createDeclarationProvider(searchScope, contextualModule = null).findFilesForFacadeByPackage(packageFqName))
@@ -246,8 +257,10 @@ internal class SymbolKotlinAsJavaSupport(project: Project) : KotlinAsJavaSupport
     override fun findFilesForScript(scriptFqName: FqName, searchScope: GlobalSearchScope): Collection<KtScript> {
         return project.createDeclarationProvider(searchScope, contextualModule = null).findFilesForScript(scriptFqName)
     }
+    //endregion
 
     // ============ TRACKERS AND UTILS ============
+    //region Trackers and Utils
 
     override fun projectWideOutOfBlockModificationTracker(): ModificationTracker {
         return project.createProjectWideSourceModificationTracker()
@@ -317,8 +330,10 @@ internal class SymbolKotlinAsJavaSupport(project: Project) : KotlinAsJavaSupport
 
     @KaCachedService
     private val projectStructureProvider by lazyPub { KotlinProjectStructureProvider.getInstance(project) }
+    //endregion
 
     // ============ CACHE ============
+    //region Cache
 
     override fun <E : KtElement, R : KtLightClass> cacheLightClass(element: E, provider: CachedValueProvider<R>): R? {
         return if (isMultiplatformSupportAvailable) {
@@ -328,4 +343,5 @@ internal class SymbolKotlinAsJavaSupport(project: Project) : KotlinAsJavaSupport
             super.cacheLightClass(element, provider)
         }
     }
+    //endregion
 }
