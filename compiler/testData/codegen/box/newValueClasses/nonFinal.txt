@@ -77,13 +77,6 @@ public final class FromSealedIdentity {
 }
 
 @kotlin.Metadata
-public final class Generated_Box_MainKt {
-    // source: 'Generated_Box_Main.kt'
-    public final static method main(): void
-    public synthetic static method main(p0: java.lang.String[]): void
-}
-
-@kotlin.Metadata
 public final class NonFinalKt {
     // source: 'nonFinal.kt'
     private final static @org.jetbrains.annotations.NotNull field globalIntsLog: java.util.List
@@ -164,7 +157,6 @@ public abstract class SealedIdentity {
     public final method getS9(): int
     private final static method s11_delegate$lambda$0(): int
     public final method setS12(p0: int): void
-    permittedSubclass: FromSealedIdentity
 }
 
 @kotlin.Metadata
@@ -175,9 +167,6 @@ public abstract class SealedValue {
     public abstract method getS4(): int
     public method getS6(): int
     public final method getS8(): int
-    permittedSubclass: FinalIdentity
-    permittedSubclass: FinalValue
-    permittedSubclass: OpenIdentity
 }
 
 @kotlin.Metadata
