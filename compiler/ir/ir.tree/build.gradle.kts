@@ -36,5 +36,6 @@ generatedSourcesTask(
     taskName = "generateTree",
     generatorProject = ":compiler:ir.tree:tree-generator",
     generatorMainClass = "org.jetbrains.kotlin.ir.generator.MainKt",
+    dependOnTaskOutput = false,
 )
 
