@@ -292,8 +292,8 @@ internal val FirElementWithResolveState.body: FirBlock?
  */
 internal val FirCallableSymbol<*>.isLocalForLazyResolutionPurposes: Boolean
     get() = when (fir.origin) {
-        // Destructuring declaration container should be treated as a non-local as it is a top-level script declaration
-        FirDeclarationOrigin.Synthetic.ScriptTopLevelDestructuringDeclarationContainer -> false
+        // Destructuring declaration container should be treated as a non-local as it is a top-level declaration
+        is FirDeclarationOrigin.Synthetic.TopLevelDestructuringDeclarationContainer -> false
 
         // Script parameters should be treated as non-locals as they are visible from FirScript
         FirDeclarationOrigin.ScriptCustomization.Parameter, FirDeclarationOrigin.ScriptCustomization.ParameterFromBaseClass -> false

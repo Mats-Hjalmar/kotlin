@@ -1363,7 +1363,10 @@ open class PsiRawFirBuilder(
             return packageName
         }
 
-        protected fun buildScriptDestructuringDeclaration(destructuringDeclaration: KtDestructuringDeclaration): FirVariable {
+        protected fun buildTopLevelDestructuringDeclaration(
+            destructuringDeclaration: KtDestructuringDeclaration,
+            origin: FirDeclarationOrigin.Synthetic.TopLevelDestructuringDeclarationContainer,
+        ): FirVariable {
             val initializer = destructuringDeclaration.initializer
             val firInitializer = buildOrLazyExpression(initializer?.toFirSourceElement()) {
                 initializer.toFirExpression(
@@ -1377,7 +1380,7 @@ open class PsiRawFirBuilder(
                 source = destructuringDeclaration.toFirSourceElement(),
                 specialName = "destruct",
                 initializer = firInitializer,
-                origin = FirDeclarationOrigin.Synthetic.ScriptTopLevelDestructuringDeclarationContainer,
+                origin = origin,
                 extractAnnotationsTo = { extractAnnotationsTo(it) },
             ).apply {
                 isDestructuringDeclarationContainerVariable = true
@@ -1425,7 +1428,11 @@ open class PsiRawFirBuilder(
                                 declarations.add(initializer)
                             }
                             is KtDestructuringDeclaration -> {
-                                val destructuringContainerVar = buildScriptDestructuringDeclaration(declaration)
+                                val destructuringContainerVar = buildTopLevelDestructuringDeclaration(
+                                    declaration,
+                                    FirDeclarationOrigin.Synthetic.TopLevelDestructuringDeclarationContainer.Script,
+                                )
+
                                 destructuringContainerVar.isScriptTopLevelDeclaration = true
                                 declarations.add(destructuringContainerVar)
 
@@ -1618,7 +1625,6 @@ open class PsiRawFirBuilder(
 
                 @OptIn(FirContractViolation::class)
                 when {
-                    element.isLocal -> element
                     // TODO(KT-77816): cause constants to be forbidden within REPL snippets for the time being
                     element.isConst -> {
                         // Constant properties are just properties
@@ -1694,18 +1700,12 @@ open class PsiRawFirBuilder(
                         add(initializer)
                     }
                     is KtDestructuringDeclaration -> {
-                        val destructuringContainerVar = generateTemporaryVariable(
-                            moduleData = baseModuleData,
-                            source = declaration.toFirSourceElement(),
-                            specialName = "destruct",
-                            initializer = declaration.initializer.toFirExpression(
-                                "Initializer required for destructuring declaration",
-                                sourceWhenInvalidExpression = declaration
-                            ),
-                            extractAnnotationsTo = { extractAnnotationsTo(it) }
+                        val destructuringContainerVar = buildTopLevelDestructuringDeclaration(
+                            declaration,
+                            FirDeclarationOrigin.Synthetic.TopLevelDestructuringDeclarationContainer.Repl,
                         )
-                        add(destructuringContainerVar)
 
+                        add(destructuringContainerVar)
                         this@PsiRawFirBuilder.addDestructuringVariables(
                             destination = this,
                             moduleData = baseModuleData,

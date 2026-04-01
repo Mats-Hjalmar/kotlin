@@ -124,7 +124,10 @@ internal class RawFirNonLocalDeclarationBuilder private constructor(
             return if (containingDeclaration is FirScript) {
                 withContainerSymbol(containingDeclaration.symbol) {
                     // Annotations from script destructuring declarations are linked to the script itself
-                    buildScriptDestructuringDeclaration(element)
+                    buildTopLevelDestructuringDeclaration(
+                        element,
+                        origin = FirDeclarationOrigin.Synthetic.TopLevelDestructuringDeclarationContainer.Script,
+                    )
                 }
             } else {
                 val initializer = element.toInitializerExpression()

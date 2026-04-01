@@ -38,7 +38,11 @@ sealed class FirDeclarationOrigin(
         object TypeAliasConstructor : Synthetic()
         object FakeFunction : Synthetic()
         object ForwardDeclaration : Synthetic()
-        object ScriptTopLevelDestructuringDeclarationContainer : Synthetic()
+        sealed class TopLevelDestructuringDeclarationContainer : Synthetic() {
+            object Script : TopLevelDestructuringDeclarationContainer()
+            object Repl : TopLevelDestructuringDeclarationContainer()
+        }
+
         object FakeHiddenInPreparationForNewJdk : Synthetic()
         object ImplicitWhenSubject : Synthetic()
 

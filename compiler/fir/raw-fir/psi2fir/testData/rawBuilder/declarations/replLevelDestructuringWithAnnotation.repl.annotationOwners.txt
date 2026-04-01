@@ -1,10 +1,6 @@
 @DestrAnno(<strcat>(String(destr 1 ), prop#))
 owner -> FirNamedFunctionSymbol /ReplLevelDestructuringWithAnnotation_repl.$$eval
-context -> FirLocalPropertySymbol <local>/<destruct> from FirNamedFunctionSymbol /ReplLevelDestructuringWithAnnotation_repl.$$eval
-
-@Destr2Anno(<strcat>(String(destr 1 ), prop#))
-owner -> FirNamedFunctionSymbol /ReplLevelDestructuringWithAnnotation_repl.$$eval
-context -> FirLocalPropertySymbol <local>/<destruct> from FirNamedFunctionSymbol /ReplLevelDestructuringWithAnnotation_repl.$$eval
+context -> FirLocalPropertySymbol <local>/<destruct> from FirRegularClassSymbol ReplLevelDestructuringWithAnnotation_repl
 
 @LeftAnno(<strcat>(String(a ), prop#))
 owner -> FirRegularPropertySymbol /ReplLevelDestructuringWithAnnotation_repl.a
@@ -13,6 +9,10 @@ context -> FirRegularPropertySymbol /ReplLevelDestructuringWithAnnotation_repl.a
 @RightAnno(<strcat>(String(b ), prop#))
 owner -> FirRegularPropertySymbol /ReplLevelDestructuringWithAnnotation_repl.b
 context -> FirRegularPropertySymbol /ReplLevelDestructuringWithAnnotation_repl.b
+
+@Destr2Anno(<strcat>(String(destr 1 ), prop#))
+owner -> FirNamedFunctionSymbol /ReplLevelDestructuringWithAnnotation_repl.$$eval
+context -> FirLocalPropertySymbol <local>/<destruct> from FirRegularClassSymbol ReplLevelDestructuringWithAnnotation_repl
 
 @SecondLeftAnno(<strcat>(String(c ), prop#))
 owner -> FirRegularPropertySymbol /ReplLevelDestructuringWithAnnotation_repl.c

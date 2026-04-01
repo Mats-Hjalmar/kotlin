@@ -7,12 +7,14 @@ FILE: replLevelDestructuringWithAnnotation.repl.kts
 
             public final fun $$eval(): <implicit> { LAZY_BLOCK }
 
+            @DestrAnno(LAZY_EXPRESSION) [DestructuringDeclarationContainerVariableMarkerKey=true, ReplSnippetTopLevelDeclaration=true] lval <destruct>: <implicit> = REPL_EXPRESSION_REF
             @LeftAnno(LAZY_EXPRESSION) public final [DestructuringDeclarationContainerVariableKey=<local>/<destruct>, ReplSnippetTopLevelDeclaration=true] val a: <implicit> = REPL_EXPRESSION_REF
                 public get(): <implicit>
 
             @RightAnno(LAZY_EXPRESSION) public final [DestructuringDeclarationContainerVariableKey=<local>/<destruct>, ReplSnippetTopLevelDeclaration=true] val b: <implicit> = REPL_EXPRESSION_REF
                 public get(): <implicit>
 
+            @Destr2Anno(LAZY_EXPRESSION) [DestructuringDeclarationContainerVariableMarkerKey=true, ReplSnippetTopLevelDeclaration=true] lval <destruct>: <implicit> = REPL_EXPRESSION_REF
             @SecondLeftAnno(LAZY_EXPRESSION) public final [DestructuringDeclarationContainerVariableKey=<local>/<destruct>, ReplSnippetTopLevelDeclaration=true] val c: <implicit> = REPL_EXPRESSION_REF
                 public get(): <implicit>
 

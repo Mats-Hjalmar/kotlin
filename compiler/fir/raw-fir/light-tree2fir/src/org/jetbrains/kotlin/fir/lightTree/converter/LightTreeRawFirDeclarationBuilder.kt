@@ -2930,7 +2930,7 @@ class LightTreeRawFirDeclarationBuilder(
                                 name = Name.special("<destruct>"),
                                 initializer = destructuringDeclaration.initializer,
                                 extractedAnnotations = destructuringDeclaration.annotations,
-                                origin = FirDeclarationOrigin.Synthetic.ScriptTopLevelDestructuringDeclarationContainer
+                                origin = FirDeclarationOrigin.Synthetic.TopLevelDestructuringDeclarationContainer.Script,
                             ).apply {
                                 isScriptTopLevelDeclaration = true
                                 isDestructuringDeclarationContainerVariable = true
