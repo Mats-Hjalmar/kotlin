@@ -33,6 +33,7 @@ import org.jetbrains.kotlin.name.StandardClassIds
 @OptIn(InternalSymbolFinderAPI::class)
 abstract class IrBuiltIns : SymbolFinderHolder {
     abstract val irFactory: IrFactory
+    open var functionFactory: IrAbstractFunctionFactory? = null
 
     abstract val anyType: IrType
     abstract val anyClass: IrClassSymbol

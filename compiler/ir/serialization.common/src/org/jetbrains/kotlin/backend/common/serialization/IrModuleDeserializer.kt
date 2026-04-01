@@ -143,7 +143,7 @@ class IrModuleDeserializerWithBuiltIns(
         symbolTable,
         signatureComputer::computeSignature,
         onDeserializedClass
-    )
+    ).apply { builtIns.functionFactory = this } // TODO remove functionFactory when new symbol finder is implemented KT-81659
 
     private val irBuiltInsMap = builtIns.knownBuiltins.associate {
         val symbol = (it as IrSymbolOwner).symbol
