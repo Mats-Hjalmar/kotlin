@@ -1,4 +1,4 @@
-// LANGUAGE: +ValueClasses
+// LANGUAGE: +ValueClasses, -PropertyParamAnnotationDefaultTargetMode
 // IGNORE_BACKEND_K1: ANY
 // TARGET_BACKEND: JVM
 // CHECK_BYTECODE_LISTING
