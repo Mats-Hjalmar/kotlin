@@ -6,6 +6,7 @@
 package org.jetbrains.kotlin.ir.validation.checkers.context
 
 import org.jetbrains.kotlin.ir.IrElement
+import org.jetbrains.kotlin.ir.declarations.IrProperty
 import org.jetbrains.kotlin.ir.declarations.IrTypeParametersContainer
 
 object TypeParameterScopeUpdater : ContextUpdater {
@@ -14,10 +15,16 @@ object TypeParameterScopeUpdater : ContextUpdater {
         element: IrElement,
         block: () -> Unit,
     ) {
-        if (element is IrTypeParametersContainer) {
-            context.withTypeParametersInScope(element, block)
-        } else {
-            block()
+        when (element) {
+            is IrProperty -> {
+                element.getter?.let { context.withTypeParametersInScope(it, block) }
+                element.setter?.let { setter ->
+                    setter.typeParameters.forEach { context.typeParameterScopeStack.addToCurrentScope(it.symbol) }
+                }
+            }
+            is IrTypeParametersContainer -> context.withTypeParametersInScope(element, block)
+            else -> block()
+
         }
     }
 }

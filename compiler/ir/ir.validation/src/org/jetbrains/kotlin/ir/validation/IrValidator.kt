@@ -11,12 +11,7 @@ import org.jetbrains.kotlin.cli.common.messages.MessageCollector
 import org.jetbrains.kotlin.config.IrVerificationMode
 import org.jetbrains.kotlin.ir.IrBuiltIns
 import org.jetbrains.kotlin.ir.IrElement
-import org.jetbrains.kotlin.ir.declarations.IrClass
-import org.jetbrains.kotlin.ir.declarations.IrDeclarationBase
-import org.jetbrains.kotlin.ir.declarations.IrDeclarationOrigin
-import org.jetbrains.kotlin.ir.declarations.IrFile
-import org.jetbrains.kotlin.ir.declarations.IrModuleFragment
-import org.jetbrains.kotlin.ir.declarations.IrReplSnippet
+import org.jetbrains.kotlin.ir.declarations.*
 import org.jetbrains.kotlin.ir.expressions.IrConstructorCall
 import org.jetbrains.kotlin.ir.symbols.IrSymbol
 import org.jetbrains.kotlin.ir.types.IrType
@@ -96,6 +91,51 @@ private class IrFileValidator(
             @Suppress("UNCHECKED_CAST")
             (checker as IrElementChecker<IrElement>).check(element, context)
         }
+    }
+
+    override fun visitClass(declaration: IrClass) {
+        var block = { super.visitClass(declaration) }
+        for (contextUpdater in contextUpdaters) {
+            val currentBlock = block
+            block = { contextUpdater.runInNewContext(context, declaration, currentBlock) }
+        }
+        block()
+    }
+
+    override fun visitTypeAlias(declaration: IrTypeAlias) {
+        var block = { super.visitTypeAlias(declaration) }
+        for (contextUpdater in contextUpdaters) {
+            val currentBlock = block
+            block = { contextUpdater.runInNewContext(context, declaration, currentBlock) }
+        }
+        block()
+    }
+
+    override fun visitSimpleFunction(declaration: IrSimpleFunction) {
+        var block = { super.visitSimpleFunction(declaration) }
+        for (contextUpdater in contextUpdaters) {
+            val currentBlock = block
+            block = { contextUpdater.runInNewContext(context, declaration, currentBlock) }
+        }
+        block()
+    }
+
+    override fun visitConstructor(declaration: IrConstructor) {
+        var block = { super.visitConstructor(declaration) }
+        for (contextUpdater in contextUpdaters) {
+            val currentBlock = block
+            block = { contextUpdater.runInNewContext(context, declaration, currentBlock) }
+        }
+        block()
+    }
+
+    override fun visitProperty(declaration: IrProperty) {
+        var block = { super.visitProperty(declaration) }
+        for (contextUpdater in contextUpdaters) {
+            val currentBlock = block
+            block = { contextUpdater.runInNewContext(context, declaration, currentBlock) }
+        }
+        block()
     }
 
     override fun visitAnnotationUsage(annotationUsage: IrConstructorCall) {
