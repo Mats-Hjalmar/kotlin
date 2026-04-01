@@ -2370,7 +2370,7 @@ object FirErrorsDefaultMessages : BaseDiagnosticRendererFactory() {
         map.put(VALUE_CLASS_EMPTY_CONSTRUCTOR, "{0} class must have at least one primary constructor parameter.", STRING)
         map.put(
             VALUE_CLASS_CONSTRUCTOR_NOT_FINAL_READ_ONLY_PARAMETER,
-            "{0} class primary constructor must only have final read-only ('val') property parameters.",
+            "{0} class primary constructor must only have final read-only (''val'') property parameters.",
             STRING,
         )
         map.put(
