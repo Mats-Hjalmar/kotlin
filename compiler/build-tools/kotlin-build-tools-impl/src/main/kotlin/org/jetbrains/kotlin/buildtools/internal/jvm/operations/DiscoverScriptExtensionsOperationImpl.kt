@@ -11,8 +11,10 @@ import org.jetbrains.kotlin.buildtools.api.KotlinLogger
 import org.jetbrains.kotlin.buildtools.api.ProjectId
 import org.jetbrains.kotlin.buildtools.api.jvm.operations.DiscoverScriptExtensionsOperation
 import org.jetbrains.kotlin.buildtools.internal.*
+import org.jetbrains.kotlin.config.KotlinCompilerVersion
 import org.jetbrains.kotlin.scripting.compiler.plugin.impl.reporter
 import org.jetbrains.kotlin.scripting.definitions.ScriptDefinitionsFromClasspathDiscoverySource
+import org.jetbrains.kotlin.tooling.core.KotlinToolingVersion
 import java.nio.file.Path
 import kotlin.script.experimental.jvm.defaultJvmScriptingHostConfiguration
 
@@ -49,6 +51,9 @@ internal class DiscoverScriptExtensionsOperationImpl private constructor(
 
     @UseFromImplModuleRestricted
     override fun <V> set(key: DiscoverScriptExtensionsOperation.Option<V>, value: V) {
+        if (key.availableSinceVersion.toKotlinToolingVersion() > KotlinToolingVersion(KotlinCompilerVersion.VERSION)) {
+            throw IllegalStateException("${key.id} is available only since ${key.availableSinceVersion}")
+        }
         options[key] = value
     }
 

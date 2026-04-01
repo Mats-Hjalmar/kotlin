@@ -5,7 +5,9 @@
 
 package org.jetbrains.kotlin.buildtools.internal
 
+import org.jetbrains.kotlin.buildtools.api.KotlinReleaseVersion
 import org.jetbrains.kotlin.buildtools.api.internal.BaseOption
+import org.jetbrains.kotlin.tooling.core.KotlinToolingVersion
 import kotlin.reflect.KClass
 import kotlin.reflect.jvm.jvmName
 
@@ -78,4 +80,12 @@ internal fun initializeOptions(klazz: KClass<*>, options: Options) {
         }
         jClass = jClass.superclass
     }
+}
+
+internal fun hasAvailableSinceVersionMethod(key: BaseOption<*>): Boolean {
+    return key::class.java.methods.any { it.name == "getAvailableSinceVersion" }
+}
+
+internal fun KotlinReleaseVersion.toKotlinToolingVersion(): KotlinToolingVersion {
+    return KotlinToolingVersion(major, minor, patch, null)
 }

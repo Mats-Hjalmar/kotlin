@@ -54,6 +54,7 @@ import org.jetbrains.kotlin.cli.jvm.K2JVMCompiler
 import org.jetbrains.kotlin.cli.jvm.compiler.setupIdeaStandaloneExecution
 import org.jetbrains.kotlin.compilerRunner.KotlinCompilerRunnerUtils
 import org.jetbrains.kotlin.compilerRunner.toArgumentStrings
+import org.jetbrains.kotlin.config.KotlinCompilerVersion
 import org.jetbrains.kotlin.config.LanguageVersion
 import org.jetbrains.kotlin.config.Services
 import org.jetbrains.kotlin.daemon.client.BasicCompilerServicesWithResultsFacadeServer
@@ -64,6 +65,7 @@ import org.jetbrains.kotlin.incremental.components.LookupInfo
 import org.jetbrains.kotlin.incremental.components.LookupTracker
 import org.jetbrains.kotlin.incremental.storage.FileLocations
 import org.jetbrains.kotlin.progress.CompilationCanceledStatus
+import org.jetbrains.kotlin.tooling.core.KotlinToolingVersion
 import java.io.ByteArrayOutputStream
 import java.io.File
 import java.io.ObjectOutputStream
@@ -118,6 +120,12 @@ internal class JvmCompilationOperationImpl private constructor(
 
     @UseFromImplModuleRestricted
     override fun <V> set(key: JvmCompilationOperation.Option<V>, value: V) {
+        if (hasAvailableSinceVersionMethod(key) && key.availableSinceVersion.toKotlinToolingVersion() > KotlinToolingVersion(
+                KotlinCompilerVersion.VERSION
+            )
+        ) {
+            throw IllegalStateException("${key.id} is available only since ${key.availableSinceVersion}")
+        }
         options[key] = value
     }
 
@@ -342,7 +350,8 @@ internal class JvmCompilationOperationImpl private constructor(
         arguments.freeArgs += sources.map { it.absolutePathStringOrThrow() } // TODO: pass the sources explicitly KT-62759
         arguments.destination = destinationDirectory.absolutePathStringOrThrow()
 
-        val daemonCompileOptions = toDaemonCompilationOptions(loggerAdapter.kotlinLogger.isDebugEnabled, kotlinFilenameExtensions, arguments)
+        val daemonCompileOptions =
+            toDaemonCompilationOptions(loggerAdapter.kotlinLogger.isDebugEnabled, kotlinFilenameExtensions, arguments)
         loggerAdapter.kotlinLogger.info("Options for KOTLIN DAEMON: $daemonCompileOptions")
         val isIncrementalCompilation = daemonCompileOptions is IncrementalCompilationOptions
         if (isIncrementalCompilation && daemonCompileOptions.useJvmFirRunner) {
@@ -514,7 +523,7 @@ internal class JvmCompilationOperationImpl private constructor(
     private fun makeConfigurationInputs(
         icConfiguration: HasSnapshotBasedIcOptionsAccessor,
         verifiedPreciseJavaTracking: Boolean,
-        kotlinFilenameExtensions: Set<String>
+        kotlinFilenameExtensions: Set<String>,
     ): ConfigurationInputs? {
         return if (icConfiguration[TRACK_CONFIGURATION_INPUTS]) {
             ConfigurationInputs(

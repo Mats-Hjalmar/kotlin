@@ -15,7 +15,11 @@ import org.jetbrains.kotlin.buildtools.internal.BaseOptionWithDefault
 import org.jetbrains.kotlin.buildtools.internal.DeepCopyable
 import org.jetbrains.kotlin.buildtools.internal.Options
 import org.jetbrains.kotlin.buildtools.internal.UseFromImplModuleRestricted
+import org.jetbrains.kotlin.buildtools.internal.hasAvailableSinceVersionMethod
 import org.jetbrains.kotlin.buildtools.internal.initializeOptions
+import org.jetbrains.kotlin.buildtools.internal.toKotlinToolingVersion
+import org.jetbrains.kotlin.config.KotlinCompilerVersion
+import org.jetbrains.kotlin.tooling.core.KotlinToolingVersion
 import java.nio.file.Path
 
 internal class JvmSnapshotBasedIncrementalCompilationConfigurationImpl private constructor(
@@ -77,6 +81,12 @@ internal class JvmSnapshotBasedIncrementalCompilationConfigurationImpl private c
 
     @UseFromImplModuleRestricted
     override fun <V> set(key: JvmSnapshotBasedIncrementalCompilationConfiguration.Option<V>, value: V) {
+        if (hasAvailableSinceVersionMethod(key) && key.availableSinceVersion.toKotlinToolingVersion() > KotlinToolingVersion(
+                KotlinCompilerVersion.VERSION
+            )
+        ) {
+            throw IllegalStateException("${key.id} is available only since ${key.availableSinceVersion}")
+        }
         options.options[key] = value
     }
 

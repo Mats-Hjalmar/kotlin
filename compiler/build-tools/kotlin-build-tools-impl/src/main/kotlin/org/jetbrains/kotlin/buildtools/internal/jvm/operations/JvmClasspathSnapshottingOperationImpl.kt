@@ -13,7 +13,9 @@ import org.jetbrains.kotlin.buildtools.api.jvm.ClasspathEntrySnapshot
 import org.jetbrains.kotlin.buildtools.api.jvm.operations.JvmClasspathSnapshottingOperation
 import org.jetbrains.kotlin.buildtools.internal.*
 import org.jetbrains.kotlin.buildtools.internal.trackers.getMetricsReporter
+import org.jetbrains.kotlin.config.KotlinCompilerVersion
 import org.jetbrains.kotlin.incremental.classpathDiff.ClasspathEntrySnapshotter
+import org.jetbrains.kotlin.tooling.core.KotlinToolingVersion
 import java.nio.file.Path
 
 internal class JvmClasspathSnapshottingOperationImpl private constructor(
@@ -41,6 +43,12 @@ internal class JvmClasspathSnapshottingOperationImpl private constructor(
 
     @UseFromImplModuleRestricted
     override fun <V> set(key: JvmClasspathSnapshottingOperation.Option<V>, value: V) {
+        if (hasAvailableSinceVersionMethod(key) && key.availableSinceVersion.toKotlinToolingVersion() > KotlinToolingVersion(
+                KotlinCompilerVersion.VERSION
+            )
+        ) {
+            throw IllegalStateException("${key.id} is available only since ${key.availableSinceVersion}")
+        }
         options[key] = value
     }
 
