@@ -349,8 +349,16 @@ Passing `Codegen` phase allows to get LLVM IR right after translation from Kotli
 `LTOBitcodeOptimization` phase allows to see the result of LLVM optimization pipeline. The list of phases that support LLVM IR dumping is constantly changing, so check out compiler sources
 if you want to get the full list of such phases.
 
-It's also possible to dump LLVM IR after LLVM passes: just use `llvm:LLVMPassName` for `<PhaseName>`.
-The output logic and file naming is slightly different (but it matches `opt -print-after=...` exactly):
+It's also possible to dump LLVM IR after LLVM passes. Use `<PhaseName>:<LLVMPassName>` to dump after `LLVMPassName` while executing `PhaseName`
+in Kotlin compiler. For example,
+
+```shell script
+mkdir llvm-ir
+kotlinc-native main.kt -Xsave-llvm-ir-after=ModuleBitcodeOptimization:always-inline -Xsave-llvm-ir-directory=llvm-ir/
+```
+
+will dump LLVM IR in `llvm-ir/ModuleBitcodeOptimization/<...>-module-AlwaysInlinerPass-after.ll`.
+The output logic and file naming differs from the compiler, but it matches `opt -print-after=...` exactly:
 for example, if a pass is a function pass, there will be `n` files created with each of the `n` functions
 on which the pass ran.
 

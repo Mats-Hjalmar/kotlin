@@ -53,7 +53,38 @@ data class LlvmPipelineConfig(
         val sspMode: StackProtectorMode = StackProtectorMode.NO,
         val saveIrAfterPasses: List<String> = emptyList(),
         val saveIrDirectory: java.io.File? = null,
-)
+) {
+    /**
+     * Create a copy of [LlvmPipelineConfig] setting up options to dump IR
+     */
+    internal fun copyConfiguringSaveIr(context: NativeBackendPhaseContext, phase: String): LlvmPipelineConfig {
+        val passes = context.config.configuration.saveLlvmIr.mapNotNull {
+            val llvmPassPrefix = "$phase:"
+            if (it.startsWith(llvmPassPrefix)) {
+                it.removePrefix(llvmPassPrefix)
+            } else {
+                null
+            }
+        }
+        val saveIrDirectory = run {
+            if (passes.isEmpty()) {
+                null
+            } else {
+                val dir = context.config.saveLlvmIrDirectory
+                if (dir.exists()) {
+                    dir.resolve(phase) // This subdirectory does not have to exist: llvm will create it itself
+                } else {
+                    context.messageCollector.report(
+                            CompilerMessageSeverity.WARNING,
+                            "Cannot dump LLVM IR to non-existent location: ${dir.absolutePath}")
+                    null
+                }
+            }
+        }
+        val saveIrAfterPasses = if (saveIrDirectory == null) emptyList() else passes
+        return copy(saveIrAfterPasses = saveIrAfterPasses, saveIrDirectory = saveIrDirectory)
+    }
+}
 
 private fun getCpuModel(context: NativeBackendPhaseContext): String {
     val target = context.config.target
@@ -163,29 +194,6 @@ internal fun createLTOFinalPipelineConfig(
         context.shouldContainDebugInfo() -> null
         else -> null
     }
-    val saveIrAfterPasses = context.config.configuration.saveLlvmIr.mapNotNull {
-        val llvmPassPrefix = "llvm:"
-        if (it.startsWith(llvmPassPrefix)) {
-            it.removePrefix(llvmPassPrefix)
-        } else {
-            null
-        }
-    }
-    val saveIrDirectory = run {
-        if (saveIrAfterPasses.isEmpty()) {
-            null
-        } else {
-            val dir = context.config.saveLlvmIrDirectory
-            if (dir.exists()) {
-                dir
-            } else {
-                context.messageCollector.report(
-                        CompilerMessageSeverity.WARNING,
-                        "Cannot dump LLVM IR to non-existent location: ${dir.absolutePath}")
-                null
-            }
-        }
-    }
 
     return LlvmPipelineConfig(
             targetTriple,
@@ -205,8 +213,6 @@ internal fun createLTOFinalPipelineConfig(
             modulePasses = config.llvmModulePasses,
             ltoPasses = config.llvmLTOPasses,
             sspMode = config.stackProtectorMode,
-            saveIrAfterPasses = saveIrAfterPasses,
-            saveIrDirectory = saveIrDirectory,
     )
 }
 
@@ -268,7 +274,7 @@ abstract class LlvmOptimizationPipeline(
                     targetMachine,
                     InlinerThreshold = config.inlineThreshold ?: -1,
                     Profile = it,
-                    SaveIRAfterPasses = config.saveIrAfterPasses.joinToString(","),
+                    SaveIRAfterPasses = config.saveIrAfterPasses.joinToString(",").takeIf { it.isNotEmpty() },
                     SaveIRDirectory = config.saveIrDirectory?.absolutePath,
             )
         }
