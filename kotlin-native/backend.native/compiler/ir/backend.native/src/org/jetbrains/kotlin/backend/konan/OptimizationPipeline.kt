@@ -260,6 +260,8 @@ abstract class LlvmOptimizationPipeline(
         }
         if (passDescription.isEmpty()) return
         val (errorCode, profile) = withLLVMPassesProfile(performanceManager != null || config.timePasses, pipelineName) {
+            // NOTE: This call is not thread-safe, because it may write into global memory, when configuring CLI-defined options.
+            //       See `LLVMKotlinRunPasses` declaration in the header file for the details.
             LLVMKotlinRunPasses(
                     llvmModule,
                     passDescription,

@@ -24,6 +24,10 @@ int LLVMInlineCall(LLVMValueRef call);
 
 /// Run `Passes` on module `M`.
 /// When `Profile` is not `NULL` also collect profiling data and store the result in it.
+/// NOTE: This function is not thread-safe, because it may write into global variables
+///       by modifying CLI-defined options. Currently these arguments affect global environment:
+///       - SaveIRAfterPasses
+///       - SaveIRDirectory
 LLVMErrorRef LLVMKotlinRunPasses(
         LLVMModuleRef M,
         const char *Passes,

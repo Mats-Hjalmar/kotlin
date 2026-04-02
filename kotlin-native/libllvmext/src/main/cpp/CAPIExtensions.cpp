@@ -54,11 +54,13 @@ public:
         IrDumpDirectory = Opts["ir-dump-directory"];
     }
 
+    // NOTE: Avoid adding new CLI arguments overrides as much as possible, as this makes
+    //       `LLVMKotlinRunPasses` thread unsafe.
+    //       When adding new ones, update `LLVMKotlinRunPasses` doc comment as well.
     Error Parse(
         const char *SaveIRAfterPasses,
         const char *SaveIRDirectory
     ) {
-        // TODO: Use mutex to make sure that we don't run in parallel different command line configurations.
         unsigned OptPos = 0;
         if (SaveIRAfterPasses != nullptr) {
             if (auto Err = SetOption(OptPos++, PrintAfter, SaveIRAfterPasses)) {
@@ -74,12 +76,14 @@ public:
     }
 
     ~KotlinRunPassesCommandLineHolder() {
-        // TODO: only reset the options we've set.
-        cl::ResetAllOptionOccurrences();
+        for (auto* Opt : ModifiedOptions) {
+            Opt->setDefault();
+        }
     }
 
 private:
     Error SetOption(unsigned OptPos, cl::Option* Opt, StringRef Val) {
+        ModifiedOptions.push_back(Opt);
         if (Opt->getMiscFlags() & cl::MiscFlags::CommaSeparated) {
             StringRef::size_type Pos = Val.find(',');
             while (Pos != StringRef::npos) {
@@ -101,6 +105,7 @@ private:
 
     cl::Option* PrintAfter;
     cl::Option* IrDumpDirectory;
+    SmallVector<cl::Option*> ModifiedOptions;
 };
 
 }
