@@ -98,7 +98,6 @@ object Ordering : TemplateGroupBase() {
                 Use [reversedArray] if you need to get the result in an array.
                 """.trimIndent()
             }
-            see("reversedArray")
         }
         returns("List<T>")
         body {
@@ -136,10 +135,9 @@ object Ordering : TemplateGroupBase() {
             """
             Returns an array with elements of this array in reversed order.
             
-            Use [reversed] if you need to get the result in a list.
+            Use [reversed][kotlin.collections.reversed] if you need to get the result in a list.
             """.trimIndent()
         }
-        see("reversed")
         returns("SELF")
         body(InvariantArraysOfObjects) {
             """
@@ -210,7 +208,6 @@ object Ordering : TemplateGroupBase() {
                 Use [sortedArray] if you need to get the result in an array.
                 """.trimIndent()
             }
-            see("sortedArray")
         }
         if (f != ArraysOfPrimitives && f != ArraysOfUnsigned) {
             appendStableSortNote()
@@ -275,7 +272,6 @@ object Ordering : TemplateGroupBase() {
             Use [sorted] if you need to get the result in a list.
             """.trimIndent()
         }
-        see("sorted")
         specialFor(InvariantArraysOfObjects) {
             appendStableSortNote()
         }
@@ -333,7 +329,6 @@ object Ordering : TemplateGroupBase() {
                 Use [sortedArrayDescending] if you need to get the result in an array.
                 """.trimIndent()
             }
-            see("sortedArrayDescending")
         }
         if (f != ArraysOfPrimitives && f != ArraysOfUnsigned) {
             appendStableSortNote()
@@ -375,7 +370,6 @@ object Ordering : TemplateGroupBase() {
         specialFor(InvariantArraysOfObjects) {
             appendStableSortNote()
         }
-        see("sortedDescending")
         typeParam("T : Comparable<T>")
         returns("SELF")
         body(InvariantArraysOfObjects) {
@@ -409,7 +403,6 @@ object Ordering : TemplateGroupBase() {
                 Use [sortedArrayWith] if you need to get the result in an array.
                 """.trimIndent()
             }
-            see("sortedArrayWith")
         }
         if (f != ArraysOfPrimitives) {
             appendStableSortNote()
@@ -467,7 +460,6 @@ object Ordering : TemplateGroupBase() {
             """.trimIndent()
         }
         appendStableSortNote()
-        see("sortedWith")
         returns("SELF")
         body {
             """
