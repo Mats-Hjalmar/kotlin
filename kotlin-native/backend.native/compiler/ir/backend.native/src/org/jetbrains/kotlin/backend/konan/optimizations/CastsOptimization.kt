@@ -547,7 +547,7 @@ internal class CastsOptimization(val context: Context) : BodyLoweringPass {
                         createPhantomVariable(variable, createPhantomValueAt(variable, irElement)) // This is basically a phi node.
                 }
                 return VisitorResult(
-                        Predicates.optimizeAwayComplexTerms(cfmpInfo.predicate, complexTermsMask),
+                        cfmpInfo.predicate,
                         cfmpInfo.phiNodeAlias.takeIf { it != multipleValuesMarker }
                 )
             }
@@ -1095,7 +1095,7 @@ internal class CastsOptimization(val context: Context) : BodyLoweringPass {
                     VisitorResult(handleDoWhileLoop(loop, data))
 
             fun tryOptimizeTypeCheck(expression: IrTypeOperatorCall, variable: IrValueDeclaration, predicate: Predicate) {
-                val fullPredicate = getFullPredicate(predicate, true, 0)
+                val fullPredicate = getFullPredicate(predicate, false, 0)
                 context.logMultiple {
                     +"TYPE CHECK: ${expression.dump()}"
                     +"    ${fullPredicate.format(leafTerms)}"
