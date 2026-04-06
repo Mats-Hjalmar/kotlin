@@ -802,11 +802,15 @@ sealed class CFGNodeWithRevisableFunctionCall(
         _fir = updatedFir
     }
 
+    /**
+     * In green code, [firAsFunctionCallOrNull] should always return non-`null` after body resolve.
+     * However, there are cases where CL might never get resolved, e.g., in
+     * RHS of an ambigous assign (`+=`) operator.
+     *
+     * In this case, the corresponding CFG nodes will still contain unresolved CLs as well.
+     */
     val firAsFunctionCallOrNull: FirFunctionCall?
         get() = _fir as? FirFunctionCall
-
-    val firAsFunctionCall: FirFunctionCall
-        get() = firAsFunctionCallOrNull ?: error("Unresolved collection literal in CFG node")
 }
 
 class FunctionCallArgumentsEnterNode(owner: ControlFlowGraph, fir: FirResolvableToFunctionCall, level: Int) :

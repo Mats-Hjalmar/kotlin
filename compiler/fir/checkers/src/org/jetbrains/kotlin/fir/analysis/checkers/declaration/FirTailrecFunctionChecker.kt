@@ -75,7 +75,7 @@ object FirTailrecFunctionChecker : FirFunctionChecker(MppCheckerKind.Common) {
             override fun visitFunctionCallExitNode(node: FunctionCallExitNode) {
                 // instead of this node, its wrapping node is checked
                 if (node.isWrappedCollectionLiteralExitNode()) return
-                val functionCall = node.firAsFunctionCall.unwrappingFakeCallForCLOrSelf
+                val functionCall = node.firAsFunctionCallOrNull?.unwrappingFakeCallForCLOrSelf ?: return
                 val resolvedSymbol = functionCall.calleeReference.toResolvedCallableSymbol() as? FirNamedFunctionSymbol ?: return
                 if (resolvedSymbol != declaration.symbol) return
                 if (functionCall.arguments.size != resolvedSymbol.valueParameterSymbols.size && resolvedSymbol.isOverride) {
@@ -122,7 +122,7 @@ object FirTailrecFunctionChecker : FirFunctionChecker(MppCheckerKind.Common) {
 
     private fun FunctionCallExitNode.isWrappedCollectionLiteralExitNode(): Boolean {
         return followingNodes.any {
-            it is FunctionCallArgumentsExitNode && it.firAsFunctionCall.unwrappingFakeCallForCL == this.firAsFunctionCall
+            it is FunctionCallArgumentsExitNode && it.firAsFunctionCallOrNull?.unwrappingFakeCallForCL == this.firAsFunctionCallOrNull
         }
     }
 
