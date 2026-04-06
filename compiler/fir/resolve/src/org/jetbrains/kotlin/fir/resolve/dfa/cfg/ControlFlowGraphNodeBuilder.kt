@@ -113,20 +113,20 @@ fun ControlFlowGraphBuilder.createLoopBlockEnterNode(fir: FirLoop): LoopBlockEnt
 fun ControlFlowGraphBuilder.createLoopBlockExitNode(fir: FirLoop): LoopBlockExitNode =
     LoopBlockExitNode(currentGraph, fir, levelCounter)
 
-fun ControlFlowGraphBuilder.createFunctionCallArgumentsEnterNode(fir: FirFunctionCall): FunctionCallArgumentsEnterNode =
-    FunctionCallArgumentsEnterNode(currentGraph, fir, levelCounter)
+fun ControlFlowGraphBuilder.createFunctionCallArgumentsEnterNode(fir: FirResolvableToFunctionCall): FunctionCallArgumentsEnterNode =
+    FunctionCallArgumentsEnterNode(currentGraph, fir, levelCounter).also { registerCollectionLiteralNode(it) }
 
 fun ControlFlowGraphBuilder.createFunctionCallArgumentsExitNode(
-    fir: FirFunctionCall,
+    fir: FirResolvableToFunctionCall,
     explicitReceiverExitNode: CFGNode<*>,
 ): FunctionCallArgumentsExitNode =
-    FunctionCallArgumentsExitNode(currentGraph, fir, explicitReceiverExitNode, levelCounter)
+    FunctionCallArgumentsExitNode(currentGraph, fir, explicitReceiverExitNode, levelCounter).also { registerCollectionLiteralNode(it) }
 
-fun ControlFlowGraphBuilder.createFunctionCallEnterNode(fir: FirFunctionCall): FunctionCallEnterNode =
-    FunctionCallEnterNode(currentGraph, fir, levelCounter)
+fun ControlFlowGraphBuilder.createFunctionCallEnterNode(fir: FirResolvableToFunctionCall): FunctionCallEnterNode =
+    FunctionCallEnterNode(currentGraph, fir, levelCounter).also { registerCollectionLiteralNode(it) }
 
-fun ControlFlowGraphBuilder.createFunctionCallExitNode(fir: FirFunctionCall): FunctionCallExitNode =
-    FunctionCallExitNode(currentGraph, fir, levelCounter)
+fun ControlFlowGraphBuilder.createFunctionCallExitNode(fir: FirResolvableToFunctionCall): FunctionCallExitNode =
+    FunctionCallExitNode(currentGraph, fir, levelCounter).also { registerCollectionLiteralNode(it) }
 
 fun ControlFlowGraphBuilder.createCallableReferenceNode(fir: FirCallableReferenceAccess): CallableReferenceNode =
     CallableReferenceNode(currentGraph, fir, levelCounter)

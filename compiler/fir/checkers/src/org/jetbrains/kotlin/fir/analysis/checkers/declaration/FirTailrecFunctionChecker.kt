@@ -70,7 +70,7 @@ object FirTailrecFunctionChecker : FirFunctionChecker(MppCheckerKind.Common) {
             }
 
             override fun visitFunctionCallExitNode(node: FunctionCallExitNode) {
-                val functionCall = node.fir
+                val functionCall = node.firAsFunctionCall
                 val resolvedSymbol = functionCall.calleeReference.toResolvedCallableSymbol() as? FirNamedFunctionSymbol ?: return
                 if (resolvedSymbol != declaration.symbol) return
                 if (functionCall.arguments.size != resolvedSymbol.valueParameterSymbols.size && resolvedSymbol.isOverride) {

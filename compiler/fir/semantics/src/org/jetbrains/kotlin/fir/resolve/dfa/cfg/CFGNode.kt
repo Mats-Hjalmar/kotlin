@@ -785,8 +785,32 @@ class ResolvedQualifierNode(
     }
 }
 
-class FunctionCallArgumentsEnterNode(owner: ControlFlowGraph, override val fir: FirFunctionCall, level: Int) :
-    CFGNode<FirFunctionCall>(owner, level), EnterNodeMarker {
+sealed class CFGNodeWithRevisableFunctionCall(
+    owner: ControlFlowGraph,
+    fir: FirResolvableToFunctionCall,
+    level: Int,
+) : CFGNode<FirResolvableToFunctionCall>(owner, level) {
+    private var _fir = fir
+
+    override val fir: FirResolvableToFunctionCall
+        get() = _fir
+
+    fun setResolvedFunctionCall(updatedFir: FirFunctionCall) {
+        require(_fir !is FirFunctionCall) {
+            "Resolved function call is already set."
+        }
+        _fir = updatedFir
+    }
+
+    val firAsFunctionCallOrNull: FirFunctionCall?
+        get() = _fir as? FirFunctionCall
+
+    val firAsFunctionCall: FirFunctionCall
+        get() = firAsFunctionCallOrNull ?: error("Unresolved collection literal in CFG node")
+}
+
+class FunctionCallArgumentsEnterNode(owner: ControlFlowGraph, fir: FirResolvableToFunctionCall, level: Int) :
+    CFGNodeWithRevisableFunctionCall(owner, fir, level), EnterNodeMarker {
     override fun <R, D> accept(visitor: ControlFlowGraphVisitor<R, D>, data: D): R {
         return visitor.visitFunctionCallArgumentsEnterNode(this, data)
     }
@@ -794,24 +818,24 @@ class FunctionCallArgumentsEnterNode(owner: ControlFlowGraph, override val fir: 
 
 class FunctionCallArgumentsExitNode(
     owner: ControlFlowGraph,
-    override val fir: FirFunctionCall,
+    fir: FirResolvableToFunctionCall,
     var explicitReceiverExitNode: CFGNode<*>,
     level: Int,
-) : CFGNode<FirFunctionCall>(owner, level), ExitNodeMarker {
+) : CFGNodeWithRevisableFunctionCall(owner, fir, level), ExitNodeMarker {
     override fun <R, D> accept(visitor: ControlFlowGraphVisitor<R, D>, data: D): R {
         return visitor.visitFunctionCallArgumentsExitNode(this, data)
     }
 }
 
-class FunctionCallEnterNode(owner: ControlFlowGraph, override val fir: FirFunctionCall, level: Int)
-    : CFGNode<FirFunctionCall>(owner, level) {
+class FunctionCallEnterNode(owner: ControlFlowGraph, fir: FirResolvableToFunctionCall, level: Int)
+    : CFGNodeWithRevisableFunctionCall(owner, fir, level) {
     override fun <R, D> accept(visitor: ControlFlowGraphVisitor<R, D>, data: D): R {
         return visitor.visitFunctionCallEnterNode(this, data)
     }
 }
 
-class FunctionCallExitNode(owner: ControlFlowGraph, override val fir: FirFunctionCall, level: Int)
-    : CFGNode<FirFunctionCall>(owner, level) {
+class FunctionCallExitNode(owner: ControlFlowGraph, fir: FirResolvableToFunctionCall, level: Int)
+    : CFGNodeWithRevisableFunctionCall(owner, fir, level) {
     override val isUnion: Boolean
         get() = true
 

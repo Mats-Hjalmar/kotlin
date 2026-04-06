@@ -18,7 +18,7 @@ fun test() {
     var x: Int?
     if (cond()) {
         x = 42
-        foo([{ x = null }, {}], x.plus(42)) // non-inline
+        foo([{ x = null }, {}], <!SMARTCAST_IMPOSSIBLE!>x<!>.plus(42)) // non-inline
     } else {
         // for reference
         x = 42
@@ -28,7 +28,7 @@ fun test() {
     var y: Int?
     if (cond()) {
         y = 42
-        foo([{ y = null }], y.plus(42)) // inline
+        foo([{ y = null }], <!SMARTCAST_IMPOSSIBLE!>y<!>.plus(42)) // inline
     } else {
         y = 42
         foo(Z.of({ y = null }), <!SMARTCAST_IMPOSSIBLE!>y<!>.plus(42))
@@ -60,14 +60,14 @@ fun test() {
 fun test2() {
     var x: Int? = 42
     if (cond()) {
-        bar([{ x = null }, {}], x!!, x) // non-inline
+        bar([{ x = null }, {}], x!!, <!SMARTCAST_IMPOSSIBLE!>x<!>) // non-inline
     } else {
         bar(Z.of({ x = null }, {}), x!!, <!SMARTCAST_IMPOSSIBLE!>x<!>)
     }
 
     var y: Int? = 42
     if (cond()) {
-        bar([{ y = null }], y!!, y) // inline
+        bar([{ y = null }], y!!, <!SMARTCAST_IMPOSSIBLE!>y<!>) // inline
     } else {
         bar(Z.of({ y = null }), y!!, <!SMARTCAST_IMPOSSIBLE!>y<!>)
     }
@@ -94,14 +94,14 @@ fun test2() {
 fun test3() {
     var x: Int? = 42
     if (cond()) {
-        bar([{ x = 42 }, {}], x!!, x) // non-inline
+        bar([{ x = 42 }, {}], x!!, <!SMARTCAST_IMPOSSIBLE!>x<!>) // non-inline
     } else {
         bar(Z.of({ x = 42 }, {}), x!!, <!SMARTCAST_IMPOSSIBLE!>x<!>)
     }
 
     var y: Int? = 42
     if (cond()) {
-        bar([{ y = 42 }], y!!, y) // inline
+        bar([{ y = 42 }], y!!, <!SMARTCAST_IMPOSSIBLE!>y<!>) // inline
     } else {
         bar(Z.of({ y = 42 }), y!!, <!SMARTCAST_IMPOSSIBLE!>y<!>)
     }

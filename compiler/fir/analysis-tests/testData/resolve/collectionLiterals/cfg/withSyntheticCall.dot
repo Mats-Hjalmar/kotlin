@@ -17,19 +17,27 @@ digraph withSyntheticCall_kt {
             color=blue
             3 [label="Enter block"];
             4 [label="Enter variable declaration: lval cl1: R|kotlin/collections/List<kotlin/Int>|"];
-            5 [label="Const: Int(1)"];
-            6 [label="Const: Int(2)"];
-            7 [label="Const: Int(3)"];
             subgraph cluster_3 {
                 color=blue
-                8 [label="Function call arguments enter"];
-                9 [label="Function call arguments exit"];
+                5 [label="Function call arguments enter"];
+                subgraph cluster_4 {
+                    color=blue
+                    6 [label="Function call arguments enter"];
+                    7 [label="Const: Int(1)"];
+                    8 [label="Const: Int(2)"];
+                    9 [label="Const: Int(3)"];
+                    10 [label="Function call arguments exit"];
+                }
+                11 [label="Function call enter: Q|kotlin/collections|.R|kotlin/collections/listOf|<R|kotlin/Int|>(...)"];
+                12 [label="Function call exit: Q|kotlin/collections|.R|kotlin/collections/listOf|<R|kotlin/Int|>(...)" style="filled" fillcolor=yellow];
+                13 [label="Function call arguments exit"];
             }
-            10 [label="Function call exit: R|_synthetic/ACCEPT_SPECIFIC_TYPE_CALL|(...)" style="filled" fillcolor=yellow];
-            11 [label="Exit variable declaration: lval cl1: R|kotlin/collections/List<kotlin/Int>|"];
-            12 [label="Exit block"];
+            14 [label="Function call enter: R|_synthetic/ACCEPT_SPECIFIC_TYPE_CALL|(...)"];
+            15 [label="Function call exit: R|_synthetic/ACCEPT_SPECIFIC_TYPE_CALL|(...)" style="filled" fillcolor=yellow];
+            16 [label="Exit variable declaration: lval cl1: R|kotlin/collections/List<kotlin/Int>|"];
+            17 [label="Exit block"];
         }
-        13 [label="Exit function test" style="filled" fillcolor=red];
+        18 [label="Exit function test" style="filled" fillcolor=red];
     }
     2 -> {3};
     3 -> {4};
@@ -42,5 +50,10 @@ digraph withSyntheticCall_kt {
     10 -> {11};
     11 -> {12};
     12 -> {13};
+    13 -> {14};
+    14 -> {15};
+    15 -> {16};
+    16 -> {17};
+    17 -> {18};
 
 }

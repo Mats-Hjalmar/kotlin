@@ -5,9 +5,9 @@
 enum class E(val previous: E? = null) {
     X,
     Y(X),
-    Z([]),
-    T([X, Y]),
-    S(<!UNINITIALIZED_ENUM_COMPANION!>run<!> { [Z] }),
+    Z(<!UNINITIALIZED_ENUM_COMPANION!>[]<!>),
+    T(<!UNINITIALIZED_ENUM_COMPANION!>[X, Y]<!>),
+    S(<!UNINITIALIZED_ENUM_COMPANION!>run<!> { <!UNINITIALIZED_ENUM_COMPANION!>[Z]<!> }),
     ; // UNINITIALIZED_ENUM_COMPANION ?
 
     companion object {

@@ -2145,14 +2145,20 @@ open class FirExpressionsResolveTransformer(transformer: FirAbstractBodyResolveT
                     transformCollectionLiteralInAnnotation(collectionLiteral, data)
                 }
                 else -> {
+                    fun baseTransformation(it: FirCollectionLiteral) {
+                        dataFlowAnalyzer.enterCallArguments(it, it.arguments)
+                        it.replaceArgumentList(it.argumentList.transform(this, ResolutionMode.ContextDependent))
+                        dataFlowAnalyzer.exitCallArguments()
+                        dataFlowAnalyzer.enterFunctionCall(it)
+                        dataFlowAnalyzer.exitFunctionCall(it, callCompleted = false)
+                    }
                     collectionLiteral.transformAnnotations(transformer, data)
-                    collectionLiteral.transformChildren(transformer, ResolutionMode.ContextDependent)
                     if (data != ResolutionMode.ContextDependent) {
                         components.syntheticCallGenerator.resolveCollectionLiteralExpressionWithSyntheticOuterCall(
-                            collectionLiteral, data as? ResolutionMode.WithExpectedType, resolutionContext
+                            collectionLiteral, data as? ResolutionMode.WithExpectedType, resolutionContext, ::baseTransformation
                         )
                     } else {
-                        collectionLiteral
+                        collectionLiteral.also { baseTransformation(it) }
                     }
                 }
             }
