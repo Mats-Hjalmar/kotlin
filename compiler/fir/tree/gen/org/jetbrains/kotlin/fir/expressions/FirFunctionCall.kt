@@ -22,7 +22,7 @@ import org.jetbrains.kotlin.fir.visitors.FirVisitor
 /**
  * Generated from: [org.jetbrains.kotlin.fir.tree.generator.FirTree.functionCall]
  */
-abstract class FirFunctionCall : FirQualifiedAccessExpression(), FirCall {
+abstract class FirFunctionCall : FirQualifiedAccessExpression(), FirResolvableToFunctionCall {
     @UnresolvedExpressionTypeAccess
     abstract override val coneTypeOrNull: ConeKotlinType?
     abstract override val annotations: List<FirAnnotation>

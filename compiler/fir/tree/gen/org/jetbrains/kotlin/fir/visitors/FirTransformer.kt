@@ -347,6 +347,14 @@ abstract class FirTransformer<in D> : FirVisitor<FirElement, D>() {
         return transformLiteralExpression(literalExpression, data)
     }
 
+    open fun transformResolvableToFunctionCall(resolvableToFunctionCall: FirResolvableToFunctionCall, data: D): FirStatement {
+        return transformElement(resolvableToFunctionCall, data)
+    }
+
+    final override fun visitResolvableToFunctionCall(resolvableToFunctionCall: FirResolvableToFunctionCall, data: D): FirStatement {
+        return transformResolvableToFunctionCall(resolvableToFunctionCall, data)
+    }
+
     open fun transformFunctionCall(functionCall: FirFunctionCall, data: D): FirStatement {
         return transformElement(functionCall, data)
     }

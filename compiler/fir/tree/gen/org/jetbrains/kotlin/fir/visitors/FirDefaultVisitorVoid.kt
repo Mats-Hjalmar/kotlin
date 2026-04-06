@@ -87,6 +87,10 @@ abstract class FirDefaultVisitorVoid : FirVisitorVoid() {
         visitExpression(literalExpression)
     }
 
+    override fun visitResolvableToFunctionCall(resolvableToFunctionCall: FirResolvableToFunctionCall) {
+        visitCall(resolvableToFunctionCall)
+    }
+
     override fun visitIntegerLiteralOperatorCall(integerLiteralOperatorCall: FirIntegerLiteralOperatorCall) {
         visitFunctionCall(integerLiteralOperatorCall)
     }

@@ -347,6 +347,14 @@ abstract class FirVisitorVoid : FirVisitor<Unit, Nothing?>() {
         visitElement(literalExpression)
     }
 
+    final override fun visitResolvableToFunctionCall(resolvableToFunctionCall: FirResolvableToFunctionCall, data: Nothing?) {
+        visitResolvableToFunctionCall(resolvableToFunctionCall)
+    }
+
+    open fun visitResolvableToFunctionCall(resolvableToFunctionCall: FirResolvableToFunctionCall) {
+        visitElement(resolvableToFunctionCall)
+    }
+
     final override fun visitFunctionCall(functionCall: FirFunctionCall, data: Nothing?) {
         visitFunctionCall(functionCall)
     }

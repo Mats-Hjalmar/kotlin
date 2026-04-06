@@ -368,9 +368,17 @@ object FirTree : AbstractFirTreeBuilder() {
         """.trimIndent()
     }
 
+    val resolvableToFunctionCall by sealedElement(Expression) {
+        parent(call)
+
+        kDoc = """
+            Call that will be represented as [${functionCall.render()}] in the resolved FIR.
+        """.trimIndent()
+    }
+
     val functionCall: Element by element(Expression) {
         parent(qualifiedAccessExpression)
-        parent(call)
+        parent(resolvableToFunctionCall)
 
         +field("calleeReference", namedReference)
         +field("origin", functionCallOrigin)
@@ -386,7 +394,7 @@ object FirTree : AbstractFirTreeBuilder() {
 
     val collectionLiteral: Element by element(Expression) {
         parent(expression)
-        parent(call)
+        parent(resolvableToFunctionCall)
     }
 
     val checkNotNullCall: Element by element(Expression) {

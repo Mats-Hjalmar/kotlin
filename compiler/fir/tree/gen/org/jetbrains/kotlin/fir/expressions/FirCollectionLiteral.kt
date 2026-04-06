@@ -17,7 +17,7 @@ import org.jetbrains.kotlin.fir.visitors.FirVisitor
 /**
  * Generated from: [org.jetbrains.kotlin.fir.tree.generator.FirTree.collectionLiteral]
  */
-abstract class FirCollectionLiteral : FirExpression(), FirCall {
+abstract class FirCollectionLiteral : FirExpression(), FirResolvableToFunctionCall {
     abstract override val source: KtSourceElement?
     @UnresolvedExpressionTypeAccess
     abstract override val coneTypeOrNull: ConeKotlinType?
