@@ -1391,9 +1391,10 @@ class FirCallCompletionResultsWriterTransformer(
             val diagnostic = resolvedCalleeReference.diagnostic
             if (diagnostic is ConeConstraintSystemHasContradiction) {
                 val candidate = diagnostic.candidate as Candidate
-                val newSyntheticCallType = session.typeContext.commonSuperTypeOrNull(candidate.argumentMapping.keys.unwrapAtoms().map {
+                val argumentTypes = candidate.argumentMapping.keys.unwrapAtoms(unwrapCollectionLiterals = true).map {
                     it.resolvedType
-                })
+                }
+                val newSyntheticCallType = session.typeContext.commonSuperTypeOrNull(argumentTypes)
                 if (newSyntheticCallType != null && !newSyntheticCallType.hasError()) {
                     syntheticCall.replaceConeTypeOrNull(newSyntheticCallType)
                 }
@@ -1598,22 +1599,34 @@ private fun <K, V : Any> LinkedHashMap<out K, out V?>.filterValuesNotNull(): Lin
     return result
 }
 
-fun <V> LinkedHashMap<ConeResolutionAtom, V>.unwrapAtoms(): LinkedHashMap<FirExpression, V> {
-    return mapKeysToLinkedMap { it.unwrapAtom() }
+fun <V> LinkedHashMap<ConeResolutionAtom, V>.unwrapAtoms(
+    unwrapCollectionLiterals: Boolean = false,
+): LinkedHashMap<FirExpression, V> {
+    return mapKeysToLinkedMap { it.unwrapAtom(unwrapCollectionLiterals) }
 }
 
 inline fun <K1, K2, V> LinkedHashMap<K1, V>.mapKeysToLinkedMap(transform: (K1) -> K2): LinkedHashMap<K2, V> {
     return mapKeysTo(LinkedHashMap()) { transform(it.key) }
 }
 
-private fun Collection<ConeResolutionAtom>.unwrapAtoms(): List<FirExpression> {
-    return map { it.unwrapAtom() }
+private fun Collection<ConeResolutionAtom>.unwrapAtoms(
+    unwrapCollectionLiterals: Boolean = false,
+): List<FirExpression> {
+    return map { it.unwrapAtom(unwrapCollectionLiterals) }
 }
 
-private fun ConeResolutionAtom.unwrapAtom(): FirExpression {
+private fun ConeResolutionAtom.unwrapAtom(
+    /**
+     * The rule of thumb: if atoms are unwrapped to retrieve information like `resolvedType`,
+     * set [unwrapCollectionLiterals] to true.
+     * If the tree is mutated, do not [unwrapCollectionLiterals], because [FirCallCompletionResultsWriterTransformer]
+     * **must** visit CL node.
+     */
+    unwrapCollectionLiterals: Boolean,
+): FirExpression {
     return when (this) {
-        is ConeCollectionLiteralAtom -> subAtom?.unwrapAtom() ?: expression
-        is ConeResolutionAtomWithPostponedChild -> subAtom?.unwrapAtom() ?: expression
+        is ConeCollectionLiteralAtom if unwrapCollectionLiterals -> subAtom?.unwrapAtom(unwrapCollectionLiterals) ?: expression
+        is ConeResolutionAtomWithPostponedChild -> subAtom?.unwrapAtom(unwrapCollectionLiterals) ?: expression
         else -> expression
     }
 }
