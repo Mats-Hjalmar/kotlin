@@ -16,17 +16,20 @@ import org.jetbrains.kotlin.fir.declarations.FirFunction
 import org.jetbrains.kotlin.fir.declarations.utils.isOverride
 import org.jetbrains.kotlin.fir.declarations.utils.isTailRec
 import org.jetbrains.kotlin.fir.declarations.utils.visibility
+import org.jetbrains.kotlin.fir.expressions.FirFunctionCall
 import org.jetbrains.kotlin.fir.expressions.FirThisReceiverExpression
 import org.jetbrains.kotlin.fir.expressions.arguments
 import org.jetbrains.kotlin.fir.references.toResolvedCallableSymbol
+import org.jetbrains.kotlin.fir.resolve.calls.FirSyntheticFunctionSymbol
 import org.jetbrains.kotlin.fir.resolve.dfa.cfg.*
 import org.jetbrains.kotlin.fir.resolve.dfa.controlFlowGraph
 import org.jetbrains.kotlin.fir.resolve.toClassSymbol
+import org.jetbrains.kotlin.fir.symbols.SyntheticCallableId
 import org.jetbrains.kotlin.fir.symbols.impl.FirNamedFunctionSymbol
 import org.jetbrains.kotlin.fir.types.canBeNull
 import org.jetbrains.kotlin.fir.types.coneType
-import org.jetbrains.kotlin.utils.addToStdlib.firstIsInstance
 import org.jetbrains.kotlin.utils.addToStdlib.firstIsInstanceOrNull
+import org.jetbrains.kotlin.utils.addToStdlib.runIf
 
 object FirTailrecFunctionChecker : FirFunctionChecker(MppCheckerKind.Common) {
     context(context: CheckerContext, reporter: DiagnosticReporter)
@@ -70,7 +73,9 @@ object FirTailrecFunctionChecker : FirFunctionChecker(MppCheckerKind.Common) {
             }
 
             override fun visitFunctionCallExitNode(node: FunctionCallExitNode) {
-                val functionCall = node.firAsFunctionCall
+                // instead of this node, its wrapping node is checked
+                if (node.isWrappedCollectionLiteralExitNode()) return
+                val functionCall = node.firAsFunctionCall.unwrappingFakeCallForCLOrSelf
                 val resolvedSymbol = functionCall.calleeReference.toResolvedCallableSymbol() as? FirNamedFunctionSymbol ?: return
                 if (resolvedSymbol != declaration.symbol) return
                 if (functionCall.arguments.size != resolvedSymbol.valueParameterSymbols.size && resolvedSymbol.isOverride) {
@@ -97,6 +102,27 @@ object FirTailrecFunctionChecker : FirFunctionChecker(MppCheckerKind.Common) {
         })
         if (tailrecCount == 0) {
             reporter.reportOn(declaration.source, FirErrors.NO_TAIL_CALLS_FOUND)
+        }
+    }
+
+    /**
+     * Top-level CLs are wrapped in fake synthetic calls.
+     * These calls are not present in FIR, but present in CFG.
+     */
+    private val FirFunctionCall.unwrappingFakeCallForCL: FirFunctionCall?
+        get() {
+            val symbol = calleeReference.toResolvedCallableSymbol()
+            return runIf(symbol is FirSyntheticFunctionSymbol && symbol.callableId == SyntheticCallableId.ACCEPT_SPECIFIC_TYPE) {
+                arguments[0] as? FirFunctionCall
+            }
+        }
+
+    private val FirFunctionCall.unwrappingFakeCallForCLOrSelf: FirFunctionCall
+        get() = unwrappingFakeCallForCL ?: this
+
+    private fun FunctionCallExitNode.isWrappedCollectionLiteralExitNode(): Boolean {
+        return followingNodes.any {
+            it is FunctionCallArgumentsExitNode && it.firAsFunctionCall.unwrappingFakeCallForCL == this.firAsFunctionCall
         }
     }
 
