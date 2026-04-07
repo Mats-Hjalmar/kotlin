@@ -109,8 +109,7 @@ public actual fun print(message: Any?) {
 }
 
 @OptIn(ExperimentalWasmInterop::class)
-private fun wasiReadLineImpl(allocator: MemoryAllocator): ByteArray? {
-    val readBytes = mutableListOf<Byte>()
+private fun wasiPollOneOffImpl(allocator: MemoryAllocator) {
     val subscriptionPtr = allocator.allocate(20)
     (subscriptionPtr + 0).storeLong(USER_DATA)
     (subscriptionPtr + 8).storeByte(1)
@@ -118,6 +117,34 @@ private fun wasiReadLineImpl(allocator: MemoryAllocator): ByteArray? {
 
     val eventSize = 26
     val eventPtr = allocator.allocate(eventSize)
+
+    val rp0 = allocator.allocate(4)
+
+    val ret = wasiPollOneoff(
+        subscriptionPtr = subscriptionPtr.address.toInt(),
+        eventPtr = eventPtr.address.toInt(),
+        nSubscriptions = 1,
+        errorPtr = rp0.address.toInt()
+    )
+    if (ret != 0) {
+        throw WasiError(WasiErrorCode.entries[ret])
+    }
+
+    val eventsCount = rp0.loadInt()
+    check(eventsCount == 1) { "Unexpected WASI result" }
+    val eventUserdata = (eventPtr + 0).loadLong()
+    check(eventUserdata == USER_DATA) { "Unexpected WASI result" }
+    val eventRet = (eventPtr + 8).loadShort().toInt()
+    if (eventRet != 0) {
+        throw WasiError(WasiErrorCode.entries[eventRet])
+    }
+    val eventType = (eventPtr + 10).loadByte().toInt()
+    check(eventType == EVENT_FD_READ) { "Unexpected WASI result" }
+}
+
+@OptIn(ExperimentalWasmInterop::class)
+private fun wasiReadLineImpl(allocator: MemoryAllocator): ByteArray? {
+    val readBytes = mutableListOf<Byte>()
 
     val singleBytePtr = allocator.allocate(1)
     val ioVecPtr = allocator.allocate(8)
@@ -127,47 +154,26 @@ private fun wasiReadLineImpl(allocator: MemoryAllocator): ByteArray? {
     val rp0 = allocator.allocate(4)
 
     while (true) {
-        val pollOffRet = wasiPollOneoff(
-            subscriptionPtr = subscriptionPtr.address.toInt(),
-            eventPtr = eventPtr.address.toInt(),
-            nSubscriptions = 1,
+        val ret = wasiRawFdRead(
+            descriptor = STDIN,
+            gatherPtr = ioVecPtr.address.toInt(),
+            gatherSize = 1,
             errorPtr = rp0.address.toInt()
         )
-        if (pollOffRet != 0) {
-            throw WasiError(WasiErrorCode.entries[pollOffRet])
+        if (ret != 0) {
+            throw WasiError(WasiErrorCode.entries[ret])
         }
-
-        val eventsCount = rp0.loadInt()
-        check(eventsCount == 1) { "Unexpected WASI result" }
-        val eventUserdata = (eventPtr + 0).loadLong()
-        check(eventUserdata == USER_DATA) { "Unexpected WASI result" }
-        val eventError = WasiErrorCode.entries[(eventPtr + 8).loadShort().toInt()]
-        if (eventError != WasiErrorCode.SUCCESS) throw WasiError(eventError)
-        val eventType = (eventPtr + 10).loadByte().toInt()
-        check(eventType == EVENT_FD_READ) { "Unexpected WASI result" }
-
-        while (true) {
-            val readRet = wasiRawFdRead(
-                descriptor = STDIN,
-                gatherPtr = ioVecPtr.address.toInt(),
-                gatherSize = 1,
-                errorPtr = rp0.address.toInt()
-            )
-            if (readRet != 0) {
-                throw WasiError(WasiErrorCode.entries[readRet])
-            }
-            val readSize = rp0.loadInt()
-            if (readSize == 0) {
-                return null
-            }
-            check(readSize == 1) { "Unexpected WASI result" }
-
-            val readByte = singleBytePtr.loadByte()
-            if (readByte == 0x0A.toByte()) {
-                return readBytes.toByteArray()
-            }
-            readBytes.add(readByte)
+        val readSize = rp0.loadInt()
+        if (readSize == 0) {
+            return null
         }
+        check(readSize == 1) { "Unexpected WASI result" }
+
+        val readByte = singleBytePtr.loadByte()
+        if (readByte == 0x0A.toByte()) {
+            return readBytes.toByteArray()
+        }
+        readBytes.add(readByte)
     }
 }
 
@@ -192,5 +198,6 @@ public actual fun readln(): String = readlnOrNull() ?: throw ReadAfterEOFExcepti
  */
 @SinceKotlin("1.6")
 public actual fun readlnOrNull(): String? = withScopedMemoryAllocator { allocator ->
+    wasiPollOneOffImpl(allocator)
     wasiReadLineImpl(allocator)?.decodeToString()
 }
