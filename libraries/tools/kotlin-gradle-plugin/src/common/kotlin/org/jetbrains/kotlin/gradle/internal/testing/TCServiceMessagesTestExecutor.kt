@@ -110,25 +110,25 @@ class TCServiceMessagesTestExecutor(
                             " WorkingDir: ${processBuilder.directory()}"
                 )
 
-                val proc = processBuilder.start()
-                process = proc
-
-                // Test processes don't read from stdin.
-                proc.outputStream.close()
-
-                val readerThread = thread(name = "$description-stdout-reader", isDaemon = true) {
-                    try {
-                        proc.inputStream.use { input ->
-                            input.copyTo(handler)
-                        }
-                    } catch (_: IOException) {
-                        // Process was destroyed, stream closed — expected during stopNow()
-                    } finally {
-                        handler.close()
-                    }
-                }
-
                 val exitValue = client.root {
+                    val proc = processBuilder.start()
+                    process = proc
+
+                    // Test processes don't read from stdin.
+                    proc.outputStream.close()
+
+                    val readerThread = thread(name = "$description-stdout-reader", isDaemon = true) {
+                        try {
+                            proc.inputStream.use { input ->
+                                input.copyTo(handler)
+                            }
+                        } catch (_: IOException) {
+                            // Process was destroyed, stream closed — expected during stopNow()
+                        } finally {
+                            handler.close()
+                        }
+                    }
+
                     readerThread.join()
                     proc.waitFor()
                 }
