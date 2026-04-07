@@ -29,12 +29,12 @@ private external fun wasiRawFdWrite(descriptor: Int, scatterPtr: Int, scatterSiz
 /** Read from a file descriptor. Note: This is similar to `readv` in POSIX. */
 @ExperimentalWasmInterop
 @WasmImport("wasi_snapshot_preview1", "fd_read")
-private external fun _raw_wasm__fd_read(descriptor: Int, gatherPtr: Int, gatherSize: Int, errorPtr: Int): Int
+private external fun wasiRawFdRead(descriptor: Int, gatherPtr: Int, gatherSize: Int, errorPtr: Int): Int
 
 /** Concurrently poll for the occurrence of a set of events. */
 @ExperimentalWasmInterop
 @WasmImport("wasi_snapshot_preview1", "poll_oneoff")
-private external fun _raw_wasm__poll_oneoff(subscriptionPtr: Int, eventPtr: Int, nSubscriptions: Int, errorPtr: Int): Int
+private external fun wasiPollOneoff(subscriptionPtr: Int, eventPtr: Int, nSubscriptions: Int, errorPtr: Int): Int
 
 @OptIn(ExperimentalWasmInterop::class)
 private fun wasiPrintImpl(
@@ -127,7 +127,7 @@ private fun wasiReadLineImpl(allocator: MemoryAllocator): ByteArray? {
     val rp0 = allocator.allocate(4)
 
     while (true) {
-        val pollOffRet = _raw_wasm__poll_oneoff(
+        val pollOffRet = wasiPollOneoff(
             subscriptionPtr = subscriptionPtr.address.toInt(),
             eventPtr = eventPtr.address.toInt(),
             nSubscriptions = 1,
@@ -147,7 +147,7 @@ private fun wasiReadLineImpl(allocator: MemoryAllocator): ByteArray? {
         check(eventType == EVENT_FD_READ) { "Unexpected WASI result" }
 
         while (true) {
-            val readRet = _raw_wasm__fd_read(
+            val readRet = wasiRawFdRead(
                 descriptor = STDIN,
                 gatherPtr = ioVecPtr.address.toInt(),
                 gatherSize = 1,
@@ -171,10 +171,6 @@ private fun wasiReadLineImpl(allocator: MemoryAllocator): ByteArray? {
     }
 }
 
-private fun readLineImpl(): String? = withScopedMemoryAllocator { allocator ->
-    wasiReadLineImpl(allocator)?.decodeToString()
-}
-
 /**
  * Reads a line of input from the standard input stream and returns it,
  * or throws a [RuntimeException] if EOF has already been reached when [readln] is called.
@@ -195,4 +191,6 @@ public actual fun readln(): String = readlnOrNull() ?: throw ReadAfterEOFExcepti
  * The input is decoded using the system default Charset. A [CharacterCodingException] is thrown if input is malformed.
  */
 @SinceKotlin("1.6")
-public actual fun readlnOrNull(): String? = readLineImpl()
+public actual fun readlnOrNull(): String? = withScopedMemoryAllocator { allocator ->
+    wasiReadLineImpl(allocator)?.decodeToString()
+}
