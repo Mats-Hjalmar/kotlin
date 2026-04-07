@@ -478,7 +478,9 @@ internal class ExportModelGenerator(private val config: TypeScriptExportConfig) 
                     isStatic = isStatic,
                     isAbstract = isAbstract,
                     isProtected = isProtected,
-                ).withAttributes(property).withAttributes(getter)
+                )
+                    .withAttributes(property, ignoreDoc = true)
+                    .withAttributes(getter)
             )
             if (!property.isVal) {
                 accessors.add(
@@ -488,7 +490,9 @@ internal class ExportModelGenerator(private val config: TypeScriptExportConfig) 
                         isStatic = isStatic,
                         isAbstract = isAbstract,
                         isProtected = isProtected,
-                    ).withAttributes(property).withAttributes(setter)
+                    )
+                        .withAttributes(property, ignoreDoc = true)
+                        .withAttributes(setter)
                 )
             }
             return accessors

@@ -1,5 +1,5 @@
 /*
- * Copyright 2010-2025 JetBrains s.r.o. and Kotlin Programming Language contributors.
+ * Copyright 2010-2026 JetBrains s.r.o. and Kotlin Programming Language contributors.
  * Use of this source code is governed by the Apache 2.0 license that can be found in the license/LICENSE.txt file.
  */
 
@@ -120,8 +120,12 @@ public class ExportModelToTsDeclarations(private val moduleKind: ModuleKind) {
         return when (this) {
             is ExportedAttribute.DeprecatedAttribute -> indent + tsDeprecated(message)
             is ExportedAttribute.DefaultExport -> ""
+            is ExportedAttribute.Documentation -> buildTSDocComment(sections, indent)
         }
     }
+
+    internal fun buildTSDocComment(sections: List<String>, indent: String): String =
+        if (sections.isEmpty()) "" else "$indent /**\n$indent * " + sections.joinToString("\n$indent * ") + "\n$indent */"
 
     private fun ErrorDeclaration.generateTypeScriptString(): String {
         return "/* ErrorDeclaration: $message */"

@@ -1,0 +1,44 @@
+declare namespace JS_TESTS {
+    type Nullable<T> = T | null | undefined
+    function KtSingleton<T>(): T & (abstract new() => any);
+    function simpleDescription(): string;
+    function add(a: number, b: number): number;
+    function divide(dividend: number, divisor: number): number;
+    function parseIntValue(value: string): number;
+    function absolute(value: number): number;
+    function legacyAdd(a: number, b: number): number;
+    function oldFunction(): void;
+    function processText(input: string): string;
+    class User {
+        constructor(name: string, age: number);
+        get name(): string;
+        get age(): number;
+    }
+    namespace User {
+        /** @deprecated $metadata$ is used for internal purposes, please don't use it in your code, because it can be removed at any moment */
+        namespace $metadata$ {
+            const constructor: abstract new () => User;
+        }
+    }
+    interface Shape {
+        area(): number;
+        readonly __doNotUseOrImplementIt: {
+            readonly Shape: unique symbol;
+        };
+    }
+    abstract class MathUtils extends KtSingleton<MathUtils.$metadata$.constructor>() {
+        private constructor();
+    }
+    namespace MathUtils {
+        /** @deprecated $metadata$ is used for internal purposes, please don't use it in your code, because it can be removed at any moment */
+        namespace $metadata$ {
+            abstract class constructor {
+                get PI(): number;
+                circumference(radius: number): number;
+                private constructor();
+            }
+        }
+    }
+    function findFirst(predicate: (p0: number) => boolean): Nullable<number>;
+    function box(): string;
+}
