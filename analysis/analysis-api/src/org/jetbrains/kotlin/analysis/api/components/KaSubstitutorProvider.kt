@@ -68,6 +68,7 @@ public interface KaSubstitutorProvider : KaSessionComponent {
      *   [KaSubstitutor.Empty] is returned.
      *
      * [constructionPolicy] controls the way the unification substitutor is constructed.
+     * Only affects the construction when at least one of the involved types is generic, i.e., depends on a type parameter.
      * See [KaUnificationSubstitutorPolicy] for more information and code examples.
      *
      * #### Examples:
@@ -122,7 +123,9 @@ public interface KaSubstitutorProvider : KaSessionComponent {
      * - If [candidateTypesToTargetTypes] is empty, [KaSubstitutor.Empty] is returned as there can be no contradictions with no constraints.
      *
      * [constructionPolicy] controls the way the unification substitutor is constructed.
+     * Only affects the construction when at least one of the involved types is generic, i.e., depends on a type parameter.
      * See [KaUnificationSubstitutorPolicy] for more information and code examples.
+     *
      * #### Examples:
      *
      * ```
@@ -140,11 +143,11 @@ public interface KaSubstitutorProvider : KaSessionComponent {
      * fun <T : CharSequence, R : T> existentialOnly(candidate: Pair<T, R>, target: Pair<R, R>){}
      * ```
      *
-     * - `createSubtypingSubstitutor(List<CANDIDATE>, List<TARGET>, isStrict = true)` returns `null`,
-     *   as `List<CANDIDATE>` is not always a subtype of `List<TARGET>` (e.g., with `{ CANDIDATE = kotlin/Any, TARGET = kotlin/Int }`).
-     * - `createSubtypingSubstitutor(List<CANDIDATE>, List<TARGET>, isStrict = false)` returns
-     *   `KaSubstitutor { CANDIDATE -> kotlin/Int, TARGET -> kotlin/Int }`, as with such a substitution,
-     *   `List<CANDIDATE>` is a subtype of `List<TARGET>`.
+     * - `createSubtypingSubstitutor(Pair<T, R>, Pair<R, R>, KaUnificationSubstitutorPolicy.UNIVERSAl)` returns `null`,
+     *   as `Pair<T, R>` is not always a subtype of `Pair<R, R>` (e.g., with `{ T -> kotlin/CharSequence, R -> kotlin/String }`).
+     * - `createSubtypingSubstitutor(Pair<T, R>, Pair<R, R>, KaUnificationSubstitutorPolicy.EXISTENTIAL)` returns
+     *   `KaSubstitutor { R -> kotlin/CharSequence, T -> kotlin/CharSequence }`, as with such a substitution,
+     *   `Pair<T, R>` is a subtype of `Pair<R, R>`.
      *
      * @see KaUnificationSubstitutorPolicy.UNIVERSAL
      * @see KaUnificationSubstitutorPolicy.EXISTENTIAL
@@ -160,6 +163,7 @@ public interface KaSubstitutorProvider : KaSessionComponent {
 
 /**
  * [KaUnificationSubstitutorPolicy] determines the way unification [KaSubstitutor]s are created in [KaSubstitutorProvider].
+ * Note that the policy only affects the construction when at least one of the involved types is generic, i.e., depends on a type parameter.
  */
 @KaIdeApi
 public enum class KaUnificationSubstitutorPolicy {
@@ -364,6 +368,7 @@ public fun createInheritanceTypeSubstitutor(subClass: KaClassSymbol, superClass:
  *   [KaSubstitutor.Empty] is returned.
  *
  * [constructionPolicy] controls the way the unification substitutor is constructed.
+ * Only affects the construction when at least one of the involved types is generic, i.e., depends on a type parameter.
  * See [KaUnificationSubstitutorPolicy] for more information and code examples.
  *
  * #### Examples:
@@ -429,7 +434,9 @@ public fun createUnificationSubstitutor(
  * - If [candidateTypesToTargetTypes] is empty, [KaSubstitutor.Empty] is returned as there can be no contradictions with no constraints.
  *
  * [constructionPolicy] controls the way the unification substitutor is constructed.
+ * Only affects the construction when at least one of the involved types is generic, i.e., depends on a type parameter.
  * See [KaUnificationSubstitutorPolicy] for more information and code examples.
+ *
  * #### Examples:
  *
  * ```
@@ -447,11 +454,11 @@ public fun createUnificationSubstitutor(
  * fun <T : CharSequence, R : T> existentialOnly(candidate: Pair<T, R>, target: Pair<R, R>){}
  * ```
  *
- * - `createSubtypingSubstitutor(List<CANDIDATE>, List<TARGET>, isStrict = true)` returns `null`,
- *   as `List<CANDIDATE>` is not always a subtype of `List<TARGET>` (e.g., with `{ CANDIDATE = kotlin/Any, TARGET = kotlin/Int }`).
- * - `createSubtypingSubstitutor(List<CANDIDATE>, List<TARGET>, isStrict = false)` returns
- *   `KaSubstitutor { CANDIDATE -> kotlin/Int, TARGET -> kotlin/Int }`, as with such a substitution,
- *   `List<CANDIDATE>` is a subtype of `List<TARGET>`.
+ * - `createSubtypingSubstitutor(Pair<T, R>, Pair<R, R>, KaUnificationSubstitutorPolicy.UNIVERSAl)` returns `null`,
+ *   as `Pair<T, R>` is not always a subtype of `Pair<R, R>` (e.g., with `{ T -> kotlin/CharSequence, R -> kotlin/String }`).
+ * - `createSubtypingSubstitutor(Pair<T, R>, Pair<R, R>, KaUnificationSubstitutorPolicy.EXISTENTIAL)` returns
+ *   `KaSubstitutor { R -> kotlin/CharSequence, T -> kotlin/CharSequence }`, as with such a substitution,
+ *   `Pair<T, R>` is a subtype of `Pair<R, R>`.
  *
  * @see KaUnificationSubstitutorPolicy.UNIVERSAL
  * @see KaUnificationSubstitutorPolicy.EXISTENTIAL

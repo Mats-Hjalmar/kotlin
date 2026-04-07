@@ -248,8 +248,10 @@ internal class KaFirSubstitutorProvider(
             val substitutor = constraintSystem.fixTypeVariablesAndGetSubstitutor()
 
             return substitutor.takeIf {
-                // Some errors in the system like InferredEmptyIntersectionWarning can occur during the variable fixation,
-                // so they need to be additionally checked.
+                // Some errors in the system like can occur during the variable fixation, so they need to be additionally checked.
+                // `constraintSystem.hasContradiction` checks ERROR-level errors in the system.
+                // We also explicitly check for a WARNING-level error InferredEmptyIntersectionWarning to avoid mappings involving empty intersection types.
+                // It can be reported either as an ERROR (InferredEmptyIntersectionError) or a WARNING level issue depending on the language settings.
                 !constraintSystem.hasContradiction()
                         && constraintSystem.system.errors.none { error -> error is InferredEmptyIntersectionWarning }
                         && it.isUnificationCorrect(candidateTypesToTargetTypes)
