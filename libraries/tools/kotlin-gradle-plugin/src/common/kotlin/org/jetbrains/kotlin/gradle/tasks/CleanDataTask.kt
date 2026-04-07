@@ -6,6 +6,8 @@
 package org.jetbrains.kotlin.gradle.tasks
 
 import org.gradle.api.DefaultTask
+import org.gradle.api.provider.Provider
+import org.gradle.api.tasks.Input
 import org.gradle.api.tasks.TaskAction
 import org.gradle.work.DisableCachingByDefault
 import org.jetbrains.kotlin.gradle.InternalKotlinGradlePluginApi
@@ -16,6 +18,23 @@ import org.jetbrains.kotlin.gradle.InternalKotlinGradlePluginApi
 @DisableCachingByDefault
 @Deprecated("Scheduled for removal in Kotlin 2.4", level = DeprecationLevel.ERROR)
 open class CleanDataTask : DefaultTask() {
+
+    /**
+     * Path to folder.
+     * Use path instead of file to avoid file scanning for change check
+     */
+    @Suppress("DEPRECATION_ERROR")
+    @Deprecated("Scheduled for removal in Kotlin 2.4", level = DeprecationLevel.ERROR)
+    @Input
+    lateinit var cleanableStoreProvider: Provider<org.jetbrains.kotlin.gradle.tasks.internal.CleanableStore>
+
+    /**
+     * Time to live in days
+     */
+    @Suppress("unused")
+    @Deprecated("Scheduled for removal in Kotlin 2.4", level = DeprecationLevel.ERROR)
+    @Input
+    var timeToLiveInDays: Long = 30
 
     @Suppress("unused")
     @TaskAction
