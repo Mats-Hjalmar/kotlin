@@ -256,7 +256,7 @@ include(
 )
 
 include(
-    ":compiler:java-direct"
+    ":kotlin-java-direct"
 )
 
 include(
