@@ -39,7 +39,6 @@ repositories {
     }
     githubRelease("WasmEdge", "WasmEdge", groupAlias = "org.wasmedge", revisionPrefix = "")
     githubRelease("bytecodealliance", "wasmtime", groupAlias = "dev.wasmtime")
-    githubRelease("alex28sh", "stack-switching", groupAlias = "io.github.alex28sh")
 }
 
 enum class OsName { WINDOWS, MAC, LINUX, UNKNOWN }
