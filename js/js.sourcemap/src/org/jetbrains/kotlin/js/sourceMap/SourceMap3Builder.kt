@@ -55,8 +55,57 @@ class SourceMap3Builder(
     }
 
     private fun appendSources(json: JsonObject) {
+        /**
+         * Calculates the index of the last '/' of the nearest common parent directory for given paths.
+         *
+         * Returns -1 if:
+         * - There is no such common index, i.e. all paths are completely different
+         * - Paths list contains less than 2 folders
+         * - Resulting common folder equals to a Unix root folder ('/')
+         *
+         * Example:
+         * For paths
+         * ```
+         * foo/bar.kt
+         * foo/bar/a.kt
+         * ```
+         * Returns 3 (the index of '/' after 'foo').
+         */
+        fun calculateCommonNearestParentEndIndex(paths: List<String>): Int {
+            // There is no sense in calculating common parent for the single directory, we will save it as is
+            if (paths.size < 2) return -1
+
+            // The idea is to find common directory between least common paths - first one and last one of sorted paths list.
+            val sortedPaths = paths.sortedDescending()
+
+            val (first, last) = sortedPaths.first() to sortedPaths.last()
+            val (shorter, longer) = if (first.length < last.length) first to last else last to first
+
+            var latestSlashIndex = -1
+
+            for (i in shorter.indices) {
+                if (shorter[i] == '/') latestSlashIndex = i
+                if (shorter[i] != longer[i]) break
+            }
+
+            // If '/' itself is our common parent - discard it, as it doesn't make sense to introduce it as a sourceRoot
+            if (latestSlashIndex == 0) return -1
+
+            return latestSlashIndex
+        }
+
+        val prefixedPaths = orderedSources.map { pathPrefix + it }
+        val sourceRootEndIndex = calculateCommonNearestParentEndIndex(prefixedPaths)
+
+        var finalSources = prefixedPaths
+        if (sourceRootEndIndex > 0) {
+            finalSources = finalSources.map { it.substring(sourceRootEndIndex + 1) }
+            // Source root should contain the leading '/', so include it also
+            json.properties["sourceRoot"] = JsonString(prefixedPaths[0].substring(0, sourceRootEndIndex + 1))
+        }
+
         json.properties["sources"] = JsonArray(
-            orderedSources.mapTo(mutableListOf()) { JsonString(pathPrefix + it) }
+            finalSources.mapTo(mutableListOf()) { JsonString(it) }
         )
     }
 
