@@ -195,7 +195,7 @@ fun compileIncrementallyMultimodule(
     val stdLibArtifact = artifacts.first { it.moduleName == "<kotlin>" }
 
     val (toRecompile, toDependency) = artifacts.partition { artifact ->
-        artifact.fileArtifacts.any { it.isModified() }
+        artifact.forceRebuildWasm || artifact.fileArtifacts.any { it.isModified() }
     }
 
     val builtInStdlibFragments = mutableListOf<WasmIrProgramFragmentsMultimodule>()
