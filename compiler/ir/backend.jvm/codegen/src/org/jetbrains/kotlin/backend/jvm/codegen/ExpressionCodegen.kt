@@ -21,12 +21,12 @@ import org.jetbrains.kotlin.codegen.inline.*
 import org.jetbrains.kotlin.codegen.inline.ReifiedTypeInliner.Companion.putNeedClassReificationMarker
 import org.jetbrains.kotlin.codegen.inline.ReifiedTypeInliner.Companion.putReifiedOperationMarker
 import org.jetbrains.kotlin.codegen.inline.ReifiedTypeInliner.OperationKind
-import org.jetbrains.kotlin.codegen.inline.ReifiedTypeInliner.OperationKind.*
 import org.jetbrains.kotlin.codegen.intrinsics.TypeIntrinsics
 import org.jetbrains.kotlin.codegen.pseudoInsns.fakeAlwaysFalseIfeq
 import org.jetbrains.kotlin.codegen.pseudoInsns.fixStackAndJump
 import org.jetbrains.kotlin.codegen.state.GenerationState
 import org.jetbrains.kotlin.codegen.state.JvmBackendConfig
+import org.jetbrains.kotlin.codegen.util.inlinecodegen.ReifiedOperationKind
 import org.jetbrains.kotlin.config.AnalysisFlags
 import org.jetbrains.kotlin.config.JVMConfigurationKeys
 import org.jetbrains.kotlin.config.LanguageFeature
@@ -516,7 +516,7 @@ class ExpressionCodegen(
         val callee = expression.symbol.owner
         require(callee.parent is IrClass) { "Unhandled intrinsic in ExpressionCodegen: ${callee.render()}" }
         val callable = methodSignatureMapper.mapToCallableMethod(expression, irFunction)
-        val callGenerator = getOrCreateCallGenerator(expression, data, callable.signature)
+        val callGenerator = getOrCreateCallGenerator(expression, data, callable)
 
         // Generate LINENUMBER instruction before any stack spilling - otherwise, the spilling will have previous instruction's LINENUMBER
         // See KT-66413.
@@ -535,15 +535,14 @@ class ExpressionCodegen(
             callGenerator.genValueAndPut(parameter, argument, asmType, this, data)
         }
 
-        val parameterAsmTypes = callable.signature.parameters
-        val hasDispatchReceiver = callee.dispatchReceiverParameter != null
+        val hasDispatchReceiver = callee.dispatchReceiverParameter != null && !callable.specializationMap.isSpecialized
 
         for ((parameter, argument) in callee.parameters zip expression.arguments) {
             if (argument == null) error("No argument for parameter ${parameter.render()}:\n${expression.dump()}")
             val type = if (parameter.kind == IrParameterKind.DispatchReceiver) {
                 if (expression.superQualifierSymbol != null) typeMapper.mapTypeAsDeclaration(argument.type) else callable.owner
             } else {
-                parameterAsmTypes[parameter.indexInParameters - if (hasDispatchReceiver) 1 else 0]
+                callable.signature.parameters[parameter.indexInParameters - if (hasDispatchReceiver) 1 else 0]
             }
             handleParameter(parameter, argument, type)
         }
@@ -733,7 +732,16 @@ class ExpressionCodegen(
             }
         } else if (declaration.isVisibleInLVT) {
             declaration.markLineNumber(startOffset = true)
-            pushDefaultValueOnStack(varType, mv)
+            if (declaration.type.isJvmSpecializedGeneric) {
+                mv.invokestatic(
+                    "kotlin/jvm/internal/Intrinsics",
+                    "specializedTypeDefaultValueMarker${declaration.type.genericTypeParameterIndex!!}",
+                    "()Ljava/lang/Object;",
+                    false
+                )
+            } else {
+                pushDefaultValueOnStack(varType, mv)
+            }
             mv.store(index, varType)
         }
 
@@ -1082,7 +1090,7 @@ class ExpressionCodegen(
                 val boxedRightType = typeMapper.boxType(typeOperand)
 
                 if (typeOperand.isReifiedTypeParameter) {
-                    val operationKind = if (expression.operator == IrTypeOperator.CAST) AS else SAFE_AS
+                    val operationKind = if (expression.operator == IrTypeOperator.CAST) ReifiedOperationKind.AS else ReifiedOperationKind.SAFE_AS
                     putReifiedOperationMarkerIfTypeIsReifiedParameter(typeOperand, operationKind)
                     mv.checkcast(boxedRightType)
                 } else {
@@ -1315,7 +1323,7 @@ class ExpressionCodegen(
             val descriptorType = parameter.asmType
             val index = frameMap.enter(parameter, descriptorType)
             clause.markLineNumber(true)
-            putReifiedOperationMarkerIfTypeIsReifiedParameter(parameter.type, CATCH)
+            putReifiedOperationMarkerIfTypeIsReifiedParameter(parameter.type, ReifiedOperationKind.CATCH)
             mv.store(index, descriptorType)
             val afterStore = markNewLabel()
 
@@ -1533,8 +1541,12 @@ class ExpressionCodegen(
     private fun getOrCreateCallGenerator(
         element: IrFunctionAccessExpression,
         data: BlockInfo,
-        signature: JvmMethodSignature
+        callable: IrCallableMethod
     ): IrCallGenerator {
+        if (callable.specializationMap.isSpecialized) {
+            return IrSpecializedCallGenerator(callable.specializationMap)
+        }
+
         // we do not inline into @JvmStatic wrappers to keep bytecode smaller, but for private ones
         // inlining is preferred (compared to the necessity in extra access-method)
         fun IrFunction.isNonPrivateJvmStaticWrapper() =
@@ -1565,7 +1577,7 @@ class ExpressionCodegen(
                 it.symbol to (element.typeArguments[it.index] ?: it.defaultType)
             }
 
-        val mappings = TypeParameterMappings(typeMapper.typeSystem, typeArguments, allReified = false, typeMapper::mapTypeParameter)
+        val mappings = TypeParameterMappings(typeMapper.typeSystem, typeArguments, allReified = false, typeMapper::mapTypeParameter) { it.toLightIrType(context) }
         val sourceCompiler = IrSourceCompilerForInline(state, element, callee, this, data, context.evaluatorData)
         val reifiedTypeInliner = ReifiedTypeInliner(
             mappings,
@@ -1582,7 +1594,7 @@ class ExpressionCodegen(
             this,
             state,
             callee,
-            signature,
+            callable.signature,
             mappings,
             sourceCompiler,
             reifiedTypeInliner,

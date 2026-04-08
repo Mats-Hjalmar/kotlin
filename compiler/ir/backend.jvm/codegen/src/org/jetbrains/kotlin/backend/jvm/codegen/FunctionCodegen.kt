@@ -13,6 +13,7 @@ import org.jetbrains.kotlin.backend.jvm.ir.isJvmInterface
 import org.jetbrains.kotlin.backend.jvm.isJavaLangDeprecatedOnlyAddedByCompiler
 import org.jetbrains.kotlin.backend.jvm.mapping.mapTypeAsDeclaration
 import org.jetbrains.kotlin.backend.jvm.mapping.mapTypeParameter
+import org.jetbrains.kotlin.backend.jvm.mapping.toLightIrType
 import org.jetbrains.kotlin.backend.jvm.originalOfSuspendForInline
 import org.jetbrains.kotlin.builtins.StandardNames
 import org.jetbrains.kotlin.codegen.AsmUtil
@@ -154,7 +155,8 @@ class FunctionCodegen(private val irFunction: IrFunction, private val classCodeg
 
         return (isInline && origin != IrDeclarationOrigin.FUNCTION_FOR_DEFAULT_PARAMETER) ||
                 (!isSynthetic && origin != IrDeclarationOrigin.LOCAL_FUNCTION_FOR_LAMBDA) ||
-                (irFunction.origin == JvmLoweredDeclarationOrigin.SUSPEND_IMPL_STATIC_FUNCTION)
+                (irFunction.origin == JvmLoweredDeclarationOrigin.SUSPEND_IMPL_STATIC_FUNCTION) ||
+                irFunction.isJvmSpecialized
     }
 
     private fun postReifyEvaluatorGeneratedMethod(methodNode: MethodNode) {
@@ -164,7 +166,7 @@ class FunctionCodegen(private val irFunction: IrFunction, private val classCodeg
             context.evaluatorData!!.capturedTypeParametersMapping,
             allReified = false,
             classCodegen.typeMapper::mapTypeParameter
-        )
+        ) { it.toLightIrType(context) }
         val reifiedTypeInliner = ReifiedTypeInliner(
             mappings,
             IrInlineIntrinsicsSupport(classCodegen, irFunction, irFunction.fileParent),
