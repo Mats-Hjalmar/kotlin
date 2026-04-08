@@ -108,7 +108,7 @@ class WasmSerializer(outputStream: OutputStream) {
         serializeMap(jsModuleImports, ::serializeIdSignature, ::serializeString)
         serializeMap(jsBuiltinsPolyfills, ::serializeString, ::serializeString)
         serializeList(exports, ::serializeWasmExport)
-        serializeList(mainFunctionWrappers, ::serializeIdSignature)
+        serializeList(mainFunctionWrappers) { serializePair(it, ::serializeString, ::serializeIdSignature) }
         serializeList(testFunctionDeclarators, ::serializeIdSignature)
         serializeList(equivalentFunctions) { serializePair(it, ::serializeString, ::serializeIdSignature) }
         serializeSet(jsModuleAndQualifierReferences, ::serializeJsModuleAndQualifierReference)

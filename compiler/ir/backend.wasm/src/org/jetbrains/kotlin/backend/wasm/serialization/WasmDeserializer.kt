@@ -706,7 +706,7 @@ class WasmDeserializer(inputStream: InputStream, private val skipLocalNames: Boo
     private fun deserializeJsModuleImports() = deserializeMap(::deserializeIdSignature, ::deserializeString)
     private fun deserializeJsBuiltinsPolyfills() = deserializeMap(::deserializeString, ::deserializeString)
     private fun deserializeExports() = deserializeList(::deserializeExport)
-    private fun deserializeMainFunctionWrappers() = deserializeList(::deserializeIdSignature)
+    private fun deserializeMainFunctionWrappers() = deserializeList { deserializePair(::deserializeString, ::deserializeIdSignature) }
     private fun deserializeTestFunctionDeclarators() = deserializeList(::deserializeIdSignature)
     private fun deserializeClosureCallExports() = deserializeList { deserializePair(::deserializeString, ::deserializeIdSignature) }
     private fun deserializeJsModuleAndQualifierReferences() = deserializeSet(::deserializeJsModuleAndQualifierReference)
