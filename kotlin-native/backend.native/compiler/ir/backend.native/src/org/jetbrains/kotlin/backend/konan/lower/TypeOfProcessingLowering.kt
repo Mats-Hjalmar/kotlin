@@ -41,7 +41,7 @@ private class Transformer(
             val symbol = data?.symbol ?: error("\"typeOf\" call in unexpected position")
             val builder = irBuiltIns
                     .createIrBuilder(symbol, expression.startOffset, expression.endOffset)
-                    .toNativeRuntimeReflectionBuilder(symbols)
+                    .toNativeConstantReflectionBuilder(symbols)
             return builder.irKType(expression.typeArguments[0]!!)
         }
         return super.visitCall(expression, data)
