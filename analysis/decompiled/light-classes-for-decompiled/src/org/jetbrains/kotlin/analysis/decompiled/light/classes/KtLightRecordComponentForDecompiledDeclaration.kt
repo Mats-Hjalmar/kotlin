@@ -14,20 +14,20 @@ import org.jetbrains.kotlin.asJava.elements.KtLightIdentifier
 import org.jetbrains.kotlin.psi.KtParameter
 
 internal class KtLightRecordComponentForDecompiledDeclaration(
-    internal val constructorParameter: PsiParameter,
+    private val clsDelegate: PsiRecordComponent,
     recordHeader: KtLightRecordHeaderForDecompiledDeclaration,
     internal val containingClass: KtLightClassForDecompiledDeclarationBase,
     override val kotlinOrigin: KtParameter?,
 ) : KtLightElementBase(parent = recordHeader), PsiRecordComponent, KtLightElement<KtParameter, PsiRecordComponent>, PsiVariableEx {
-    override fun hasModifierProperty(name: String): Boolean = modifierList?.hasModifierProperty(name) == true
+    override fun hasModifierProperty(name: String): Boolean = clsDelegate.hasModifierProperty(name)
 
-    override fun getModifierList(): PsiModifierList? = constructorParameter.modifierList
+    override fun getModifierList(): PsiModifierList? = clsDelegate.modifierList
 
     override fun getContainingClass(): PsiClass = containingClass
 
-    override fun getTypeElement(): PsiTypeElement? = null
+    override fun getTypeElement(): PsiTypeElement? = clsDelegate.typeElement
 
-    override fun getType(): PsiType = constructorParameter.type
+    override fun getType(): PsiType = clsDelegate.type
 
     override fun getInitializer(): PsiExpression? = null
 
@@ -38,19 +38,26 @@ internal class KtLightRecordComponentForDecompiledDeclaration(
     override fun computeConstantValue(visitedVars: MutableSet<PsiVariable>?): Any? = null
 
     override fun getNameIdentifier(): PsiIdentifier? =
-        kotlinOrigin?.let { KtLightIdentifier(lightOwner = this, ktDeclaration = it) } ?: constructorParameter.nameIdentifier
+        kotlinOrigin?.let { KtLightIdentifier(lightOwner = this, ktDeclaration = it) } ?: clsDelegate.nameIdentifier
 
     override fun getTextOffset(): Int = nameIdentifier?.textOffset ?: -1
 
     override fun setName(name: String): PsiElement = cannotModify()
 
-    override fun getName(): String = kotlinOrigin?.name ?: constructorParameter.name
+    override fun getName(): String = kotlinOrigin?.name ?: clsDelegate.name
 
     override fun normalizeDeclaration() {}
 
     override fun isVarArgs(): Boolean = false
     override fun copy(): PsiElement = this
     override fun clone(): Any = this
+    override fun getOriginalElement(): PsiElement = clsDelegate
+
+    override fun isEquivalentTo(another: PsiElement?): Boolean {
+        return this == another ||
+                another is KtLightRecordComponentForDecompiledDeclaration && clsDelegate.isEquivalentTo(another.clsDelegate) ||
+                clsDelegate.isEquivalentTo(another)
+    }
 
     override fun accept(visitor: PsiElementVisitor) {
         if (visitor is JavaElementVisitor) {
@@ -60,10 +67,17 @@ internal class KtLightRecordComponentForDecompiledDeclaration(
         }
     }
 
-    override fun equals(other: Any?): Boolean = other === this ||
-            other is KtLightRecordComponentForDecompiledDeclaration &&
-            containingClass == other.containingClass &&
-            kotlinOrigin == other.kotlinOrigin
+    override fun equals(other: Any?): Boolean {
+        if (other === this) return true
+        if (other !is KtLightRecordComponentForDecompiledDeclaration) return false
+        if (containingClass != other.containingClass) return false
 
-    override fun hashCode(): Int = name.hashCode()
+        if (kotlinOrigin != null || other.kotlinOrigin != null) {
+            return kotlinOrigin == other.kotlinOrigin
+        }
+
+        return name == other.name
+    }
+
+    override fun hashCode(): Int = kotlinOrigin?.hashCode() ?: (31 * containingClass.hashCode() + name.hashCode())
 }

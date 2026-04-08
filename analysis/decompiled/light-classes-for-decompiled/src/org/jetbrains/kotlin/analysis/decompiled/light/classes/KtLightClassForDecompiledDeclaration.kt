@@ -124,8 +124,10 @@ open class KtLightClassForDecompiledDeclaration(
     override fun isRecord(): Boolean = clsDelegate.isRecord
 
     override fun getRecordHeader(): PsiRecordHeader? = cachedValueWithLibraryTracker {
-        if (isRecord) {
+        val clsRecordHeader = clsDelegate.recordHeader
+        if (clsRecordHeader != null) {
             KtLightRecordHeaderForDecompiledDeclaration(
+                clsDelegate = clsRecordHeader,
                 containingClass = this,
                 kotlinOrigin = (kotlinOrigin as? KtClass)?.primaryConstructor,
             )

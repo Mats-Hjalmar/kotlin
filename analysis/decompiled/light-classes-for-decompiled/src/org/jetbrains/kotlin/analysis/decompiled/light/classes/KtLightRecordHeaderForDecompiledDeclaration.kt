@@ -16,6 +16,7 @@ import org.jetbrains.kotlin.asJava.elements.KtLightElementBase
 import org.jetbrains.kotlin.psi.KtPrimaryConstructor
 
 internal class KtLightRecordHeaderForDecompiledDeclaration(
+    private val clsDelegate: PsiRecordHeader,
     private val containingClass: KtLightClassForDecompiledDeclarationBase,
     override val kotlinOrigin: KtPrimaryConstructor?,
 ) : KtLightElementBase(parent = containingClass), PsiRecordHeader, KtLightElement<KtPrimaryConstructor, PsiRecordHeader> {
@@ -23,17 +24,13 @@ internal class KtLightRecordHeaderForDecompiledDeclaration(
         cachedValueWithLibraryTracker { createRecordComponents() }.toArrayIfNotEmptyOrDefault(PsiRecordComponent.EMPTY_ARRAY)
 
     private fun createRecordComponents(): List<PsiRecordComponent> {
-        val kotlinOrigin = kotlinOrigin ?: return emptyList()
-        val primaryConstructor = containingClass.constructors.firstOrNull {
-            (it as? KtLightMethodForDecompiledDeclaration)?.kotlinOrigin == kotlinOrigin
-        } ?: return emptyList()
-
-        return primaryConstructor.parameterList.parameters.zip(kotlinOrigin.valueParameters) { constructorParameter, originParameter ->
+        val originParameters = kotlinOrigin?.valueParameters.orEmpty()
+        return clsDelegate.recordComponents.mapIndexed { index, recordComponent ->
             KtLightRecordComponentForDecompiledDeclaration(
-                constructorParameter = constructorParameter,
+                clsDelegate = recordComponent,
                 recordHeader = this,
                 containingClass = containingClass,
-                kotlinOrigin = originParameter,
+                kotlinOrigin = originParameters.getOrNull(index),
             )
         }
     }
@@ -41,6 +38,13 @@ internal class KtLightRecordHeaderForDecompiledDeclaration(
     override fun getContainingClass(): PsiClass = containingClass
     override fun copy(): PsiElement = this
     override fun clone(): Any = this
+    override fun getOriginalElement(): PsiElement = clsDelegate
+
+    override fun isEquivalentTo(another: PsiElement?): Boolean {
+        return this == another ||
+                another is KtLightRecordHeaderForDecompiledDeclaration && clsDelegate.isEquivalentTo(another.clsDelegate) ||
+                clsDelegate.isEquivalentTo(another)
+    }
 
     override fun accept(visitor: PsiElementVisitor) {
         if (visitor is JavaElementVisitor) {
@@ -57,5 +61,5 @@ internal class KtLightRecordHeaderForDecompiledDeclaration(
                 kotlinOrigin == other.kotlinOrigin
     }
 
-    override fun hashCode(): Int = 31 * containingClass.hashCode() + (kotlinOrigin?.hashCode() ?: 0)
+    override fun hashCode(): Int = 31 * containingClass.hashCode() + kotlinOrigin.hashCode()
 }
