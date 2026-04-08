@@ -121,8 +121,11 @@ open class IrMangleComputer(
                         when {
                             classifier.isBound -> with(copy(MangleMode.FQNAME)) { classifier.owner.visit() }
                             signature is IdSignature.CommonSignature -> with(copy(MangleMode.SIGNATURE)) {
-                                builder.appendSignature(signature.packageFqName().asString())
-                                builder.appendSignature(MangleConstant.FQN_SEPARATOR)
+                                val packageFqName = signature.packageFqName()
+                                if (!packageFqName.isRoot) {
+                                    builder.appendSignature(packageFqName.asString())
+                                    builder.appendSignature(MangleConstant.FQN_SEPARATOR)
+                                }
                                 builder.appendSignature(signature.declarationFqName)
                             }
                             else -> error("Unbound classifier with signature $signature inside type ${type.render()}")
