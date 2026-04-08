@@ -1834,7 +1834,7 @@ object DIAGNOSTICS_LIST : DiagnosticList("FirErrors") {
         val INITIALIZATION_BEFORE_DECLARATION_WARNING by warning<KtExpression> {
             parameter<Symbol>("property")
         }
-        val UNREACHABLE_CODE by warning<KtElement>(PositioningStrategy.UNREACHABLE_CODE) {
+        val UNREACHABLE_CODE by warning<PsiElement>(PositioningStrategy.UNREACHABLE_CODE) {
             parameter<Set<KtSourceElement>>("reachable")
             parameter<Set<KtSourceElement>>("unreachable")
         }

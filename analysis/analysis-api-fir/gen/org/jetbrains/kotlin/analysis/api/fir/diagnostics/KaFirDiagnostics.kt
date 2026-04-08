@@ -3749,7 +3749,7 @@ sealed interface KaFirDiagnostic<PSI : PsiElement> : KaDiagnosticWithPsi<PSI> {
         val property: KaSymbol
     }
 
-    interface UnreachableCode : KaFirDiagnostic<KtElement> {
+    interface UnreachableCode : KaFirDiagnostic<PsiElement> {
         override val diagnosticClass get() = UnreachableCode::class
         val reachable: List<PsiElement>
         val unreachable: List<PsiElement>

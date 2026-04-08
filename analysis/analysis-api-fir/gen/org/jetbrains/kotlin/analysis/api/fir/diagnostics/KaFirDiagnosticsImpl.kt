@@ -4497,7 +4497,7 @@ internal class UnreachableCodeImpl(
     override val unreachable: List<PsiElement>,
     firDiagnostic: KtPsiDiagnostic,
     token: KaLifetimeToken,
-) : KaAbstractFirDiagnostic<KtElement>(firDiagnostic, token), KaFirDiagnostic.UnreachableCode
+) : KaAbstractFirDiagnostic<PsiElement>(firDiagnostic, token), KaFirDiagnostic.UnreachableCode
 
 internal class SenselessComparisonImpl(
     override val compareResult: Boolean,
