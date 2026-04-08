@@ -19,6 +19,8 @@ private const val STDERR = 2
 private const val USER_DATA = 0L
 private const val EVENT_FD_READ = 1
 
+private const val BUFFER_SIZE: Int = 32
+
 /**
  * Write to a file descriptor. Note: This is similar to `writev` in POSIX.
  */
@@ -144,7 +146,9 @@ private fun wasiWaitUntilUserInputImpl(allocator: MemoryAllocator) {
 
 @OptIn(ExperimentalWasmInterop::class)
 private fun wasiReadLineImpl(allocator: MemoryAllocator): ByteArray? {
-    val readBytes = mutableListOf<Byte>()
+    val arrayBuffers = mutableListOf<ByteArray>()
+    var currentBuffer = ByteArray(BUFFER_SIZE)
+    var currentBufferIndex = 0
 
     val singleBytePtr = allocator.allocate(1)
     val ioVecPtr = allocator.allocate(8)
@@ -171,9 +175,27 @@ private fun wasiReadLineImpl(allocator: MemoryAllocator): ByteArray? {
 
         val readByte = singleBytePtr.loadByte()
         if (readByte == 0x0A.toByte()) {
-            return readBytes.toByteArray()
+            val resultSize = arrayBuffers.size * BUFFER_SIZE + currentBufferIndex
+            val result = ByteArray(resultSize)
+            arrayBuffers.forEachIndexed { index, array ->
+                array.copyInto(destination = result, destinationOffset = index * BUFFER_SIZE)
+            }
+            currentBuffer.copyInto(
+                destination = result,
+                destinationOffset = arrayBuffers.size * BUFFER_SIZE,
+                endIndex = currentBufferIndex
+            )
+            return result
         }
-        readBytes.add(readByte)
+
+        if (currentBufferIndex >= currentBuffer.size) {
+            arrayBuffers.add(currentBuffer)
+            currentBuffer = ByteArray(BUFFER_SIZE)
+            currentBufferIndex = 0
+        }
+
+        currentBuffer[currentBufferIndex] = readByte
+        currentBufferIndex++
     }
 }
 
