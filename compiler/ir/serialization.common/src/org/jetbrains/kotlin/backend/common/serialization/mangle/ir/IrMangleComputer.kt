@@ -125,7 +125,7 @@ open class IrMangleComputer(
                                 builder.appendSignature(MangleConstant.FQN_SEPARATOR)
                                 builder.appendSignature(signature.declarationFqName)
                             }
-                            else -> error("Unexpected classifier with signature: $signature")
+                            else -> error("Unbound classifier with signature $signature inside type ${type.render()}")
                         }
                     }
                     is IrTypeParameterSymbol -> tBuilder.mangleTypeParameterReference(classifier)
