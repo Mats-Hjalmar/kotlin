@@ -143,6 +143,12 @@ public class KaptStubConverterTestGenerated extends AbstractKaptStubConverterTes
   }
 
   @Test
+  @TestMetadata("companionBlocksAndExetnsions.kt")
+  public void testCompanionBlocksAndExetnsions() {
+    run("companionBlocksAndExetnsions.kt");
+  }
+
+  @Test
   @TestMetadata("cyrillicClassName.kt")
   public void testCyrillicClassName() {
     run("cyrillicClassName.kt");
@@ -884,6 +890,26 @@ public class KaptStubConverterTestGenerated extends AbstractKaptStubConverterTes
   @TestMetadata("unsafePropertyInitializers.kt")
   public void testUnsafePropertyInitializers() {
     run("unsafePropertyInitializers.kt");
+  }
+
+  @Nested
+  @TestMetadata("plugins/kapt/kapt-compiler/testData/converter/companionBlocksAndExtensions")
+  @TestDataPath("$PROJECT_ROOT")
+  public class CompanionBlocksAndExtensions {
+    private void run(String fileName) {
+      runTest("plugins/kapt/kapt-compiler/testData/converter/companionBlocksAndExtensions/" + fileName);
+    }
+
+    @Test
+    public void testAllFilesPresentInCompanionBlocksAndExtensions() {
+      KtTestUtil.assertAllTestsPresentByMetadataWithExcluded(this.getClass(), new File("plugins/kapt/kapt-compiler/testData/converter/companionBlocksAndExtensions"), Pattern.compile("^(.+)\\.kt$"), null, true);
+    }
+
+    @Test
+    @TestMetadata("simple.kt")
+    public void testSimple() {
+      run("simple.kt");
+    }
   }
 
   @Nested
