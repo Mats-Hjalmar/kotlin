@@ -18,7 +18,7 @@ object JvmUnboxMarker : IntrinsicMethod() {
         expression: IrFunctionAccessExpression,
         codegen: ExpressionCodegen,
         data: BlockInfo,
-    ): PromisedValue? {
+    ): PromisedValue {
         val type = expression.typeArguments[0]!!
 
         val value = expression.arguments[0]!!.accept(codegen, data)
@@ -27,7 +27,7 @@ object JvmUnboxMarker : IntrinsicMethod() {
         codegen.mv.invokestatic(
             "kotlin/jvm/internal/Intrinsics",
             "unboxMarker" + type.genericTypeParameterIndex!!,
-            "(Ljava/lang/Object;)Ljava/lang/Object;",
+            "(Ljava/lang/Object;)Lkotlin/jvm/internal/SpecUnboxedDecoy${type.genericTypeParameterIndex!!};",
             false,
         )
 

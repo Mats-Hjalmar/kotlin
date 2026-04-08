@@ -61,7 +61,7 @@ private fun adjustSpecializedCall(instructions: InsnList, specCall: SpecializedC
                             Opcodes.INVOKESTATIC,
                             "kotlin/jvm/internal/Intrinsics",
                             "unboxMarker$genericIndex",
-                            "(Ljava/lang/Object;)Ljava/lang/Object;",
+                            "(Ljava/lang/Object;)Lkotlin/jvm/internal/SpecBoxedDecoy${genericIndex};",
                             false,
                         )
                     )
@@ -88,7 +88,7 @@ private fun adjustSpecializedCall(instructions: InsnList, specCall: SpecializedC
                                 Opcodes.INVOKESTATIC,
                                 "kotlin/jvm/internal/Intrinsics",
                                 "boxMarker$genericIndex",
-                                "(Ljava/lang/Object;)Ljava/lang/Object;",
+                                "(Ljava/lang/Object;)Lkotlin/jvm/internal/SpecBoxedDecoy${genericIndex};",
                                 false,
                             )
                         )

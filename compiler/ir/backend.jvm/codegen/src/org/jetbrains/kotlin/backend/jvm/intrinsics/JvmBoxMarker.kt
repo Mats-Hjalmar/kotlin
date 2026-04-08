@@ -27,7 +27,7 @@ object JvmBoxMarker : IntrinsicMethod() {
         codegen.mv.invokestatic(
             "kotlin/jvm/internal/Intrinsics",
             "boxMarker" + type.genericTypeParameterIndex!!,
-            "(Ljava/lang/Object;)Ljava/lang/Object;",
+            "(Ljava/lang/Object;)Lkotlin/jvm/internal/SpecBoxedDecoy${type.genericTypeParameterIndex!!};",
             false,
         )
 
