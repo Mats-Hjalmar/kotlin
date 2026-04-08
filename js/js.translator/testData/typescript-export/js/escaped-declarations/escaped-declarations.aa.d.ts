@@ -67,5 +67,22 @@ declare namespace JS_TESTS {
                 }
             }
         }
+        abstract class FooEnum {
+            private constructor();
+            static get "-Escaped-Value-"(): foo.FooEnum & {
+                get name(): "-Escaped-Value-";
+                get ordinal(): 0;
+            };
+            static values(): [typeof foo.FooEnum["-Escaped-Value-"]];
+            static valueOf(value: string): foo.FooEnum;
+            get name(): "-Escaped-Value-";
+            get ordinal(): 0;
+        }
+        namespace FooEnum {
+            /** @deprecated $metadata$ is used for internal purposes, please don't use it in your code, because it can be removed at any moment */
+            namespace $metadata$ {
+                const constructor: abstract new () => FooEnum;
+            }
+        }
     }
 }
