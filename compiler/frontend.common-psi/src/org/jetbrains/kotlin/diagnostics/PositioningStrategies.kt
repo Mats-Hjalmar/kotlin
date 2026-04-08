@@ -796,22 +796,18 @@ object PositioningStrategies {
             }
             val argumentList = qualifiedAccess as? KtValueArgumentList
                 ?: qualifiedAccess.getChildOfType()
-            return when {
-                argumentList != null -> {
-                    val rightParenthesis = argumentList.rightParenthesis ?: return markElement(qualifiedAccess)
-                    val lastArgument = argumentList.children.findLast { it is KtValueArgument }
-                    if (lastArgument != null) {
-                        markRange(lastArgument, rightParenthesis)
-                    } else {
-                        val leftParenthesis = argumentList.leftParenthesis
-                        markRange(leftParenthesis ?: qualifiedAccess, rightParenthesis)
-                    }
+
+            if (argumentList != null) {
+                val rightParenthesis = argumentList.rightParenthesis ?: return markElement(qualifiedAccess)
+                if (!argumentList.children.any { it is KtValueArgument }) {
+                    val leftParenthesis = argumentList.leftParenthesis
+                    return markRange(leftParenthesis ?: qualifiedAccess, rightParenthesis)
                 }
+            }
 
-                qualifiedAccess is KtCallExpression -> markElement(
-                    qualifiedAccess.getChildOfType<KtNameReferenceExpression>() ?: qualifiedAccess
-                )
-
+            return when (qualifiedAccess) {
+                is KtCallExpression -> markElement(qualifiedAccess.getChildOfType<KtNameReferenceExpression>() ?: qualifiedAccess)
+                is KtAnnotationEntry -> markElement(qualifiedAccess.calleeExpression?.constructorReferenceExpression ?: qualifiedAccess)
                 else -> markElement(qualifiedAccess)
             }
         }

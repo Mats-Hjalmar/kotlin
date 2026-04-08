@@ -18,9 +18,9 @@
 
 /emptyArguments.kt:(437,437): error: Syntax error: Expecting an argument.
 
-/emptyArguments.kt:(453,453): error: Syntax error: Expecting an argument.
+/emptyArguments.kt:(446,452): error: No value passed for parameter 'z'.
 
-/emptyArguments.kt:(455,457): error: No value passed for parameter 'z'.
+/emptyArguments.kt:(453,453): error: Syntax error: Expecting an argument.
 
 /emptyArguments.kt:(472,472): error: Syntax error: Expecting an argument.
 
@@ -96,9 +96,9 @@
 
 /emptyArguments.kt:(873,873): error: Syntax error: Expecting an argument.
 
-/emptyArguments.kt:(892,892): error: Syntax error: Expecting an argument.
+/emptyArguments.kt:(880,891): error: No value passed for parameter 'c'.
 
-/emptyArguments.kt:(894,897): error: No value passed for parameter 'c'.
+/emptyArguments.kt:(892,892): error: Syntax error: Expecting an argument.
 
 /emptyArguments.kt:(920,920): error: Syntax error: Expecting an argument.
 
@@ -114,9 +114,13 @@
 
 /emptyArguments.kt:(1024,1024): error: Syntax error: Expecting an argument.
 
+/emptyArguments.kt:(1033,1044): error: No value passed for parameter 'a'.
+
 /emptyArguments.kt:(1054,1054): error: Syntax error: Expecting an argument.
 
-/emptyArguments.kt:(1056,1064): error: No value passed for parameter 'a'.
+/emptyArguments.kt:(1069,1080): error: No value passed for parameter 'b'.
+
+/emptyArguments.kt:(1069,1080): error: No value passed for parameter 'c'.
 
 /emptyArguments.kt:(1081,1081): error: Syntax error: Expecting an argument.
 
@@ -124,9 +128,7 @@
 
 /emptyArguments.kt:(1092,1093): error: Mixing named and positional arguments is not allowed unless the order of the arguments matches the order of the parameters.
 
-/emptyArguments.kt:(1092,1095): error: No value passed for parameter 'b'.
-
-/emptyArguments.kt:(1092,1095): error: No value passed for parameter 'c'.
+/emptyArguments.kt:(1100,1111): error: No value passed for parameter 'c'.
 
 /emptyArguments.kt:(1112,1112): error: Syntax error: Expecting an argument.
 
@@ -135,8 +137,6 @@
 /emptyArguments.kt:(1117,1118): error: Argument already passed for this parameter.
 
 /emptyArguments.kt:(1126,1127): error: Mixing named and positional arguments is not allowed unless the order of the arguments matches the order of the parameters.
-
-/emptyArguments.kt:(1126,1128): error: No value passed for parameter 'c'.
 
 /emptyArguments.kt:(1145,1145): error: Syntax error: Expecting an argument.
 
@@ -156,6 +156,10 @@
 
 /emptyArguments.kt:(1306,1307): error: Argument already passed for this parameter.
 
+/emptyArguments.kt:(1337,1348): error: No value passed for parameter 'b'.
+
+/emptyArguments.kt:(1337,1348): error: No value passed for parameter 'c'.
+
 /emptyArguments.kt:(1349,1349): error: Syntax error: Expecting an argument.
 
 /emptyArguments.kt:(1351,1352): error: Argument already passed for this parameter.
@@ -164,17 +168,13 @@
 
 /emptyArguments.kt:(1363,1364): error: Mixing named and positional arguments is not allowed unless the order of the arguments matches the order of the parameters.
 
-/emptyArguments.kt:(1363,1365): error: No value passed for parameter 'b'.
-
-/emptyArguments.kt:(1363,1365): error: No value passed for parameter 'c'.
+/emptyArguments.kt:(1370,1381): error: No value passed for parameter 'c'.
 
 /emptyArguments.kt:(1382,1382): error: Syntax error: Expecting an argument.
 
 /emptyArguments.kt:(1384,1384): error: Syntax error: Expecting an argument.
 
 /emptyArguments.kt:(1386,1387): error: Argument already passed for this parameter.
-
-/emptyArguments.kt:(1386,1394): error: No value passed for parameter 'c'.
 
 /emptyArguments.kt:(1411,1411): error: Syntax error: Expecting an argument.
 

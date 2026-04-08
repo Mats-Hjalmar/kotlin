@@ -365,7 +365,8 @@ class FcsTypeResolutionTests(useFir: Boolean) : AbstractComposeDiagnosticsTest(u
     // TODO(lmr): this triggers an exception!
     @Test
     fun testEmptyAttributeValue() = check(
-        """
+        if (useFir)
+            """
             import androidx.compose.runtime.*
 
             @Composable fun Foo(abc: Int, xyz: Int) {
@@ -374,7 +375,7 @@ class FcsTypeResolutionTests(useFir: Boolean) : AbstractComposeDiagnosticsTest(u
             }
 
             @Composable fun Test() {
-                Foo(<!NO_VALUE_FOR_PARAMETER!>abc=)<!>
+                <!NO_VALUE_FOR_PARAMETER!>Foo<!>(abc=)
 
                 // NOTE(lmr): even though there is NO diagnostic here, there *is* a parse
                 // error. This is intentional and done to mimic how kotlin handles function
@@ -382,6 +383,25 @@ class FcsTypeResolutionTests(useFir: Boolean) : AbstractComposeDiagnosticsTest(u
                 Foo(abc=123, xyz=)
             }
 
+        """.trimIndent()
+        else
+            """
+            import androidx.compose.runtime.*
+    
+            @Composable fun Foo(abc: Int, xyz: Int) {
+                print(abc)
+                print(xyz)
+            }
+    
+            @Composable fun Test() {
+                Foo<!NO_VALUE_FOR_PARAMETER!>(abc=)<!>
+    
+                // NOTE(lmr): even though there is NO diagnostic here, there *is* a parse
+                // error. This is intentional and done to mimic how kotlin handles function
+                // calls with no value expression in a call parameter list (ie, `Foo(123,)`)
+                Foo(abc=123, xyz=)
+            }
+    
         """.trimIndent(),
         ignoreParseErrors = true
     )

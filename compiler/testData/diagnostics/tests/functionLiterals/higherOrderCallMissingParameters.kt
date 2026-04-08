@@ -12,7 +12,7 @@ fun bar(p: (String, Any, () -> String) -> Unit) {
     // Errors except last call
     <!NO_VALUE_FOR_PARAMETER, NO_VALUE_FOR_PARAMETER!>p<!> { "" }
     p<!NO_VALUE_FOR_PARAMETER, NO_VALUE_FOR_PARAMETER!>()<!> { "x" }
-    p(<!NO_VALUE_FOR_PARAMETER!>"y")<!> { "z" }
+    <!NO_VALUE_FOR_PARAMETER!>p<!>("y") { "z" }
     p("v", Any()) { "w" }
 }
 
