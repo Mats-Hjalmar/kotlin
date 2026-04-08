@@ -6,6 +6,7 @@
 package kotlin.coroutines.intrinsics
 
 import kotlin.coroutines.*
+import kotlin.internal.UsedFromCompilerGeneratedCode
 import kotlin.wasm.internal.*
 
 /**
@@ -120,6 +121,7 @@ public actual fun <T> Continuation<T>.intercepted(): Continuation<T> =
 // Is replaced by Stack Switching or State Machine implementation
 @Suppress("UNUSED_PARAMETER")
 @ExcludedFromCodegen
+@UsedFromCompilerGeneratedCode
 internal fun <T> createCoroutineUninterceptedIntrinsic0(
     f: suspend () -> T,
     completion: Continuation<T>
@@ -128,6 +130,7 @@ internal fun <T> createCoroutineUninterceptedIntrinsic0(
 // Is replaced by Stack Switching or State Machine implementation
 @Suppress("UNUSED_PARAMETER")
 @ExcludedFromCodegen
+@UsedFromCompilerGeneratedCode
 internal fun <R, T> createCoroutineUninterceptedIntrinsic1(
     f: suspend R.() -> T,
     receiver: R,
