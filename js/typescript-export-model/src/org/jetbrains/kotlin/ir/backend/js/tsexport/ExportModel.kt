@@ -17,7 +17,7 @@ public sealed class ExportedDeclaration {
 public sealed class ExportedAttribute {
     public class DeprecatedAttribute(public val message: String) : ExportedAttribute()
     public object DefaultExport : ExportedAttribute()
-    public class Documentation(public val sections: List<String>) : ExportedAttribute()
+    public class Documentation(public val sections: MutableList<String>) : ExportedAttribute()
 }
 
 public data class ExportedModule(

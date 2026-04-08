@@ -22,11 +22,12 @@ import org.jetbrains.kotlin.js.common.makeValidES5Identifier
 import org.jetbrains.kotlin.js.common.safeModuleName
 import org.jetbrains.kotlin.js.config.ModuleKind
 import org.jetbrains.kotlin.name.Name
-import org.jetbrains.kotlin.name.SpecialNames
 import org.jetbrains.kotlin.name.StandardClassIds
 import org.jetbrains.kotlin.resolve.DataClassResolver
 import org.jetbrains.kotlin.utils.*
 import org.jetbrains.kotlin.utils.addToStdlib.runIf
+
+public const val EXTENSION_RECEIVER_NAME: String = "_this_"
 
 internal class ExportModelGenerator(private val config: TypeScriptExportConfig) {
     context(_: KaSession)
@@ -303,7 +304,7 @@ internal class ExportModelGenerator(private val config: TypeScriptExportConfig) 
             function.receiverParameter?.let {
                 add(
                     ExportedParameter(
-                        sanitizeName(SpecialNames.THIS),
+                        EXTENSION_RECEIVER_NAME,
                         exportType(
                             it.returnType,
                             functionTypeParameterScope,
@@ -361,7 +362,9 @@ internal class ExportModelGenerator(private val config: TypeScriptExportConfig) 
                             isStatic = isStatic,
                             isAbstract = isAbstract,
                             isProtected = isProtected,
-                        ).withAttributes(property).withAttributes(setter)
+                        )
+                            .withAttributes(property)
+                            .withAttributes(setter)
                     )
                 }
                 if (customGetterName != null) {

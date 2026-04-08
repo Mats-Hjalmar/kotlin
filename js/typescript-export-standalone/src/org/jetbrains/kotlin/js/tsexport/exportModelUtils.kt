@@ -348,11 +348,7 @@ internal fun <T : ExportedDeclaration> T.withAttributes(source: KaDeclarationSym
         attributes.add(ExportedAttribute.DefaultExport)
     }
 
-    if (!ignoreDoc) {
-        source.findKDoc()?.let {
-            attributes.add(ExportedAttribute.Documentation(it.toTSDocSections()))
-        }
-    }
+    if (!ignoreDoc) addDocumentationAttributes(source)
 
     return this
 }

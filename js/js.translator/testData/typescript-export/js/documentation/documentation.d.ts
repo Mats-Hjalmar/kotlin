@@ -13,6 +13,7 @@ declare namespace JS_TESTS {
         constructor(name: string, age: number);
         get name(): string;
         get age(): number;
+        set age(value: number);
     }
     namespace User {
         /** @deprecated $metadata$ is used for internal purposes, please don't use it in your code, because it can be removed at any moment */
@@ -22,6 +23,8 @@ declare namespace JS_TESTS {
     }
     interface Shape {
         area(): number;
+        readonly readonlyProperty: string;
+        mutableProperty: string;
         readonly __doNotUseOrImplementIt: {
             readonly Shape: unique symbol;
         };

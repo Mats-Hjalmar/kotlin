@@ -14,18 +14,35 @@ fun simpleDescription(): String = TODO()
 
 /**
  * Adds two numbers.
- * @param a The first number
- * @param b The second number
- * @returns The sum
+ *
+ * This function performs **addition** of two integers.
+ * See [Kotlin documentation](https://kotlinlang.org) for more details.
+ *
+ * @param a The first number.
+ *   Must be a valid 32-bit integer.
+ * @param b The second number.
+ *   Must also be a valid 32-bit integer.
+ * @return The sum of `a` and `b`
  */
 @JsExport
 fun add(a: Int, b: Int): Int = TODO()
 
 /**
  * Divides two numbers.
- * @param dividend The dividend
- * @param divisor The divisor
- * @returns The result
+ *
+ * Performs *floating-point* division.
+ *
+ * ### Important
+ *
+ * If the divisor is zero, the behavior depends on the platform.
+ *
+ * @param dividend The dividend.
+ *   This is the number to be divided.
+ * @param divisor The divisor.
+ *   This is the number by which `dividend` is divided.
+ *   Must **not** be zero.
+ * @return The result of dividing `dividend` by `divisor`.
+ *   Returns `Infinity` for division by zero on some platforms.
  * @throws ArithmeticException if divisor is zero
  */
 @JsExport
@@ -34,7 +51,7 @@ fun divide(dividend: Double, divisor: Double): Double = TODO()
 /**
  * Parses a string to integer.
  * @param value The string value
- * @returns The parsed integer
+ * @return The parsed integer
  * @exception NumberFormatException if not a valid integer
  */
 @JsExport
@@ -68,8 +85,23 @@ fun oldFunction(): Unit = TODO()
  *
  * This demonstrates how multiline KDoc descriptions
  * are translated into TSDoc format.
- * @param input The input string
- * @returns The processed result
+ *
+ * Here is a code example:
+ *
+ * ```
+ * val result = processText("hello")
+ * println(result) // HELLO
+ * ```
+ *
+ * And a list of transformations applied:
+ * - Trim whitespace
+ * - Convert to **uppercase**
+ * - Encode to *UTF-8*
+ *
+ * @param input The input string.
+ *   May contain any valid [Unicode](https://unicode.org) characters.
+ * @return The processed result.
+ *   Guaranteed to be non-empty if `input` is non-empty.
  */
 @JsExport
 fun processText(input: String): String = TODO()
@@ -77,22 +109,53 @@ fun processText(input: String): String = TODO()
 
 /**
  * Represents a user.
- * @property name The user's name
- * @property age The user's age
+ *
+ * A data holder for user information used across the application.
+ * Refer to the [User guide](https://example.com/users) for best practices.
+ *
+ * ### Example
+ *
+ * ```
+ * val user = User("Alice", 30)
+ * ```
+ *
+ * @property name The user's name.
+ *   Should be a **non-empty** string.
+ * @property age The user's age.
+ *   Must be a *non-negative* integer.
+ * @constructor Creates a new user instance with the given `name` and `age`.
+ * @param name Provided user name to set.
+ *   Leading and trailing whitespace will be trimmed.
+ * @param age Provided user age to set.
+ *   Must be between `0` and `150`.
  */
 @JsExport
-class User(val name: String, val age: Int)
+class User(val name: String, var age: Int)
 
 /**
  * A shape abstraction.
+ *
+ * @property readonlyProperty Is a special since for the Shape
  */
 @JsExport
 interface Shape {
     /**
      * Computes the area.
-     * @returns The area as a double
+     * @return The area as a double
      */
     fun area(): Double
+
+    /**
+     * An internal property that should not appear in generated documentation.
+     * @suppress
+     */
+    val readonlyProperty: String
+
+    /**
+     * A mutable property excluded from public API docs.
+     * @suppress
+     */
+    var mutableProperty: String
 }
 
 /**
@@ -109,16 +172,31 @@ object MathUtils {
     /**
      * Computes circle circumference.
      * @param radius The circle radius
-     * @returns The circumference
+     * @return The circumference
      */
     fun circumference(radius: Double): Double = TODO()
 }
 
 /**
  * Finds the first matching element.
- * @param predicate The matching condition
- * @returns The first match or null
- * @throws IllegalArgumentException if list is empty
+ *
+ * Iterates through a predefined collection and returns
+ * the **first** element satisfying the given `predicate`.
+ *
+ * ### Usage
+ *
+ * ```
+ * val result = findFirst { it > 5 }
+ * ```
+ *
+ * See also [MathUtils] for numerical utilities.
+ *
+ * @param predicate The matching condition.
+ *   A lambda that receives an `Int` and returns `true`
+ *   if the element matches.
+ * @return The first match, or `null` if no element satisfies the predicate.
+ *   Note: the return type is *nullable*.
+ * @throws IllegalArgumentException if the internal list is empty
  * @see MathUtils for utility reference
  * @since 1.5.0
  */

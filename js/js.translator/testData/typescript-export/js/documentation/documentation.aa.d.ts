@@ -8,30 +8,45 @@ declare namespace JS_TESTS {
     function simpleDescription(): string;
      /**
      * Adds two numbers.
-     * @param a - The first number
-     * @param b - The second number
-     * @returns [The sum]
+     *
+     * This function performs **addition** of two integers.
+     * See [Kotlin documentation](https://kotlinlang.org) for more details.
+     * @param a - The first number.
+     * Must be a valid 32-bit integer.
+     * @param b - The second number.
+     * Must also be a valid 32-bit integer.
+     * @returns The sum of `a` and `b`
      */
     function add(a: number, b: number): number;
      /**
      * Divides two numbers.
-     * @param dividend - The dividend
-     * @param divisor - The divisor
-     * @returns [The result]
+     *
+     * Performs *floating-point* division.
+     *
+     * ### Important
+     *
+     * If the divisor is zero, the behavior depends on the platform.
+     * @param dividend - The dividend.
+     * This is the number to be divided.
+     * @param divisor - The divisor.
+     * This is the number by which `dividend` is divided.
+     * Must **not** be zero.
+     * @returns The result of dividing `dividend` by `divisor`.
+     * Returns `Infinity` for division by zero on some platforms.
      * @throws ArithmeticException if divisor is zero
      */
     function divide(dividend: number, divisor: number): number;
      /**
      * Parses a string to integer.
      * @param value - The string value
-     * @returns [The parsed integer]
+     * @returns The parsed integer
      * @throws NumberFormatException if not a valid integer
      */
     function parseIntValue(value: string): number;
      /**
      * Gets absolute value.
      * @param value - Input number
-     * @returns [The absolute value]
+     * @returns The absolute value
      */
     function absolute(value: number): number;
      /**
@@ -50,15 +65,43 @@ declare namespace JS_TESTS {
      *
      * This demonstrates how multiline KDoc descriptions
      * are translated into TSDoc format.
-     * @param input - The input string
-     * @returns [The processed result]
+     *
+     * Here is a code example:
+     *
+     * ```
+     * val result = processText("hello")
+     * println(result) // HELLO
+     * ```
+     *
+     * And a list of transformations applied:
+     * - Trim whitespace
+     * - Convert to **uppercase**
+     * - Encode to *UTF-8*
+     * @param input - The input string.
+     * May contain any valid [Unicode](https://unicode.org) characters.
+     * @returns The processed result.
+     * Guaranteed to be non-empty if `input` is non-empty.
      */
     function processText(input: string): string;
      /**
      * Finds the first matching element.
-     * @param predicate - The matching condition
-     * @returns [The first match or null]
-     * @throws IllegalArgumentException if list is empty
+     *
+     * Iterates through a predefined collection and returns
+     * the **first** element satisfying the given `predicate`.
+     *
+     * ### Usage
+     *
+     * ```
+     * val result = findFirst { it > 5 }
+     * ```
+     *
+     * See also [MathUtils] for numerical utilities.
+     * @param predicate - The matching condition.
+     * A lambda that receives an `Int` and returns `true`
+     * if the element matches.
+     * @returns The first match, or `null` if no element satisfies the predicate.
+     * Note: the return type is *nullable*.
+     * @throws IllegalArgumentException if the internal list is empty
      * @see MathUtils
      * @since 1.5.0
      */
@@ -66,15 +109,36 @@ declare namespace JS_TESTS {
     function box(): string;
      /**
      * Represents a user.
-     * @param name - The user's name
-     * @param age - The user's age
-     * @param name - The user's name
-     * @param age - The user's age
+     *
+     * A data holder for user information used across the application.
+     * Refer to the [User guide](https://example.com/users) for best practices.
+     *
+     * ### Example
+     *
+     * ```
+     * val user = User("Alice", 30)
+     * ```
      */
     class User {
+         /**
+         * Creates a new user instance with the given `name` and `age`.
+         * @param name - Provided user name to set.
+         * Leading and trailing whitespace will be trimmed.
+         * @param age - Provided user age to set.
+         * Must be between `0` and `150`.
+         */
         constructor(name: string, age: number);
+         /**
+         * The user's name.
+         * Should be a **non-empty** string.
+         */
         get name(): string;
+         /**
+         * The user's age.
+         * Must be a *non-negative* integer.
+         */
         get age(): number;
+        set age(value: number);
     }
     namespace User {
         /** @deprecated $metadata$ is used for internal purposes, please don't use it in your code, because it can be removed at any moment */
@@ -88,9 +152,20 @@ declare namespace JS_TESTS {
     interface Shape {
          /**
          * Computes the area.
-         * @returns [The area as a double]
+         * @returns The area as a double
          */
         area(): number;
+         /**
+         * Is a special since for the Shape
+         * An internal property that should not appear in generated documentation.
+         * @ignore
+         */
+        readonly readonlyProperty: string;
+         /**
+         * A mutable property excluded from public API docs.
+         * @ignore
+         */
+        mutableProperty: string;
         readonly __doNotUseOrImplementIt: {
             readonly Shape: unique symbol;
         };
@@ -109,7 +184,7 @@ declare namespace JS_TESTS {
                  /**
                  * Computes circle circumference.
                  * @param radius - The circle radius
-                 * @returns [The circumference]
+                 * @returns The circumference
                  */
                 circumference(radius: number): number;
                  /**
