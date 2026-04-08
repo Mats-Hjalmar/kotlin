@@ -4,6 +4,7 @@
  */
 
 @file:OptIn(ExperimentalCompilerArgument::class)
+@file:Suppress("DEPRECATION")
 
 package org.jetbrains.kotlin.buildtools.internal.jvm.operations
 
