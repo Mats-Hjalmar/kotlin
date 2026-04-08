@@ -39,7 +39,7 @@ public class CompileEnvironmentTest extends TestCase {
             File stdlib = ForTestCompileRuntime.runtimeJarForTests();
             ExitCode exitCode = new K2JVMCompiler().exec(
                     System.out,
-                    ForTestCompileRuntime.transformTestDataPath("compiler/tests-integration/testData/compiler/smoke/Smoke.kt").getAbsolutePath(),
+                    ForTestCompileRuntime.transformTestDataPath("compiler/tests-integration/testData/smoke/Smoke.kt").getAbsolutePath(),
                     "-d", out.getAbsolutePath(),
                     "-no-stdlib",
                     "-classpath", stdlib.getAbsolutePath()
