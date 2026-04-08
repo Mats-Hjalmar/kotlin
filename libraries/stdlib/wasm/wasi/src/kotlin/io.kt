@@ -109,7 +109,7 @@ public actual fun print(message: Any?) {
 }
 
 @OptIn(ExperimentalWasmInterop::class)
-private fun wasiPollOneOffImpl(allocator: MemoryAllocator) {
+private fun wasiWaitUntilUserInputImpl(allocator: MemoryAllocator) {
     val subscriptionPtr = allocator.allocate(20)
     (subscriptionPtr + 0).storeLong(USER_DATA)
     (subscriptionPtr + 8).storeByte(1)
@@ -198,6 +198,6 @@ public actual fun readln(): String = readlnOrNull() ?: throw ReadAfterEOFExcepti
  */
 @SinceKotlin("1.6")
 public actual fun readlnOrNull(): String? = withScopedMemoryAllocator { allocator ->
-    wasiPollOneOffImpl(allocator)
+    wasiWaitUntilUserInputImpl(allocator)
     wasiReadLineImpl(allocator)?.decodeToString()
 }
