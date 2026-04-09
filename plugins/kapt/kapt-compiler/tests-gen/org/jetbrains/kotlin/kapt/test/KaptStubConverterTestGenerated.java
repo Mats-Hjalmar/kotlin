@@ -143,12 +143,6 @@ public class KaptStubConverterTestGenerated extends AbstractKaptStubConverterTes
   }
 
   @Test
-  @TestMetadata("companionBlocksAndExetnsions.kt")
-  public void testCompanionBlocksAndExetnsions() {
-    run("companionBlocksAndExetnsions.kt");
-  }
-
-  @Test
   @TestMetadata("cyrillicClassName.kt")
   public void testCyrillicClassName() {
     run("cyrillicClassName.kt");
