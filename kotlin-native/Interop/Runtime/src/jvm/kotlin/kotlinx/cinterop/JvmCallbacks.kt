@@ -104,16 +104,25 @@ internal val jvmCallbacksDisposeHelper = ThreadSafeDisposableHelper(
 )
 
 @PublishedApi
-internal val callbacksLibName = listOf("kotlinx", "cinterop", "jvmcallbacks").joinToString("")
+internal fun loadJvmCallbacksWithCompatibilityFallback(konanHome: String? = null) {
+    val callbacksLibName = listOf("kotlinx", "cinterop", "jvmcallbacks").joinToString("")
+    tryLoadKonanLibrary(callbacksLibName, konanHome).getOrElse {
+        // Sometimes it's possible that we might be using an older version of kotlin native distribution,
+        // built before the `callbacks` library was renamed.
+        // Try loading by the legacy name before failing.
+        val legacyCallbacksLibName = "callbacks"
+        tryLoadKonanLibrary(legacyCallbacksLibName, konanHome).getOrThrow()
+    }
+}
 
 inline fun <R> usingJvmCInteropCallbacks(konanHome: String? = null, block: () -> R): R {
-    loadKonanLibrary(callbacksLibName, konanHome)
+    loadJvmCallbacksWithCompatibilityFallback(konanHome)
     return jvmCallbacksDisposeHelper.usingDisposable(block)
 }
 
 object JvmCInteropCallbacks {
     fun init() {
-        loadKonanLibrary(callbacksLibName)
+        loadJvmCallbacksWithCompatibilityFallback()
         jvmCallbacksDisposeHelper.create()
     }
 

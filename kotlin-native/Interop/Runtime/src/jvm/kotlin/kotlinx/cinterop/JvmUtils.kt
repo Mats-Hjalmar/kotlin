@@ -191,7 +191,7 @@ private fun tryLoadKonanLibrary(dir: String, fullLibraryName: String, runFromDae
     return true
 }
 
-fun loadKonanLibrary(name: String, konanHome: String? = null) {
+fun tryLoadKonanLibrary(name: String, konanHome: String? = null): Result<Unit> {
     val runFromDaemon = System.getProperty("kotlin.native.tool.runFromDaemon") == "true"
     val fullLibraryName = System.mapLibraryName(name)
     // During build of some tasks (e.g. :kotlin-native:llvmInterop:genInteropStubs), native libraries
@@ -200,11 +200,14 @@ fun loadKonanLibrary(name: String, konanHome: String? = null) {
     // Instead, the libraries are placed in build directories and made available via `java.library.path`.
     val paths = initializePath()
     for (dir in paths) {
-        if (tryLoadKonanLibrary(dir, fullLibraryName, runFromDaemon)) return
+        if (tryLoadKonanLibrary(dir, fullLibraryName, runFromDaemon)) return Result.success(Unit)
     }
     val homePath = konanHome ?: KotlinNativePaths.homePath.absolutePath
     val defaultNativeLibsDir = "$homePath/konan/nativelib"
-    if (tryLoadKonanLibrary(defaultNativeLibsDir, fullLibraryName, runFromDaemon))
-        return
-    error("Lib $fullLibraryName was not found in $defaultNativeLibsDir and ${paths.joinToString { it }}")
+    if (tryLoadKonanLibrary(defaultNativeLibsDir, fullLibraryName, runFromDaemon)) return Result.success(Unit)
+    return Result.failure(
+            RuntimeException("Lib $fullLibraryName was not found in $defaultNativeLibsDir and ${paths.joinToString { it }}")
+    )
 }
+
+fun loadKonanLibrary(name: String, konanHome: String? = null) = tryLoadKonanLibrary(name, konanHome).getOrThrow()
