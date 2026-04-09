@@ -132,5 +132,5 @@ internal class SymbolLightRecordComponent private constructor(
     override fun hashCode(): Int = kotlinOrigin?.hashCode() ?: _name.hashCode()
 
     override fun isValid(): Boolean =
-        super.isValid() && parameterSymbolPointer.isValid(kaModule)
+        super.isValid() && kotlinOrigin?.isValid() ?: parameterSymbolPointer.isValid(kaModule)
 }
