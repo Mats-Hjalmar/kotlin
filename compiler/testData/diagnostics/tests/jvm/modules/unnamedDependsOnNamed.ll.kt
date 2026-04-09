@@ -22,7 +22,6 @@ package foo.impl;
 public class Impl {}
 
 // MODULE: moduleB1(moduleA)
-// KOTLINC_ARGS: -Xadd-modules=moduleA
 // ADDITIONAL_JAVA_MODULES: moduleA
 // FILE: usage.kt
 import foo.Foo
