@@ -88,6 +88,7 @@ fun collectTailSuspendCalls(context: CommonBackendContext, irFunction: IrSimpleF
         override fun visitTypeOperator(expression: IrTypeOperatorCall, data: VisitorState) {
             // For a tail call, [returnIfSuspended] can be optimized away.
             val isTailExpression = data.isTailExpression && (expression.argument as? IrCall)?.isReturnIfSuspendedCall() == true
+                    && (expression.operator == IrTypeOperator.IMPLICIT_CAST || expression.operator == IrTypeOperator.IMPLICIT_COERCION_TO_UNIT)
             expression.acceptChildren(this, VisitorState(data.insideTryBlock, isTailExpression))
         }
 
