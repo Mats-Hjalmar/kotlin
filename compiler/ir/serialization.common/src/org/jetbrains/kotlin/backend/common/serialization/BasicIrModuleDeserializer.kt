@@ -20,6 +20,8 @@ import org.jetbrains.kotlin.library.components.KlibIrComponent
 import org.jetbrains.kotlin.library.components.irOrFail
 import org.jetbrains.kotlin.protobuf.CodedInputStream
 import org.jetbrains.kotlin.protobuf.ExtensionRegistryLite
+import java.util.concurrent.Callable
+import java.util.concurrent.Executors
 
 import org.jetbrains.kotlin.backend.common.serialization.proto.IrFile as ProtoFile
 
@@ -54,10 +56,39 @@ abstract class BasicIrModuleDeserializer(
 
     override fun init(delegate: IrModuleDeserializer) {
         val fileCount = ir.irFileCount
+        if (fileCount == 0) {
+            fileDeserializationStates = emptyList()
+            return
+        }
+
+        // Phase 1: Read all raw bytes sequentially (ReadBuffer is not thread-safe)
+        val rawFileBytes = Array(fileCount) { i -> ir.irFile(i) }
+
+        // Phase 2: Parse protobuf in parallel (each ByteArray is independent, no shared state)
+        val fileProtos: List<ProtoFile> = if (fileCount > 4) {
+            val threadCount = minOf(fileCount, Runtime.getRuntime().availableProcessors())
+            val executor = Executors.newFixedThreadPool(threadCount)
+            try {
+                executor.invokeAll(
+                    rawFileBytes.map { bytes ->
+                        Callable {
+                            ProtoFile.parseFrom(bytes.codedInputStream, ExtensionRegistryLite.getEmptyRegistry())
+                        }
+                    }
+                ).map { it.get() }
+            } finally {
+                executor.shutdown()
+            }
+        } else {
+            rawFileBytes.map { bytes ->
+                ProtoFile.parseFrom(bytes.codedInputStream, ExtensionRegistryLite.getEmptyRegistry())
+            }
+        }
+
+        // Phase 3: Process files sequentially (mutates shared symbol table and linker state)
         fileDeserializationStates = buildList {
             for (i in 0 until fileCount) {
-                val fileStream = ir.irFile(i).codedInputStream
-                val fileProto = ProtoFile.parseFrom(fileStream, ExtensionRegistryLite.getEmptyRegistry())
+                val fileProto = fileProtos[i]
                 val fileReader = IrLibraryFileFromBytes(IrKlibBytesSource(ir, i))
                 val file = fileReader.createFile(moduleFragment, fileProto, linker.fileEntryDeserializer)
 
