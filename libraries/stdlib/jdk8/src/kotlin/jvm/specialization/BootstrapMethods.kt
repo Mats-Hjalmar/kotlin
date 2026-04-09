@@ -51,8 +51,6 @@ public object BootstrapMethods {
         val specSignature = SpecSignature.decode(specSignatureStr)
         val specializedTypeParameters = LightIrType.decodeTypeParameters(specializedTypeParametersStr)
 
-        println("specializedTypeParameters: $specializedTypeParameters")
-
         val cacheEntryName =
             lookup.lookupClass().name + "#" + genericImplClass.name + "." + methodName + ":" + genericImplDesc + "#" + specializedTypeParameters
 
@@ -172,15 +170,16 @@ private fun defineClassJdk11(bytecode: ByteArray, callSiteLookup: MethodHandles.
 }
 
 private fun defineClassJdk17(bytecode: ByteArray, callSiteLookup: MethodHandles.Lookup): MethodHandles.Lookup {
-    val classOptClass = Class.forName($$"java.lang.invoke.MethodHandles$Lookup$ClassOption")
-    val classOptArray = java.lang.reflect.Array.newInstance(classOptClass, 0)
-    val defineClass = callSiteLookup.javaClass.getDeclaredMethod(
-        "defineHiddenClass",
-        ByteArray::class.java,
-        Boolean::class.javaPrimitiveType,
-        classOptArray::class.java,
-    )
-    return defineClass(callSiteLookup, bytecode, true, classOptArray) as MethodHandles.Lookup
+    return defineClassJdk11(bytecode, callSiteLookup)
+//    val classOptClass = Class.forName($$"java.lang.invoke.MethodHandles$Lookup$ClassOption")
+//    val classOptArray = java.lang.reflect.Array.newInstance(classOptClass, 0)
+//    val defineClass = callSiteLookup.javaClass.getDeclaredMethod(
+//        "defineHiddenClass",
+//        ByteArray::class.java,
+//        Boolean::class.javaPrimitiveType,
+//        classOptArray::class.java,
+//    )
+//    return defineClass(callSiteLookup, bytecode, true, classOptArray) as MethodHandles.Lookup
 }
 
 private fun dumpClass(bytecode: ByteArray) {
