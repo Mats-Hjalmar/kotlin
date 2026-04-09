@@ -93,8 +93,8 @@ fun Project.customCompilerTest(
         extensions.configure<TestInputsCheckExtension> {
             isNative.set(true)
             // Permissions for older compiler, for unnecessarily performed access to root dir, already fixed in 2.2.20, commit dbd8ac94
-            extraPermissions.add("""permission java.io.FilePermission "${rootDir.resolve("stdlib")}", "read";""")
-            extraPermissions.add("""permission java.io.FilePermission "${rootDir.resolve("stdlib.klib")}", "read";""")
+            extraPermissions.add("""permission java.io.FilePermission "${projectDir.resolve("stdlib")}", "read";""")
+            extraPermissions.add("""permission java.io.FilePermission "${projectDir.resolve("stdlib.klib")}", "read";""")
         }
         val rawVersion = version.rawVersion
 
