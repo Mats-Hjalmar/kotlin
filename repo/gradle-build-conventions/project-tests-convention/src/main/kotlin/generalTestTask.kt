@@ -277,6 +277,8 @@ internal fun Project.createGeneralTestTask(
 
         doFirst {
             if (testArgumentProvider.excludesFile.isPresent) {
+                logger.warn("candidate class files:\n${candidateClassFiles.joinToString("\n") {it.path}}")
+                logger.warn("exclude patterns:\n${filter.excludePatterns.joinToString("\n")}")
                 cleanupInvalidExcludePatternsForTCParallelTests(testArgumentProvider.excludesFile.get().path) // Workaround for TW-92736
             }
         }
