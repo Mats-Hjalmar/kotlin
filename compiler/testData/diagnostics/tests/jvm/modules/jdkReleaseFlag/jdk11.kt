@@ -1,5 +1,7 @@
 // RUN_PIPELINE_TILL: FRONTEND
 // JDK_KIND: FULL_JDK_11
+// CHECK_COMPILER_OUTPUT
+
 // MODULE: module
 // FILE: module-info.java
 module module {
