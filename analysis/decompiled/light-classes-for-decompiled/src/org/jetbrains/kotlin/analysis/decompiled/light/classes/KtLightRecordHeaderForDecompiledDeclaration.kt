@@ -58,8 +58,8 @@ internal class KtLightRecordHeaderForDecompiledDeclaration(
         return other === this ||
                 other is KtLightRecordHeaderForDecompiledDeclaration &&
                 containingClass == other.containingClass &&
-                kotlinOrigin == other.kotlinOrigin
+                clsDelegate == other.clsDelegate
     }
 
-    override fun hashCode(): Int = 31 * containingClass.hashCode() + kotlinOrigin.hashCode()
+    override fun hashCode(): Int = 31 * containingClass.hashCode() + clsDelegate.hashCode()
 }

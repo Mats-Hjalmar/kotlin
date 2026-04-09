@@ -70,14 +70,10 @@ internal class KtLightRecordComponentForDecompiledDeclaration(
     override fun equals(other: Any?): Boolean {
         if (other === this) return true
         if (other !is KtLightRecordComponentForDecompiledDeclaration) return false
+        if (name != other.name) return false
         if (containingClass != other.containingClass) return false
-
-        if (kotlinOrigin != null || other.kotlinOrigin != null) {
-            return kotlinOrigin == other.kotlinOrigin
-        }
-
-        return name == other.name
+        return clsDelegate == other.clsDelegate
     }
 
-    override fun hashCode(): Int = kotlinOrigin?.hashCode() ?: (31 * containingClass.hashCode() + name.hashCode())
+    override fun hashCode(): Int = 31 * name.hashCode() + containingClass.hashCode() + clsDelegate.hashCode()
 }
