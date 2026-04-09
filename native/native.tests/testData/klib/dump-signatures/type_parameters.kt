@@ -1,4 +1,3 @@
-// FIR_IDENTICAL
 
 package type_parameters
 
