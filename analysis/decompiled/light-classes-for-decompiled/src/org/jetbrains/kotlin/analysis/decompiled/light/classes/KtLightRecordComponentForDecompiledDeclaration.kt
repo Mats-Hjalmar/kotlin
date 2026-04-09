@@ -10,7 +10,6 @@ import com.intellij.psi.impl.PsiVariableEx
 import org.jetbrains.kotlin.asJava.classes.cannotModify
 import org.jetbrains.kotlin.asJava.elements.KtLightElement
 import org.jetbrains.kotlin.asJava.elements.KtLightElementBase
-import org.jetbrains.kotlin.asJava.elements.KtLightIdentifier
 import org.jetbrains.kotlin.psi.KtParameter
 
 internal class KtLightRecordComponentForDecompiledDeclaration(
@@ -37,14 +36,11 @@ internal class KtLightRecordComponentForDecompiledDeclaration(
 
     override fun computeConstantValue(visitedVars: MutableSet<PsiVariable>?): Any? = null
 
-    override fun getNameIdentifier(): PsiIdentifier? =
-        kotlinOrigin?.let { KtLightIdentifier(lightOwner = this, ktDeclaration = it) } ?: clsDelegate.nameIdentifier
-
-    override fun getTextOffset(): Int = nameIdentifier?.textOffset ?: -1
+    override fun getNameIdentifier(): PsiIdentifier? = clsDelegate.nameIdentifier
 
     override fun setName(name: String): PsiElement = cannotModify()
 
-    override fun getName(): String = kotlinOrigin?.name ?: clsDelegate.name
+    override fun getName(): String = clsDelegate.name
 
     override fun normalizeDeclaration() {}
 
