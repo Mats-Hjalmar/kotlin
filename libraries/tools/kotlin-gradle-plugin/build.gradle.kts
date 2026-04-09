@@ -1,5 +1,6 @@
 import GenerateKgpBuildConstantsTask.Companion.registerGenerateKgpBuildConstantsTask
 import com.github.jengelman.gradle.plugins.shadow.tasks.ShadowJar
+import org.gradle.api.tasks.PathSensitivity
 import gradle.GradlePluginVariant
 import org.gradle.plugin.compatibility.compatibility
 import org.jetbrains.kotlin.build.androidsdkprovisioner.ProvisioningType
@@ -14,6 +15,7 @@ plugins {
     id("android-sdk-provisioner")
     id("asm-deprecating-transformer")
     id("project-tests-convention")
+    id("test-inputs-check")
     `java-test-fixtures`
 }
 
@@ -685,7 +687,16 @@ tasks.withType<Test>().configureEach {
         events("passed", "skipped", "failed")
     }
 
-    systemProperty("resourcesPath", layout.projectDirectory.dir("src/functionalTest/resources").asFile)
+    val resourcesDir = layout.projectDirectory.dir("src/functionalTest/resources")
+    inputs.dir(resourcesDir)
+        .withPropertyName("functionalTestResources")
+        .withPathSensitivity(PathSensitivity.RELATIVE)
+    systemProperty("resourcesPath", resourcesDir.asFile.absolutePath)
+
+    val konanProperties = rootDir.resolve("kotlin-native/konan/konan.properties")
+    inputs.file(konanProperties)
+        .withPropertyName("konanProperties")
+        .withPathSensitivity(PathSensitivity.RELATIVE)
 
     //region custom Maven Local directory
     // The Maven Local dir that Gradle uses can be customised via system property `maven.repo.local`.
