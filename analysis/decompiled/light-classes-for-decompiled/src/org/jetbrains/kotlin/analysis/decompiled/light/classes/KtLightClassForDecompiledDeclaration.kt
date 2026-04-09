@@ -129,7 +129,7 @@ open class KtLightClassForDecompiledDeclaration(
             KtLightRecordHeaderForDecompiledDeclaration(
                 clsDelegate = clsRecordHeader,
                 containingClass = this,
-                kotlinOrigin = (kotlinOrigin as? KtClass)?.primaryConstructor,
+                kotlinOrigin = kotlinOrigin?.primaryConstructor,
             )
         } else {
             null
