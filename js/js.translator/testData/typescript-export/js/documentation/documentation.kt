@@ -178,6 +178,60 @@ object MathUtils {
 }
 
 /**
+ * An interface with a property intended to be overridden with a custom JS name.
+ * @property overridableProp A base property exposed under a custom JS name.
+ */
+@JsExport
+interface WithOverridableProperty {
+    /**
+     * A property to be overridden with a custom JS name in the implementing class.
+     */
+    @JsName("jsOverridableProp")
+    val overridableProp: String
+}
+
+/**
+ * Demonstrates @JsName applied to class properties in four distinct ways.
+ * @property overridableProp An overridden property with a custom JS name.
+ * @property originalNameProp A property renamed via @JsName on the property itself.
+ * @property customAccessorProp A property with @JsName on its custom getter and setter.
+ * @property defaultAccessorProp A property with @JsName on its default getter and setter.
+ */
+@JsExport
+class JsNamePropertyExamples : WithOverridableProperty {
+    /**
+     * Case 1: @JsName on an overridden property.
+     * The JavaScript name differs from the Kotlin override.
+     */
+    override val overridableProp: String = TODO()
+
+    /**
+     * Case 2: @JsName on the property itself (non-override, backing field).
+     * Renames the generated JS getter.
+     */
+    @JsName("renamedProp")
+    val originalNameProp: String = TODO()
+
+    /**
+     * Case 3: @JsName on custom getter and setter.
+     * Each accessor is exposed under its own JS name.
+     */
+    var customAccessorProp: String
+        @JsName("getCustomAccessor")
+        get() = TODO()
+        @JsName("setCustomAccessor")
+        set(value) {}
+
+    /**
+     * Case 4: @JsName on the default getter and setter via use-site targets.
+     * Both accessors are exposed as plain JS functions.
+     */
+    @get:JsName("getDefaultAccessor")
+    @set:JsName("setDefaultAccessor")
+    var defaultAccessorProp: String = TODO()
+}
+
+/**
  * Finds the first matching element.
  *
  * Iterates through a predefined collection and returns

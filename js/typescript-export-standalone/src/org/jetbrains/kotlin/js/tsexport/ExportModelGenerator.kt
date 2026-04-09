@@ -363,7 +363,7 @@ internal class ExportModelGenerator(private val config: TypeScriptExportConfig) 
                             isAbstract = isAbstract,
                             isProtected = isProtected,
                         )
-                            .withAttributes(property)
+                            .withAttributes(property, ignoreDoc = true)
                             .withAttributes(setter)
                     )
                 }
@@ -381,7 +381,9 @@ internal class ExportModelGenerator(private val config: TypeScriptExportConfig) 
                             isStatic = isStatic,
                             isAbstract = isAbstract,
                             isProtected = isProtected,
-                        ).withAttributes(property).withAttributes(getter)
+                        )
+                            .withAttributes(property, ignoreDoc = true)
+                            .withAttributes(getter)
                     )
                 }
             }
@@ -426,7 +428,10 @@ internal class ExportModelGenerator(private val config: TypeScriptExportConfig) 
                             parameters = emptyList(),
                             isMember = true,
                             isProtected = false
-                        ).withAttributes(property).withAttributes(getter),
+                        )
+                            .withAttributes(property, ignoreDoc = true)
+                            .withAttributes(getter),
+
                         runIf(!property.isVal) {
                             ExportedFunction(
                                 name = ExportedMemberName.Identifier("set"),
@@ -452,7 +457,9 @@ internal class ExportModelGenerator(private val config: TypeScriptExportConfig) 
                                 ),
                                 isMember = true,
                                 isProtected = false
-                            ).withAttributes(property).withAttributes(setter)
+                            )
+                                .withAttributes(property, ignoreDoc = true)
+                                .withAttributes(setter)
                         }
                     )
                 )

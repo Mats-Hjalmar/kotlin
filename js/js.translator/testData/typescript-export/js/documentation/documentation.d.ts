@@ -42,6 +42,28 @@ declare namespace JS_TESTS {
             }
         }
     }
+    interface WithOverridableProperty {
+        readonly jsOverridableProp: string;
+        readonly __doNotUseOrImplementIt: {
+            readonly WithOverridableProperty: unique symbol;
+        };
+    }
+    class JsNamePropertyExamples implements WithOverridableProperty {
+        constructor();
+        get jsOverridableProp(): string;
+        get renamedProp(): string;
+        setCustomAccessor(value: string): void;
+        getCustomAccessor(): string;
+        setDefaultAccessor(_set___: string): void;
+        getDefaultAccessor(): string;
+        readonly __doNotUseOrImplementIt: WithOverridableProperty["__doNotUseOrImplementIt"];
+    }
+    namespace JsNamePropertyExamples {
+        /** @deprecated $metadata$ is used for internal purposes, please don't use it in your code, because it can be removed at any moment */
+        namespace $metadata$ {
+            const constructor: abstract new () => JsNamePropertyExamples;
+        }
+    }
     function findFirst(predicate: (p0: number) => boolean): Nullable<number>;
     function box(): string;
 }

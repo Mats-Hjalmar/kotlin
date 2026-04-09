@@ -195,4 +195,72 @@ declare namespace JS_TESTS {
             }
         }
     }
+     /**
+     * An interface with a property intended to be overridden with a custom JS name.
+     */
+    interface WithOverridableProperty {
+         /**
+         * A base property exposed under a custom JS name.
+         * A property to be overridden with a custom JS name in the implementing class.
+         */
+        readonly jsOverridableProp: string;
+        readonly __doNotUseOrImplementIt: {
+            readonly WithOverridableProperty: unique symbol;
+        };
+    }
+     /**
+     * Demonstrates @JsName applied to class properties in four distinct ways.
+     */
+    class JsNamePropertyExamples implements WithOverridableProperty {
+         /**
+         * Demonstrates @JsName applied to class properties in four distinct ways.
+         * An overridden property with a custom JS name.
+         * A property renamed via @JsName on the property itself.
+         * A property with @JsName on its custom getter and setter.
+         * A property with @JsName on its default getter and setter.
+         */
+        constructor();
+         /**
+         * An overridden property with a custom JS name.
+         * A property to be overridden with a custom JS name in the implementing class.
+         */
+        get jsOverridableProp(): string;
+         /**
+         * A property renamed via @JsName on the property itself.
+         * Case 2: @JsName on the property itself (non-override, backing field).
+         * Renames the generated JS getter.
+         */
+        get renamedProp(): string;
+         /**
+         * A property with @JsName on its custom getter and setter.
+         * Case 3: @JsName on custom getter and setter.
+         * Each accessor is exposed under its own JS name.
+         */
+        setCustomAccessor(value: string): void;
+         /**
+         * A property with @JsName on its custom getter and setter.
+         * Case 3: @JsName on custom getter and setter.
+         * Each accessor is exposed under its own JS name.
+         */
+        getCustomAccessor(): string;
+         /**
+         * A property with @JsName on its default getter and setter.
+         * Case 4: @JsName on the default getter and setter via use-site targets.
+         * Both accessors are exposed as plain JS functions.
+         */
+        setDefaultAccessor(value: string): void;
+         /**
+         * A property with @JsName on its default getter and setter.
+         * Case 4: @JsName on the default getter and setter via use-site targets.
+         * Both accessors are exposed as plain JS functions.
+         */
+        getDefaultAccessor(): string;
+        readonly __doNotUseOrImplementIt: WithOverridableProperty["__doNotUseOrImplementIt"];
+    }
+    namespace JsNamePropertyExamples {
+        /** @deprecated $metadata$ is used for internal purposes, please don't use it in your code, because it can be removed at any moment */
+        namespace $metadata$ {
+            const constructor: abstract new () => JsNamePropertyExamples;
+        }
+    }
 }
