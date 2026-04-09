@@ -1,0 +1,25 @@
+// LATEST_LV_DIFFERENCE
+// RUN_PIPELINE_TILL: BACKEND
+// IGNORE_FIR_DIAGNOSTICS
+// IGNORE_ERRORS
+
+class B {
+    companion object <!REDECLARATION!>A<!> {
+    }
+
+    val <!REDECLARATION!>A<!>: A = B.A
+}
+
+class C {
+    companion object A {
+        val A: A = C.A
+    }
+}
+
+class D {
+    companion object A {
+        lateinit var A: A
+    }
+}
+
+/* GENERATED_FIR_TAGS: classDeclaration, companionObject, lateinit, objectDeclaration, propertyDeclaration */

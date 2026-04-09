@@ -1,0 +1,10 @@
+// LATEST_LV_DIFFERENCE
+// RUN_PIPELINE_TILL: BACKEND
+// JDK_KIND: FULL_JDK_11
+// KOTLINC_ARGS: -Xjdk-release=12
+// JDK_RELEASE: 12
+package foo;
+
+public class Foo {
+    val z: <!UNRESOLVED_REFERENCE!>java<!>.nio.ByteBuffer? = null
+}

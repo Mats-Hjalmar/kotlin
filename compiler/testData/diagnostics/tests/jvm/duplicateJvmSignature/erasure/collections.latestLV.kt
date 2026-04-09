@@ -1,0 +1,8 @@
+// LATEST_LV_DIFFERENCE
+// RUN_PIPELINE_TILL: BACKEND
+// DIAGNOSTICS: -UNUSED_PARAMETER
+
+fun foo(s: List<String>) {}
+fun foo(s: MutableList<String>) {}
+
+/* GENERATED_FIR_TAGS: functionDeclaration */

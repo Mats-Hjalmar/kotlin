@@ -1,3 +1,4 @@
+// LATEST_LV_DIFFERENCE
 // RUN_PIPELINE_TILL: BACKEND
 open class GenericBaseClass<T> {
     open fun foo(x: T): T = x
