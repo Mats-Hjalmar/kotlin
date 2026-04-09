@@ -54,7 +54,7 @@ sealed class FirFunctionSymbol<out D : FirFunction>(override val callableId: Cal
                 when (val description = fir.contractDescription) {
                     null, is FirErrorContractDescription, is FirResolvedContractDescription -> {}
                     is FirLegacyRawContractDescription, is FirRawContractDescription -> {
-                        errorWithAttachment("Unexpected contract description: ${description::class.simpleName}") {
+                        errorWithAttachment("Expected a resolved contract description, but got: ${description::class.simpleName}") {
                             withFirEntry("fir", fir)
                         }
                     }
