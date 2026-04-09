@@ -243,7 +243,7 @@
 /compiler/tests-integration/ "Kotlin Compiler"
 /compiler/tests-integration/tests/org/jetbrains/kotlin/klib/ "Kotlin Common Backend"
 
-/compiler/tests-integration/testData/compiler/smoke/ "Kotlin Frontend"
+/compiler/tests-integration/testData/smoke/ "Kotlin Frontend"
 /compiler/tests-integration/testData/javaModules/ "Kotlin JVM"
 /compiler/tests-integration/testData/multiModule/ "Kotlin Frontend"
 # UNKNOWN: /compiler/tests-integration/testData/integration/
